@@ -245,7 +245,7 @@
         <textarea id="en-emails" rows="4" placeholder="neha02@gmail.com&#10;suba02@gmail.com">${h(enrolDraft.emails)}</textarea></label>
       <p class="muted small"><span id="en-hint">${h(enrolHint())}</span>
         Students who have not registered yet get access as soon as they register with the same email. Enrolling someone again renews their access from today.</p>
-      <div class="card__actions card__actions--start"><button class="btn btn--small btn--primary" data-action="enrol">Enrol</button></div>
+      <div class="card__actions card__actions--start"><button class="btn btn--small btn--primary" data-action="enrol">Enroll</button></div>
     </section>` : '';
 
     const courseRows = courses.map((c) => {
