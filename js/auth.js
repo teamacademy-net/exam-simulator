@@ -16,6 +16,19 @@
   // Folder of the current page, e.g. https://name.github.io/exam-simulator/
   const siteUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '');
 
+  // ADMIN VIEW: the admin dashboard's "Student site" button opens index.html#admin-view.
+  // On a device with the private admin key, the student page then opens without a sign-in
+  // (all exams, hidden ones too, for testing). Results are not saved. Lasts until the tab is closed.
+  let adminKey = '';
+  try {
+    if (/(?:^#|&)admin-view(?:&|$)/.test(location.hash)) {
+      sessionStorage.setItem('examsim.adminView', '1');
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    const k = localStorage.getItem('examsim.adminKey') || '';
+    if (sessionStorage.getItem('examsim.adminView') === '1' && /^[0-9a-f]{64}$/.test(k)) adminKey = k;
+  } catch (e) { /* storage blocked: normal sign-in */ }
+
   let client = null;
   let entered = false;
   let recoveryMode = arrivedFromResetLink;
@@ -30,7 +43,9 @@
     onSignedIn(fn) { if (entered) fn(); else waiting.push(fn); },
     isAdmin() { return !!(this.profile && this.profile.role === 'admin'); },
     isStaff() { return !!(this.profile && (this.profile.role === 'admin' || this.profile.role === 'trainer')); },
+    adminView: false,
     displayName() {
+      if (this.adminView) return 'Team Academy';
       if (!this.user) return '';
       return (this.profile && this.profile.full_name) || this.user.email || '';
     },
@@ -247,6 +262,26 @@
   }
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     messageScreen('Could not load the login service', 'Check your internet connection, then reload the page.', false);
+    return;
+  }
+
+  if (adminKey) {
+    client = window.supabase.createClient(cfg.url, cfg.publishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { headers: { 'x-admin-key': adminKey } }
+    });
+    ExamAuth.client = client;
+    client.rpc('has_admin_key').then(({ data }) => {
+      if (data === true) {
+        ExamAuth.adminView = true;
+        ExamAuth.profile = { role: 'admin', full_name: 'Team Academy' };
+        entered = true;
+        waiting.splice(0).forEach((fn) => fn());
+      } else {
+        try { sessionStorage.removeItem('examsim.adminView'); } catch (e) { /* ignore */ }
+        location.reload();
+      }
+    }, () => { try { sessionStorage.removeItem('examsim.adminView'); } catch (e) { /* ignore */ } location.reload(); });
     return;
   }
 

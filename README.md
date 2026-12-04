@@ -210,7 +210,8 @@ Students are not affected: they sign in and register on the student link as befo
    address bar; after that, plain `admin.html` opens the dashboard on that device.
 
 - Without the link, `admin.html` shows "Page not found" and the database shows no admin data.
-- Treat the link like a password. On a shared computer, click **Remove from this device** when done.
+- Treat the link like a password. Open it only on your own devices.
 - Close every link at once (for example if one leaks): `delete from public.admin_keys;` then make a new one.
 - If you ever run `setup.sql` or `setup-courses.sql` again, run `setup-admin-link.sql` again afterwards.
-- To test hidden exams before publishing, sign in on the student link with your admin account.
+- To test exams, click **Student site** on the dashboard: the student interface opens without a sign-in,
+  with every exam (hidden ones too). Test results are not saved. **Admin** takes you back.

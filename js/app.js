@@ -249,6 +249,8 @@
   // (admin.html opens only on devices where the private admin link was opened).
   const AUTH = window.ExamAuth || null;
   function userMenu() {
+    if (AUTH && AUTH.adminView) return `<span class="appbar__user"><span class="appbar__name">${h(AUTH.displayName())}</span>
+      <a class="btn btn--small btn--secondary" href="admin.html">Admin</a></span>`;
     if (!AUTH || !AUTH.user) return '';
     return `<span class="appbar__user"><span class="appbar__name">${h(AUTH.displayName())}</span>
       ${AUTH.isStaff() ? '<a class="btn btn--small btn--secondary" href="admin.html">Admin</a>' : ''}
@@ -1305,6 +1307,7 @@
   async function boot() {
     // SUPABASE: keep each user's in-progress exam and history separate on shared computers.
     if (AUTH && AUTH.user) ['session', 'history', 'custom'].forEach((k) => { KEYS[k] += '.' + AUTH.user.id; });
+    else if (AUTH && AUTH.adminView) ['session', 'history', 'custom'].forEach((k) => { KEYS[k] += '.admin'; });
     // SUPABASE: exams uploaded on the Admin page. Students only receive published ones.
     if (AUTH && AUTH.client) {
       $app.innerHTML = `${topbar()}<main class="page"><p class="muted">Loading exams…</p></main>`;
