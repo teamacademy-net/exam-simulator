@@ -1,5 +1,6 @@
 /* ExamSim – admin page: registered users and saved results.
-   Admins can block/unblock users; trainers can view only. (Roles are changed in Supabase, profiles table.)
+   Opened with a private admin link (js/admin-link.js), no sign-in. Admins can block/unblock students.
+   (Roles are changed in Supabase, profiles table.)
    Everything here is enforced again by the database rules in supabase/setup.sql. */
 (function () {
   'use strict';
@@ -50,9 +51,9 @@
   function header() {
     return `<header class="appbar"><a class="appbar__brand" href="./"><img class="appbar__logoimg" src="assets/team-academy-logo.png" alt="Team Academy"></a>
       <span class="appbar__tag">Admin</span>
-      <span class="appbar__user"><span class="appbar__name">${h(AUTH.displayName())} · ${h(AUTH.profile.role)}</span>
-      <a class="btn btn--small btn--secondary" href="./">Exams</a>
-      <button class="btn btn--small btn--secondary" data-action="sign-out">Sign out</button></span></header>`;
+      <span class="appbar__user"><span class="appbar__name">${h(AUTH.displayName())}</span>
+      <a class="btn btn--small btn--secondary" href="./">Student site</a>
+      <button class="btn btn--small btn--secondary" data-action="sign-out" title="This browser forgets the admin link; open the link again to come back">Remove from this device</button></span></header>`;
   }
 
   async function load() {
@@ -101,7 +102,7 @@
     const rows = profiles.filter((p) => !q || `${p.full_name} ${p.email} ${p.role}`.toLowerCase().includes(q)).map((p) => {
       const me = p.id === AUTH.user.id;
       const roleTag = p.role === 'admin' ? ' <span class="pill">Admin</span>' : p.role === 'trainer' ? ' <span class="pill">Trainer</span>' : '';
-      const actions = isAdmin && !me
+      const actions = isAdmin && !me && p.role !== 'admin'
         ? `<button class="btn btn--small ${p.is_active ? 'btn--secondary' : 'btn--primary'}" data-action="toggle-active" data-id="${h(p.id)}">${p.is_active ? 'Block' : 'Unblock'}</button>`
         : '';
       return `<tr>
@@ -491,7 +492,7 @@
     const el = e.target.closest('[data-action]');
     if (!el || el.disabled || el.tagName === 'SELECT') return;
     const a = el.dataset.action;
-    if (a === 'sign-out') { e.preventDefault(); AUTH.signOut(); }
+    if (a === 'sign-out') { e.preventDefault(); if (confirm('Remove admin access from this browser? To come back, open your private admin link again.')) AUTH.signOut(); }
     if (a === 'tab') { if (tab !== el.dataset.tab) notice = null; tab = el.dataset.tab; render(); }
     if (a === 'refresh') refresh();
     if (a === 'csv') downloadCsv();

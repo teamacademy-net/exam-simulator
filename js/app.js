@@ -245,12 +245,11 @@
   const stopTimer = () => { if (timerId) { clearInterval(timerId); timerId = null; } };
   const startTimer = () => { stopTimer(); timerId = setInterval(tick, 1000); };
 
-  // SUPABASE: who is signed in, with links to the admin page and Sign out.
+  // SUPABASE: who is signed in, and Sign out. (Admins use their own link: admin.html)
   const AUTH = window.ExamAuth || null;
   function userMenu() {
     if (!AUTH || !AUTH.user) return '';
     return `<span class="appbar__user"><span class="appbar__name">${h(AUTH.displayName())}</span>
-      ${AUTH.isStaff() ? '<a class="btn btn--small btn--secondary" href="admin.html">Admin</a>' : ''}
       <button class="btn btn--small btn--secondary" data-action="sign-out">Sign out</button></span>`;
   }
 
@@ -320,10 +319,9 @@
           </div>
           <div id="catalog"></div>
         </section>
-        ${!AUTH || AUTH.isStaff() ? `<section class="card">
+        ${!AUTH ? `<section class="card">
           <h2 class="card__title">Preview a question bank</h2>
-          <p class="muted">Try an exam file (.json) in this browser only, to check it before you publish it.
-          To publish an exam to students, upload it on the <a href="admin.html">Admin page</a>, Exams tab.</p>
+          <p class="muted">Try an exam file (.json) in this browser only, to check it before you publish it.</p>
           <div class="card__actions card__actions--start">
             <label class="btn btn--primary file-btn">Preview JSON<input type="file" accept=".json,application/json" id="import-file" hidden></label>
             <button class="btn btn--secondary" data-action="template">Download template</button>

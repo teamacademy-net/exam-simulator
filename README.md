@@ -195,3 +195,22 @@ Supabase as well as in the browser (about 2 seconds after each answer, and the c
 on a phone, another computer or another browser and click **Resume** to continue where they stopped.
 Only one browser works on an exam at a time: if the first one is still open, it stops and says the exam continues elsewhere.
 The saved copy is removed when the exam is finished or discarded. Until the script is run, progress is kept in the browser only, as before.
+
+## Admin page: private admin link (no sign-in)
+
+The admin page (`admin.html`) has no sign-in screen. It opens only with a private admin link.
+Students are not affected: they sign in and register on the student link as before.
+
+1. In Supabase → SQL Editor, run `supabase/setup-admin-link.sql` once (after the other setup files).
+2. Make your link (New query → Run, then copy the result):
+   ```sql
+   select 'https://teamacademy-net.github.io/exam-simulator/admin.html#key=' || public.new_admin_key('Dinesh laptop') as admin_link;
+   ```
+3. Open the link once on each device you use. The browser remembers it and removes the key from the
+   address bar; after that, plain `admin.html` opens the dashboard on that device.
+
+- Without the link, `admin.html` shows "Page not found" and the database shows no admin data.
+- Treat the link like a password. On a shared computer, click **Remove from this device** when done.
+- Close every link at once (for example if one leaks): `delete from public.admin_keys;` then make a new one.
+- If you ever run `setup.sql` or `setup-courses.sql` again, run `setup-admin-link.sql` again afterwards.
+- To test hidden exams before publishing, sign in on the student link with your admin account.
