@@ -245,11 +245,13 @@
   const stopTimer = () => { if (timerId) { clearInterval(timerId); timerId = null; } };
   const startTimer = () => { stopTimer(); timerId = setInterval(tick, 1000); };
 
-  // SUPABASE: who is signed in, and Sign out. (Admins use their own link: admin.html)
+  // SUPABASE: who is signed in, and Sign out. Admin accounts also get an Admin button
+  // (admin.html opens only on devices where the private admin link was opened).
   const AUTH = window.ExamAuth || null;
   function userMenu() {
     if (!AUTH || !AUTH.user) return '';
     return `<span class="appbar__user"><span class="appbar__name">${h(AUTH.displayName())}</span>
+      ${AUTH.isStaff() ? '<a class="btn btn--small btn--secondary" href="admin.html">Admin</a>' : ''}
       <button class="btn btn--small btn--secondary" data-action="sign-out">Sign out</button></span>`;
   }
 
