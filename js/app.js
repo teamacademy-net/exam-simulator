@@ -291,9 +291,6 @@
         <button class="btn btn--primary" data-action="resume">Resume exam</button></div>
       </section>` : '';
 
-    const cats = categoryCounts();
-    const cat = cats.some((c) => c.name === prefs.cat) ? prefs.cat : 'all';
-
     const hist = history.length ? `
       <div class="table-wrap"><table class="table">
         <thead><tr><th>Date</th><th>Exam</th><th>Mode</th><th class="num">Score</th><th>Result</th><th></th></tr></thead>
@@ -318,13 +315,9 @@
         ${myCoursesBox()}
         <section class="catalog">
           <div class="catalog__head">
-            <h2 class="section-title">Available exams</h2>
+            <h2 class="section-title">My exams</h2>
             <input type="search" id="exam-search" class="catalog__search" placeholder="Search exams" aria-label="Search exams" value="${h(catalogSearch)}">
           </div>
-          ${cats.length > 1 ? `<div class="cat-tabs" role="tablist" aria-label="Exam categories">
-            <button type="button" role="tab" class="${cat === 'all' ? 'is-on' : ''}" aria-selected="${cat === 'all'}" data-action="cat" data-cat="all">All <span>${visibleExams().length}</span></button>
-            ${cats.map((c) => `<button type="button" role="tab" class="${cat === c.name ? 'is-on' : ''}" aria-selected="${cat === c.name}" data-action="cat" data-cat="${h(c.name)}">${h(c.name)} <span>${c.count}</span></button>`).join('')}
-          </div>` : ''}
           <div id="catalog"></div>
         </section>
         ${!AUTH || AUTH.isStaff() ? `<section class="card">
@@ -343,19 +336,14 @@
     const fi = document.getElementById('import-file');
     if (fi) fi.addEventListener('change', importFile);
     const search = document.getElementById('exam-search');
-    search.addEventListener('input', () => { catalogSearch = search.value; renderCatalog(cat); });
-    renderCatalog(cat);
+    search.addEventListener('input', () => { catalogSearch = search.value; renderCatalog(); });
+    renderCatalog();
     document.title = `${APP_NAME} – Exam Simulator`;
   }
 
-  // ---------------------------------------------------------------- exam catalogue (tabs per product)
+  // ---------------------------------------------------------------- exam catalogue (one grid, with search)
   let catalogSearch = '';
   const visibleExams = () => exams.filter((e) => e.source !== 'online' || e.published || (AUTH && AUTH.isStaff()));
-  function categoryCounts() {
-    const c = {};
-    visibleExams().forEach((e) => { c[e.category] = (c[e.category] || 0) + 1; });
-    return Object.keys(c).sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b)).map((name) => ({ name, count: c[name] }));
-  }
   function examCard(e, best) {
     const doms = [...new Set(e.questions.map((q) => q.domain))].map((d) => domainName(e.domains, d));
     const pill = e.source === 'custom' ? 'Preview (this browser)' : e.source === 'online' && !e.published ? 'Not published' : (e.provider || 'Built-in');
@@ -378,7 +366,7 @@
       </div>
     </article>`;
   }
-  function renderCatalog(cat) {
+  function renderCatalog() {
     const box = document.getElementById('catalog');
     if (!box) return;
     const bests = {};
@@ -388,19 +376,13 @@
     });
     const q = catalogSearch.trim().toLowerCase();
     const list = visibleExams()
-      .filter((e) => cat === 'all' || e.category === cat)
       .filter((e) => !q || `${e.title} ${e.description} ${e.category} ${e.level}`.toLowerCase().includes(q))
       .sort((a, b) => a.title.localeCompare(b.title));
     if (!list.length) {
       box.innerHTML = `<p class="muted">${exams.length ? 'No exams match your search.' : 'No exams have been published yet.'}</p>`;
       return;
     }
-    const grid = (arr) => `<div class="exam-grid">${arr.map((e) => examCard(e, bests[e.id])).join('')}</div>`;
-    if (cat !== 'all' || q) { box.innerHTML = grid(list); return; }
-    const groups = categoryCounts().map((c) => ({ name: c.name, items: list.filter((e) => e.category === c.name) })).filter((g) => g.items.length);
-    box.innerHTML = groups.length > 1
-      ? groups.map((g) => `<h3 class="cat-title">${h(g.name)} <span>${g.items.length} exam${g.items.length === 1 ? '' : 's'}</span></h3>${grid(g.items)}`).join('')
-      : grid(list);
+    box.innerHTML = `<div class="exam-grid">${list.map((e) => examCard(e, bests[e.id])).join('')}</div>`;
   }
 
   function importFile(e) {
@@ -1211,7 +1193,6 @@
       actions: [{ label: 'Cancel' }, { label: 'Discard', danger: true, onClick: () => { store.del(KEYS.session); cloud.clear(); renderHome(); } }]
     }),
     'open-exam': (el) => openExam(el.dataset.id),
-    cat: (el) => { prefs.cat = el.dataset.cat; store.set(KEYS.prefs, prefs); renderHome(); },
     'remove-custom': (el) => showModal({
       title: 'Remove imported exam?', body: '<p>This removes it from this browser. Your past results stay in your history.</p>',
       actions: [{ label: 'Cancel' }, { label: 'Remove', danger: true, onClick: () => {

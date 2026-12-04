@@ -355,8 +355,9 @@ a.appbar__brand { text-decoration: none; }
 @media (max-width: 640px) { .match-row { grid-template-columns: 1fr; } }
 
 /* ---------------------------------------------------------------- exam catalogue: tabs per product */
-.catalog__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.catalog__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .catalog__search { flex: 0 1 280px; font: inherit; padding: .5em .8em; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+@media (max-width: 600px) { .catalog__search { flex: 1 1 100%; } }
 .cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
 .cat-tabs button { font: inherit; font-size: .92rem; font-weight: 600; padding: .45em .95em; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
 .cat-tabs button span { font-weight: 500; color: var(--muted); margin-left: 4px; }

@@ -119,7 +119,7 @@ Then enable Pages as in step 3 above.
 
 ## Adding your own exams
 
-**For all students (published):** copy `exams/agile-foundations-sample.js`, change the content,
+**For all students (published):** copy `exams/pmp-style-sample.js`, change the content,
 and add a `<script src="exams/your-file.js"></script>` line to `index.html`.
 
 **For one browser (quick test):** on the home page click **Download template**, edit the JSON,

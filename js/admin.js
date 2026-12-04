@@ -1,5 +1,5 @@
 /* ExamSim – admin page: registered users and saved results.
-   Admins can change roles and block/unblock users; trainers can view only.
+   Admins can block/unblock users; trainers can view only. (Roles are changed in Supabase, profiles table.)
    Everything here is enforced again by the database rules in supabase/setup.sql. */
 (function () {
   'use strict';
@@ -95,30 +95,26 @@
 
   function usersTable() {
     const isAdmin = AUTH.isAdmin();
-    const counts = {}; const last = {};
-    attempts.forEach((a) => { counts[a.user_id] = (counts[a.user_id] || 0) + 1; if (!last[a.user_id]) last[a.user_id] = a.created_at; });
+    const counts = {};
+    attempts.forEach((a) => { counts[a.user_id] = (counts[a.user_id] || 0) + 1; });
     const q = filter.toLowerCase();
     const rows = profiles.filter((p) => !q || `${p.full_name} ${p.email} ${p.role}`.toLowerCase().includes(q)).map((p) => {
       const me = p.id === AUTH.user.id;
-      const roleCell = isAdmin && !me
-        ? `<select class="admin-select" data-action="role" data-id="${h(p.id)}" aria-label="Role for ${h(p.email)}">
-            ${['student', 'trainer', 'admin'].map((r) => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`
-        : h(p.role);
+      const roleTag = p.role === 'admin' ? ' <span class="pill">Admin</span>' : p.role === 'trainer' ? ' <span class="pill">Trainer</span>' : '';
       const actions = isAdmin && !me
         ? `<button class="btn btn--small ${p.is_active ? 'btn--secondary' : 'btn--primary'}" data-action="toggle-active" data-id="${h(p.id)}">${p.is_active ? 'Block' : 'Unblock'}</button>`
         : '';
       return `<tr>
-        <td>${h(p.full_name) || '<span class="muted">(no name)</span>'}${me ? ' <span class="pill">you</span>' : ''}</td>
-        <td>${h(p.email)}</td><td>${roleCell}</td>
+        <td>${h(p.full_name) || '<span class="muted">(no name)</span>'}${roleTag}</td>
+        <td>${h(p.email)}</td>
         <td><span class="result-tag ${p.is_active ? 'is-pass' : 'is-fail'}">${p.is_active ? 'Active' : 'Blocked'}</span></td>
-        <td>${h(fmtDate(p.created_at))}</td>
         ${coursesMissing ? '' : `<td class="cell-wrap small">${h(activeCourseNames(p.email)) || '<span class="muted">–</span>'}</td>`}
-        <td class="num">${counts[p.id] || 0}</td><td>${h(fmtDate(last[p.id]))}</td>
+        <td class="num">${counts[p.id] || 0}</td>
         <td class="num">${actions}</td></tr>`;
     }).join('');
     return `<div class="table-wrap"><table class="table">
-      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Registered</th>${coursesMissing ? '' : '<th>Courses</th>'}<th class="num">Attempts</th><th>Last attempt</th><th></th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="9" class="muted">No users match.</td></tr>'}</tbody></table></div>
+      <thead><tr><th>Name</th><th>Email</th><th>Status</th>${coursesMissing ? '' : '<th>Courses</th>'}<th class="num">Attempts</th><th></th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6" class="muted">No users match.</td></tr>'}</tbody></table></div>
       <p class="muted small">To delete an account completely, or to send someone a password-reset email, use the Supabase dashboard: Authentication → Users.</p>`;
   }
 
@@ -167,17 +163,16 @@
     const people = byId();
     const rows = filteredAttempts().map((a) => {
       const p = people[a.user_id] || {};
-      return `<tr><td>${h(fmtDate(a.created_at))}</td><td>${h(p.full_name)}</td><td>${h(p.email)}</td>
-        <td>${h(a.exam_title || a.exam_id)}</td><td>${a.mode === 'practice' ? 'Practice' : 'Exam'}</td>
+      return `<tr><td>${h(fmtDay(a.created_at))}</td><td>${h(p.full_name)}</td><td>${h(p.email)}</td>
+        <td class="cell-wrap" style="min-width:150px">${h(a.exam_title || a.exam_id)}</td><td>${a.mode === 'practice' ? 'Practice' : 'Exam'}</td>
         <td class="num">${a.percent}%</td>
         <td>${noPassMark(a) ? '<span class="muted">–</span>' : `<span class="result-tag ${a.passed ? 'is-pass' : 'is-fail'}">${a.passed ? 'Pass' : 'Fail'}</span>`}</td>
         <td class="num">${h(fmtClock(a.time_used_seconds))}${a.time_up ? ' (time up)' : ''}</td>
-        <td class="num">${h(fmtClock(avgPerQ(a)))}</td>
-        <td class="cell-wrap small">${(a.domains || []).map((d) => `${h(d.name)} ${d.percent}%`).join(' · ')}</td></tr>`;
+        <td class="num">${h(fmtClock(avgPerQ(a)))}</td></tr>`;
     }).join('');
     return `<div class="table-wrap"><table class="table">
-      <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Exam</th><th>Mode</th><th class="num">Score</th><th>Result</th><th class="num">Total time</th><th class="num">Avg / question</th><th>By domain</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="10" class="muted">No results yet.</td></tr>'}</tbody></table></div>`;
+      <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Exam</th><th>Mode</th><th class="num">Score</th><th>Result</th><th class="num">Total<br>time</th><th class="num">Avg /<br>question</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="9" class="muted">No results yet.</td></tr>'}</tbody></table></div>`;
   }
 
   // ---------------------------------------------------------------- COURSES tab
