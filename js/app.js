@@ -40,17 +40,44 @@
     }
     return out + h(s.slice(last)).replace(/\n/g, '<br>');
   }
+  // Tables:  | Column | Type |  then  |---|---|  then one line per row.
+  const isRow = (l) => /^\s*\|.*\|\s*$/.test(l || '');
+  const isRule = (l) => /^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$/.test(l || '');
+  const cells = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+  function richText(s) {
+    const lines = s.split('\n');
+    let out = '', buf = [];
+    const flush = (beforeTable) => {
+      if (beforeTable) while (buf.length && !buf[buf.length - 1].trim()) buf.pop();
+      if (buf.length) out += richInline(buf.join('\n'));
+      buf = [];
+    };
+    for (let k = 0; k < lines.length; k++) {
+      if (isRow(lines[k]) && isRule(lines[k + 1])) {
+        flush(true);
+        const head = cells(lines[k]); const rows = [];
+        k += 2;
+        while (k < lines.length && isRow(lines[k])) rows.push(cells(lines[k++]));
+        while (k < lines.length && !lines[k].trim()) k++;
+        k--;
+        out += `<span class="qtable-wrap"><table class="qtable"><thead><tr>${head.map((c) => `<th>${richInline(c)}</th>`).join('')}</tr></thead>`
+          + `<tbody>${rows.map((r) => `<tr>${head.map((_, j) => `<td>${richInline(r[j] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></span>`;
+      } else buf.push(lines[k]);
+    }
+    flush(false);
+    return out;
+  }
   function rich(v) {
     const s = String(v == null ? '' : v);
     const fence = /```([A-Za-z0-9_+#.-]*)[ \t]*\n?([\s\S]*?)\n?```/g;
     let out = '', last = 0, m;
     while ((m = fence.exec(s))) {
-      out += richInline(s.slice(last, m.index).replace(/\n+$/, ''));
+      out += richText(s.slice(last, m.index).replace(/\n+$/, ''));
       out += `<span class="codeblock">${m[1] ? `<span class="codeblock__lang">${h(m[1])}</span>` : ''}<code>${h(m[2])}</code></span>`;
       last = fence.lastIndex;
       while (s[last] === '\n') last++;
     }
-    return out + richInline(s.slice(last));
+    return out + richText(s.slice(last));
   }
   const pad = (n) => String(n).padStart(2, '0');
   const letter = (k) => String.fromCharCode(65 + k);
@@ -75,15 +102,17 @@
   const sameSeq = (a, b) => a.length === b.length && a.every((x, k) => x === b[k]);
   const hasResponse = (r) => Array.isArray(r) && r.some((x) => x);
   // Is a question fully answered / answered correctly? Works for every question type.
+  // Question types answered row by row (one answer per row or box)
+  const ROWS = ['match', 'hotspot', 'yesno', 'dragdrop'];
   function isComplete(q, r) {
     r = r || [];
-    if (q.type === 'match') return r.length === q.items.length && r.every(Boolean);
+    if (ROWS.includes(q.type)) return r.length === q.items.length && r.every(Boolean);
     if (q.type === 'order') return r.length === q.items.length;
     return r.length >= q.answer.length;
   }
   function isCorrect(q, r) {
     r = r || [];
-    return q.type === 'match' || q.type === 'order' ? sameSeq(r, q.answer) : sameSet(r, q.answer);
+    return ROWS.includes(q.type) || q.type === 'order' ? sameSeq(r, q.answer) : sameSet(r, q.answer);
   }
   function scrambled(ids) {
     let out = shuffle(ids);
@@ -495,20 +524,33 @@
         <ul class="agreement">${(CFG.agreement || []).map((t) => `<li>${h(t)}</li>`).join('')}</ul>
         <label class="check"><input type="checkbox" id="agree" ${intro.agreed ? 'checked' : ''}> I have read and accept this agreement.</label>`;
     } else {
+      // Only what candidates really need to know, in a few short points.
+      const exam = !po && intro.mode === 'exam';
+      const total = ex.questions.length;
+      const n = intro.count === 'all' ? total : Math.min(total, Number(intro.count));
+      const timeText = fmtDuration(Math.max(60, Math.round(ex.durationMinutes * 60 * (n / total))));
+      const multiPart = ex.questions.some((q) => ['match', 'order', 'hotspot', 'yesno', 'dragdrop'].includes(q.type));
+      const hasCase = (ex.caseStudies || []).length > 0;
+      const tips = po ? [
+        '<strong>There is no time limit.</strong> Your total time is recorded and shown with your results.',
+        '<strong>Select your answer, then click Submit answer.</strong> The correct answer and its justification appear straight away, and the question is locked.',
+        '<strong>Use Previous and Next</strong> to move between questions. The Review screen shows which questions you have answered.',
+        '<strong>Click End exam when you finish.</strong> Questions you did not submit count as unanswered.'
+      ] : exam ? [
+        `<strong>You have ${h(timeText)}.</strong> The timer starts when you select Begin exam and shows the time left at the top. When it reaches zero, your exam is submitted automatically.${ex.breaks.length ? ' The clock pauses during the scheduled break.' : ''}`,
+        '<strong>Your answers are saved automatically.</strong> Use Previous and Next to move between questions. You can change any answer until you submit.',
+        '<strong>Not sure about a question?</strong> Select Flag for review and come back to it from the Review screen.',
+        multiPart || hasCase ? `<strong>Answer every part.</strong> Some questions have several drop-downs, boxes or Yes/No rows, and count as correct only when every part is right.${hasCase ? ' Case study questions show the scenario beside the question.' : ''}` : '',
+        '<strong>Select Submit exam when you finish.</strong> After that you cannot change your answers. Your score and the explanations are then shown.'
+      ].filter(Boolean) : [
+        '<strong>Practice mode has no time limit.</strong>',
+        '<strong>Select your answer, then Check answer</strong> to see whether it is right and read the explanation.',
+        '<strong>Use Previous and Next</strong> to move between questions, and Flag for review to mark any you want to see again.',
+        '<strong>Select End exam when you finish</strong> to see your score.'
+      ];
       body = `<h1>How the exam works</h1>
-        <div class="tutorial">
-          <div><h3>Answering</h3><p>Click an option to select it. Questions that say <em>Select two</em> need exactly that many answers.</p></div>
-          <div><h3>Match questions</h3><p>Pick an answer from the drop-down next to each item. An answer can be used more than once.</p></div>
-          <div><h3>Order questions</h3><p>Use ▲ and ▼ to move the steps until they are in the right order, first at the top.</p></div>
-          <div><h3>Strikethrough</h3><p>Right-click an option (or use its <em>Strike</em> button) to cross out answers you have ruled out.</p></div>
-          ${po ? `<div><h3>Submit answer</h3><p>Select your answer, then click <strong>Submit answer</strong>. After you submit, the question is locked and the correct answer and justification are shown.</p></div>`
-            : `<div><h3>Flag for review</h3><p>Flag any question you want to come back to. Flags are shown on the review screen.</p></div>`}
-          <div><h3>Review screen</h3><p>See every question in the section as Complete, Incomplete or Unseen, and jump straight to any of them.</p></div>
-          ${po ? '' : '<div><h3>Sections &amp; breaks</h3><p>Ending a section locks its answers. The exam clock pauses during a break.</p></div>'}
-          <div><h3>Shortcuts</h3><p><kbd>Alt</kbd>+<kbd>N</kbd> next · <kbd>Alt</kbd>+<kbd>P</kbd> previous${po ? '' : ' · <kbd>Alt</kbd>+<kbd>F</kbd> flag'} · <kbd>Alt</kbd>+<kbd>R</kbd> review</p></div>
-        </div>
-        ${ex.instructions.length ? `<h3>Exam instructions</h3><ul>${ex.instructions.map((t) => `<li>${h(t)}</li>`).join('')}</ul>` : ''}
-        <p class="muted">${po ? 'There is no time limit. Your total time is recorded and shown with your results.' : intro.mode === 'exam' ? 'The timer starts when you select <strong>Begin exam</strong>.' : 'Practice mode is untimed.'}</p>`;
+        <ol class="tips">${tips.map((t) => `<li>${t}</li>`).join('')}</ol>
+        ${ex.instructions.length ? `<h3>About this exam</h3><ul class="tips tips--plain">${ex.instructions.map((t) => `<li>${h(t)}</li>`).join('')}</ul>` : ''}`;
     }
     const isLast = intro.step === steps.length - 1;
     $app.innerHTML = `${topbar()}
@@ -527,10 +569,18 @@
 
   // ================================================================ SESSION
   function buildSession(ex) {
-    let qs = ex.shuffleQuestions ? shuffle(ex.questions) : ex.questions.slice();
+    const cases = ex.caseStudies || [];
+    // Shuffled exams keep each case study's questions together, after the other questions.
+    let qs = ex.shuffleQuestions
+      ? shuffle(ex.questions.filter((q) => !q.caseStudy)).concat(cases.flatMap((c) => ex.questions.filter((q) => q.caseStudy === c.id)))
+      : ex.questions.slice();
     const n = intro.count === 'all' ? qs.length : Math.min(qs.length, Number(intro.count));
     qs = qs.slice(0, n).map((q) => {
-      const base = { id: q.id, domain: q.domain, text: q.text, type: q.type, subtype: q.subtype || '', answer: q.answer, explanation: q.explanation };
+      const base = { id: q.id, domain: q.domain, text: q.text, type: q.type, subtype: q.subtype || '', answer: q.answer, explanation: q.explanation, caseStudy: q.caseStudy || '' };
+      if (q.type === 'hotspot' || q.type === 'yesno') return Object.assign(base, { items: q.items, options: [] });
+      if (q.type === 'dragdrop') {
+        return Object.assign(base, { items: q.items, tiles: q.tiles, reuse: !!q.reuse, sequence: !!q.sequence, tilesTitle: q.tilesTitle, slotsTitle: q.slotsTitle, options: [] });
+      }
       if (q.type === 'match') {
         return Object.assign(base, { items: q.items, targets: ex.shuffleOptions && !q.fixedOrder ? shuffle(q.targets) : q.targets, options: [] });
       }
@@ -554,6 +604,7 @@
       examId: ex.id, examTitle: ex.title, mode: isExam ? 'exam' : 'practice', practiceOnly: !!ex.practiceOnly, candidate: intro.candidate,
       passingScore: ex.passingScore, domains: ex.domains,
       questions: qs, answers: {}, flagged: [], struck: {}, checked: {}, seen: [],
+      caseStudies: cases.filter((c) => qs.some((q) => q.caseStudy === c.id)),
       current: 0, view: 'question', reviewList: null, reviewLabel: '',
       timeLimit: isExam ? Math.max(60, Math.round(ex.durationMinutes * 60 * ratio)) : 0,
       elapsed: 0, warned: false,
@@ -596,6 +647,7 @@
 
   const curSection = () => state.sections[state.sectionIndex];
   const isLastSection = () => state.sectionIndex >= state.sections.length - 1;
+  const STATUS_LABEL = { complete: 'Answered', incomplete: 'Unanswered', unseen: 'Unseen' };
   function statusOf(i) {
     const r = state.answers[i];
     if (state.practiceOnly) return state.checked[i] ? 'complete' : hasResponse(r) || state.seen.includes(i) ? 'incomplete' : 'unseen';
@@ -682,25 +734,115 @@
       <ol class="order">${rows}</ol>${confirm}`;
   }
 
+  const markHtml = (ok) => `<span class="mark ${ok ? 'mark--ok' : 'mark--bad'}">${ok ? '✓' : '✗'}</span>`;
+
+  // Hotspot: an answer area with its own drop-down in each box
+  function hotspotBody(q, resp, checked) {
+    const rows = q.items.map((it, k) => {
+      const val = resp[k] || '';
+      const ok = checked && val === q.answer[k];
+      const optText = (id) => (it.options.find((o) => o.id === id) || {}).text || '';
+      return `<div class="match-row ${checked ? (ok ? 'is-correct' : 'is-wrong') : ''}">
+        <div class="match-row__item">${rich(it.text)}</div>
+        <div class="match-row__pick">
+          <select data-match-row="${k}" aria-label="Answer for: ${h(plain(it.text) || `box ${k + 1}`)}" ${checked ? 'disabled' : ''}>
+            <option value="">Select…</option>
+            ${it.options.map((o) => `<option value="${h(o.id)}" ${o.id === val ? 'selected' : ''}>${h(plain(o.text))}</option>`).join('')}
+          </select>${checked ? markHtml(ok) : ''}
+          ${checked && !ok ? `<div class="match-row__right">Correct: ${rich(optText(q.answer[k]))}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    return `<p class="question__instr">Select the correct option in each drop-down.</p>
+      <div class="match answer-area"><p class="answer-area__title">Answer area</p>${rows}</div>`;
+  }
+
+  // Yes / No: one row per statement
+  function yesnoBody(q, resp, checked) {
+    const i = state.current;
+    const rows = q.items.map((it, k) => {
+      const val = resp[k] || '';
+      const ok = checked && val === q.answer[k];
+      const cell = (v) => `<td class="yn__cell"><input type="radio" name="yn-${i}-${k}" value="${v}" data-yesno-row="${k}" ${val === v ? 'checked' : ''} ${checked ? 'disabled' : ''}
+        aria-label="${v === 'yes' ? 'Yes' : 'No'}: ${h(plain(it.text))}"></td>`;
+      return `<tr class="${checked ? (ok ? 'is-correct' : 'is-wrong') : ''}">
+        <td class="yn__text">${rich(it.text)}${checked && !ok ? `<div class="match-row__right">Correct: ${q.answer[k] === 'yes' ? 'Yes' : 'No'}</div>` : ''}</td>
+        ${cell('yes')}${cell('no')}${checked ? `<td class="yn__cell">${markHtml(ok)}</td>` : ''}</tr>`;
+    }).join('');
+    return `<p class="question__instr">Select Yes or No for each statement.</p>
+      <div class="table-wrap answer-area"><table class="yn"><thead><tr><th>Statements</th><th class="yn__head">Yes</th><th class="yn__head">No</th>${checked ? '<th></th>' : ''}</tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+
+  // Drag and drop: items on the left, answer boxes on the right (or numbered steps for a sequence)
+  let ddPicked = null, ddQuestion = -1;   // an item clicked/tapped, waiting to be placed in a box
+  function dragdropBody(q, resp, checked) {
+    const tileText = (id) => (q.tiles.find((t) => t.id === id) || {}).text || '';
+    const used = new Set(resp.filter(Boolean));
+    const tiles = q.tiles.map((t) => {
+      const gone = !q.reuse && used.has(t.id);
+      return `<button type="button" class="dd-tile ${ddPicked === t.id ? 'is-picked' : ''} ${gone ? 'is-used' : ''}" data-action="dd-pick" data-tile="${h(t.id)}"
+        ${checked || gone ? 'disabled' : 'draggable="true"'} aria-pressed="${ddPicked === t.id}">${rich(t.text)}</button>`;
+    }).join('');
+    const rows = q.items.map((it, k) => {
+      const val = resp[k] || '';
+      const ok = checked && val === q.answer[k];
+      const inner = val
+        ? `<span class="dd-slot__text">${rich(tileText(val))}</span>${checked ? '' : `<button type="button" class="dd-slot__clear" data-action="dd-clear" data-slot="${k}" aria-label="Remove from ${h(plain(it.text))}">×</button>`}`
+        : `<span class="dd-slot__empty">${ddPicked ? 'Place here' : 'Drop here'}</span>`;
+      return `<div class="dd-row ${q.sequence ? 'dd-row--seq' : ''} ${checked ? (ok ? 'is-correct' : 'is-wrong') : ''}">
+        <div class="dd-row__label">${q.sequence ? `<span class="dd-row__num">${h(it.text)}</span>` : rich(it.text)}</div>
+        <div class="dd-slot ${val ? 'is-filled' : ''}" data-slot="${k}" ${checked ? '' : 'data-action="dd-place" tabindex="0" role="button"'}
+          aria-label="${h(plain(it.text))}: ${val ? h(plain(tileText(val))) : 'empty'}">${inner}</div>
+        ${checked ? markHtml(ok) : ''}
+        ${checked && !ok ? `<div class="match-row__right dd-row__right">Correct: ${rich(tileText(q.answer[k]))}</div>` : ''}
+      </div>`;
+    }).join('');
+    const how = q.sequence ? 'Move the correct actions to the answer area in the right order. Not every action is used.'
+      : q.reuse ? 'Drag an item into each box. Each item may be used once, more than once, or not at all.'
+        : 'Drag an item into each box. Each item can be used only once.';
+    return `<p class="question__instr">${how}</p>
+      ${checked ? '' : '<p class="dd-hint">You can also click an item, then click a box. Click × to empty a box.</p>'}
+      <div class="dnd">
+        <div class="dnd__pool answer-area"><p class="answer-area__title">${h(q.tilesTitle || 'Items')}</p><div class="dd-tiles">${tiles}</div></div>
+        <div class="dnd__area answer-area"><p class="answer-area__title">${h(q.slotsTitle || 'Answer area')}</p>${rows}</div>
+      </div>`;
+  }
+
+  // Case study: the shared scenario, shown beside its questions, with a tab for each part
+  const caseTab = {};
+  function casePanel(cs) {
+    const k = Math.min(caseTab[cs.id] || 0, cs.sections.length - 1);
+    return `<aside class="case" aria-label="Case study">
+      <p class="case__label">Case study</p>
+      <h2 class="case__title">${h(cs.title)}</h2>
+      ${cs.sections.length > 1 ? `<div class="case__tabs" role="tablist">${cs.sections.map((sec, j) =>
+        `<button type="button" role="tab" class="case__tab ${j === k ? 'is-on' : ''}" aria-selected="${j === k}" data-action="case-tab" data-case="${h(cs.id)}" data-tab="${j}">${h(sec.title)}</button>`).join('')}</div>` : ''}
+      <div class="case__body">${rich(cs.sections[k].text)}</div>
+    </aside>`;
+  }
+
   function practiceFeedback(q, resp) {
     const ok = isCorrect(q, resp);
     const po = state.practiceOnly;
-    const isChoice = q.type !== 'match' && q.type !== 'order';
+    const isChoice = !ROWS.includes(q.type) && q.type !== 'order';
     const yours = po && !ok && isChoice
       ? ` <span>· Your answer: ${h(q.options.map((o, k) => (resp.includes(o.id) ? letter(k) : null)).filter(Boolean).join(', ') || 'none')}</span>` : '';
     let right = '';
-    if (q.type === 'match') right = 'see the corrections above';
+    if (ROWS.includes(q.type)) right = 'see the corrections above';
     else if (q.type === 'order') right = q.answer.map((id) => (q.items.find((x) => x.id === id) || {}).text).join(' → ');
     else right = q.options.map((o, k) => (q.answer.includes(o.id) ? letter(k) : null)).filter(Boolean).join(', ');
     return `<div class="feedback ${ok ? 'is-ok' : 'is-bad'}" role="status">
       <p class="feedback__head">${ok ? 'Correct' : 'Incorrect'}${yours}${ok ? '' : ` <span>· Correct answer: ${h(right)}</span>`}</p>
-      ${q.explanation ? `<p>${po ? '<strong>Justification.</strong> ' : ''}${rich(q.explanation)}</p>` : ''}</div>`;
+      ${q.explanation ? `<div class="feedback__exp">${po ? '<strong>Justification.</strong> ' : ''}${rich(q.explanation)}</div>` : ''}</div>`;
   }
 
   function renderQuestion() {
     const s = state, i = s.current, q = s.questions[i];
     if (!s.seen.includes(i)) s.seen.push(i);
+    if (ddQuestion !== i) { ddPicked = null; ddQuestion = i; }
     const resp = s.answers[i] || [], struck = s.struck[i] || [], flagged = s.flagged.includes(i);
+    const cs = q.caseStudy ? (s.caseStudies || []).find((c) => c.id === q.caseStudy) : null;
     const checked = s.mode === 'practice' && s.checked[i];
     const sec = curSection();
     const pos = s.reviewList ? s.reviewList.indexOf(i) : -1;
@@ -709,11 +851,14 @@
 
     const body = q.type === 'match' ? matchBody(q, resp, checked)
       : q.type === 'order' ? orderBody(q, resp, checked)
-        : choiceBody(q, resp, struck, checked);
+        : q.type === 'hotspot' ? hotspotBody(q, resp, checked)
+          : q.type === 'yesno' ? yesnoBody(q, resp, checked)
+            : q.type === 'dragdrop' ? dragdropBody(q, resp, checked)
+              : choiceBody(q, resp, struck, checked);
 
     let feedback = '';
     if (s.mode === 'practice') {
-      const canCheck = q.type === 'order' ? true : q.type === 'match' ? isComplete(q, resp) : resp.length > 0;
+      const canCheck = q.type === 'order' ? true : ROWS.includes(q.type) ? isComplete(q, resp) : resp.length > 0;
       feedback = checked ? practiceFeedback(q, resp)
         : `<div class="practice-bar"><button class="btn btn--primary" data-action="check" ${canCheck ? '' : 'disabled'}>${s.practiceOnly ? 'Submit answer' : 'Check answer'}</button></div>`;
     }
@@ -729,16 +874,20 @@
         </span>
         ${s.reviewList ? `<span class="review-mode">Reviewing ${h(s.reviewLabel)}: ${pos >= 0 ? pos + 1 : '–'} of ${s.reviewList.length}</span>` : ''}
       </div>
-      <main class="question-pane" id="question-pane">
+      <main class="question-pane ${cs ? 'question-pane--case' : ''}" id="question-pane">
+        ${cs ? `<div class="case-split">${casePanel(cs)}` : ''}
         <div class="question">
           <p class="question__num">Question ${i + 1}${flagged ? ' <span class="flag-badge">⚑ Flagged</span>' : ''}</p>
           <div class="question__text">${rich(q.text)}</div>
           ${body}
           ${feedback}
         </div>
+        ${cs ? '</div>' : ''}
       </main>
       <footer class="exam-bottom">
-        <button class="btn btn--bar btn--bar-end" data-action="end-section">${isLastSection() ? 'End exam' : 'End section'}</button>
+        ${s.mode === 'exam'
+          ? (isLastSection() ? '<button class="btn btn--bar btn--bar-end" data-action="submit-exam">Submit exam</button>' : '<span></span>')
+          : `<button class="btn btn--bar btn--bar-end" data-action="end-section">${isLastSection() ? 'End exam' : 'End section'}</button>`}
         <div class="exam-bottom__nav">
           <button class="btn btn--bar" data-action="prev" ${atFirst ? 'disabled' : ''}>◀ Previous</button>
           <button class="btn btn--bar" data-action="review">Review screen</button>
@@ -751,12 +900,38 @@
 
   function setMatch(row, value) {
     const s = state, i = s.current, q = s.questions[i];
-    if (q.type !== 'match' || (s.mode === 'practice' && s.checked[i])) return;
+    if ((q.type !== 'match' && q.type !== 'hotspot') || (s.mode === 'practice' && s.checked[i])) return;
     const r = (s.answers[i] || q.items.map(() => '')).slice();
     r[row] = value;
     if (hasResponse(r)) s.answers[i] = r; else delete s.answers[i];
     renderQuestion();
     const el = $app.querySelector(`select[data-match-row="${row}"]`);
+    if (el) el.focus();
+  }
+
+  function setYesNo(row, value) {
+    const s = state, i = s.current, q = s.questions[i];
+    if (q.type !== 'yesno' || (s.mode === 'practice' && s.checked[i])) return;
+    const r = (s.answers[i] || q.items.map(() => '')).slice();
+    r[row] = value === 'yes' ? 'yes' : 'no';
+    s.answers[i] = r;
+    renderQuestion();
+    const el = $app.querySelector(`input[data-yesno-row="${row}"][value="${r[row]}"]`);
+    if (el) el.focus();
+  }
+
+  // Put an item into a box (tileId '' empties it). Without "reuse", an item moves out of its old box.
+  function setSlot(slot, tileId) {
+    const s = state, i = s.current, q = s.questions[i];
+    if (q.type !== 'dragdrop' || (s.mode === 'practice' && s.checked[i])) return;
+    if (tileId && !q.tiles.some((t) => t.id === tileId)) return;
+    const r = (s.answers[i] || q.items.map(() => '')).slice();
+    if (tileId && !q.reuse) r.forEach((v, k) => { if (v === tileId) r[k] = ''; });
+    r[slot] = tileId;
+    if (hasResponse(r)) s.answers[i] = r; else delete s.answers[i];
+    ddPicked = null;
+    renderQuestion();
+    const el = $app.querySelector(`.dd-slot[data-slot="${slot}"]`);
     if (el) el.focus();
   }
 
@@ -831,34 +1006,36 @@
     const idx = range(sec.start, sec.end);
     const count = (st) => idx.filter((i) => statusOf(i) === st).length;
     const flagged = idx.filter((i) => s.flagged.includes(i)).length;
-    const tiles = idx.map((i) => {
+    const exam = s.mode === 'exam';
+    const tiles = exam ? '' : idx.map((i) => {
       const st = statusOf(i), f = s.flagged.includes(i);
-      return `<button class="tile is-${st} ${f ? 'is-flagged' : ''}" data-action="goto" data-index="${i}" aria-label="Question ${i + 1}, ${st}${f ? ', flagged' : ''}">
-        <span class="tile__num">${i + 1}</span><span class="tile__st">${titleCase(st)}</span>${f ? '<span class="tile__flag" aria-hidden="true">⚑</span>' : ''}</button>`;
+      return `<button class="tile is-${st} ${f ? 'is-flagged' : ''}" data-action="goto" data-index="${i}" aria-label="Question ${i + 1}, ${STATUS_LABEL[st]}${f ? ', flagged' : ''}">
+        <span class="tile__num">${i + 1}</span><span class="tile__st">${STATUS_LABEL[st]}</span>${f ? '<span class="tile__flag" aria-hidden="true">⚑</span>' : ''}</button>`;
     }).join('');
     $app.innerHTML = `<div class="exam-shell">
       ${examHeader(false)}
       <main class="question-pane">
         <div class="review">
           <h1>Review screen${s.sections.length > 1 ? ` — Section ${s.sectionIndex + 1}` : ''}</h1>
-          <p class="muted">Select a question number to go to it, or use the buttons to review a group of questions in order.
-          ${s.sections.length > 1 && !isLastSection() ? 'After you end this section you cannot return to it.' : ''}</p>
+          <p class="muted">${exam ? 'Use the buttons to go through a group of questions with Previous and Next.' : 'Select a question number to go to it, or use the buttons to review a group of questions in order.'}
+          ${s.sections.length > 1 && !isLastSection() ? 'After you end this section you cannot return to it.' : exam ? 'When you are ready, select <strong>Submit exam</strong>.' : ''}</p>
           <div class="review__stats">
-            <div><strong>${count('complete')}</strong><span>Complete</span></div>
-            <div><strong>${count('incomplete')}</strong><span>Incomplete</span></div>
+            <div><strong>${count('complete')}</strong><span>Answered</span></div>
+            <div><strong>${count('incomplete')}</strong><span>Unanswered</span></div>
             <div><strong>${count('unseen')}</strong><span>Unseen</span></div>
             ${s.practiceOnly ? '' : `<div><strong>${flagged}</strong><span>Flagged</span></div>`}
           </div>
           <div class="review__filters">
             <button class="btn btn--secondary" data-action="review-filter" data-filter="all">Review all</button>
-            <button class="btn btn--secondary" data-action="review-filter" data-filter="incomplete">Review incomplete</button>
+            <button class="btn btn--secondary" data-action="review-filter" data-filter="incomplete">Review unanswered</button>
             ${s.practiceOnly ? '' : '<button class="btn btn--secondary" data-action="review-filter" data-filter="flagged">Review flagged</button>'}
           </div>
-          <div class="tiles">${tiles}</div>
+          ${tiles ? `<div class="tiles">${tiles}</div>` : ''}
         </div>
       </main>
       <footer class="exam-bottom">
-        <button class="btn btn--bar btn--bar-end" data-action="end-section">${isLastSection() ? 'End exam' : 'End section'}</button>
+        ${exam && isLastSection() ? '<button class="btn btn--bar btn--bar-end" data-action="submit-exam">Submit exam</button>'
+          : `<button class="btn btn--bar btn--bar-end" data-action="end-section">${isLastSection() ? 'End exam' : 'End section'}</button>`}
         <div class="exam-bottom__nav"><button class="btn btn--bar btn--bar-primary" data-action="return-question">Return to question ${s.current + 1}</button></div>
       </footer>
     </div>`;
@@ -870,7 +1047,7 @@
     const idx = range(sec.start, sec.end);
     const list = f === 'flagged' ? idx.filter((i) => s.flagged.includes(i))
       : f === 'incomplete' ? idx.filter((i) => statusOf(i) !== 'complete') : idx;
-    if (!list.length) return toast(f === 'flagged' ? 'No flagged questions in this section.' : 'Every question in this section is complete.');
+    if (!list.length) return toast(f === 'flagged' ? 'No flagged questions in this section.' : 'Every question in this section is answered.');
     s.reviewList = list; s.reviewLabel = f; s.current = list[0]; s.view = 'question';
     renderSession();
   }
@@ -892,6 +1069,18 @@
       body: `<p>This ${last && s.sections.length === 1 ? 'exam' : 'section'} has <strong>${inc}</strong> incomplete and <strong>${fl}</strong> flagged question${fl === 1 ? '' : 's'}.</p>
         <p>${last ? 'Once you end the exam you cannot change any answers, and your exam will be scored.' : 'Once you end this section you cannot return to its questions.'}</p>`,
       actions: [{ label: 'Return to exam' }, { label: last ? 'End exam' : 'End section', danger: true, onClick: () => (last ? finishExam() : startBreak()) }]
+    });
+  }
+
+  function submitExam() {
+    const s = state, all = range(0, s.questions.length - 1);
+    const unanswered = all.filter((i) => statusOf(i) !== 'complete').length;
+    const fl = s.flagged.length;
+    showModal({
+      title: 'Submit exam?',
+      body: `<p>Are you sure you want to submit your examination? You will not be able to make changes after submission.</p>
+        ${unanswered || fl ? `<p class="muted">Unanswered: <strong>${unanswered}</strong> · Flagged for review: <strong>${fl}</strong></p>` : ''}`,
+      actions: [{ label: 'Return to exam' }, { label: 'Submit exam', primary: true, onClick: () => finishExam() }]
     });
   }
 
@@ -959,7 +1148,9 @@
       // PRACTICE-ONLY: an answer counts only once it has been submitted.
       const response = s.practiceOnly && !s.checked[i] ? [] : s.answers[i] || [];
       return { text: q.text, domain: q.domain, type: q.type, subtype: q.subtype || '', options: q.options,
-        items: q.items || null, targets: q.targets || null, answer: q.answer, response,
+        items: q.items || null, targets: q.targets || null, tiles: q.tiles || null, sequence: !!q.sequence,
+        caseTitle: q.caseStudy ? ((s.caseStudies || []).find((c) => c.id === q.caseStudy) || {}).title || '' : '',
+        answer: q.answer, response,
         correct: isCorrect(q, response), explanation: q.explanation, flagged: s.flagged.includes(i) };
     });
     const correct = items.filter((x) => x.correct).length;
@@ -1071,6 +1262,22 @@
   }
 
   function answerDetail(x) {
+    if (x.type === 'hotspot' || x.type === 'yesno' || x.type === 'dragdrop') {
+      const show = (k, id) => {
+        if (!id) return '<span class="muted">No answer</span>';
+        if (x.type === 'yesno') return id === 'yes' ? 'Yes' : 'No';
+        if (x.type === 'dragdrop') return rich(((x.tiles || []).find((t) => t.id === id) || {}).text || '');
+        return rich(((x.items[k].options || []).find((o) => o.id === id) || {}).text || '');
+      };
+      const head = x.type === 'yesno' ? 'Statement' : x.type === 'dragdrop' && x.sequence ? 'Step' : 'Box';
+      return `<div class="table-wrap"><table class="table table--answers">
+        <thead><tr><th>${head}</th><th>Your answer</th><th>Correct answer</th></tr></thead>
+        <tbody>${x.items.map((it, k) => {
+          const ok = x.response[k] === x.answer[k];
+          return `<tr class="${ok ? 'is-correct' : 'is-wrong'}"><td>${rich(it.text)}</td>
+            <td>${show(k, x.response[k])} ${markHtml(ok)}</td><td>${show(k, x.answer[k])}</td></tr>`;
+        }).join('')}</tbody></table></div>`;
+    }
     if (x.type === 'match') {
       const t = (id) => ((x.targets || []).find((y) => y.id === id) || {}).text || '';
       return `<div class="table-wrap"><table class="table table--answers">
@@ -1111,6 +1318,7 @@
       <article class="answer ${x.correct ? 'is-ok' : 'is-bad'}">
         <header class="answer__head"><span>Question ${i + 1} · ${h((r.domains.find((d) => d.key === x.domain) || { name: titleCase(x.domain) }).name)}</span>
           <span class="result-tag ${x.correct ? 'is-pass' : 'is-fail'}">${x.correct ? 'Correct' : hasResponse(x.response) ? 'Incorrect' : 'Unanswered'}</span>${x.flagged && !r.practiceOnly ? '<span class="flag-badge">⚑ Flagged</span>' : ''}</header>
+        ${x.caseTitle ? `<p class="answer__case">Case study: ${h(x.caseTitle)}</p>` : ''}
         <div class="question__text">${rich(x.text)}</div>
         ${answerDetail(x)}
         ${x.explanation ? `<div class="answer__exp"><strong>${r.practiceOnly ? 'Justification' : 'Explanation'}.</strong> ${rich(x.explanation)}</div>` : ''}
@@ -1235,6 +1443,17 @@
     goto: (el) => { state.reviewList = null; state.current = Number(el.dataset.index); state.view = 'question'; renderSession(); },
     'review-filter': (el) => reviewFilter(el.dataset.filter),
     'end-section': endSection,
+    'submit-exam': submitExam,
+    'dd-pick': (el) => {
+      const i = state.current;
+      if (state.mode === 'practice' && state.checked[i]) return;
+      ddPicked = ddPicked === el.dataset.tile ? null : el.dataset.tile;
+      renderQuestion();
+      const t = $app.querySelector(`.dd-tile[data-tile="${CSS.escape(el.dataset.tile)}"]`); if (t) t.focus();
+    },
+    'dd-place': (el) => { if (ddPicked) setSlot(Number(el.dataset.slot), ddPicked); else toast('Click an item first, then click a box.'); },
+    'dd-clear': (el) => setSlot(Number(el.dataset.slot), ''),
+    'case-tab': (el) => { caseTab[el.dataset.case] = Number(el.dataset.tab); renderQuestion(); },
     'end-break': endBreak,
     calc: toggleCalc,
     'font-inc': () => { prefs.font = Math.min(1.5, +(prefs.font + 0.1).toFixed(1)); store.set(KEYS.prefs, prefs); renderQuestion(); },
@@ -1274,10 +1493,35 @@
     if (fn) { e.preventDefault(); fn(el, e); }
   });
 
-  // Match questions use drop-downs.
+  // Match and hotspot questions use drop-downs; Yes/No questions use radio buttons.
   document.addEventListener('change', (e) => {
     const sel = e.target.closest && e.target.closest('select[data-match-row]');
-    if (sel && state && state.view === 'question') setMatch(Number(sel.dataset.matchRow), sel.value);
+    if (sel && state && state.view === 'question') return setMatch(Number(sel.dataset.matchRow), sel.value);
+    const yn = e.target.closest && e.target.closest('input[data-yesno-row]');
+    if (yn && state && state.view === 'question') setYesNo(Number(yn.dataset.yesnoRow), yn.value);
+  });
+
+  // Drag and drop: drag an item onto a box (mouse). Clicking or tapping works too (see dd-pick / dd-place).
+  document.addEventListener('dragstart', (e) => {
+    const t = e.target.closest && e.target.closest('.dd-tile[data-tile]');
+    if (!t || !state) return;
+    e.dataTransfer.setData('text/plain', t.dataset.tile);
+    e.dataTransfer.effectAllowed = 'copyMove';
+  });
+  document.addEventListener('dragover', (e) => {
+    const slot = e.target.closest && e.target.closest('.dd-slot[data-action="dd-place"]');
+    if (slot) { e.preventDefault(); slot.classList.add('is-over'); }
+  });
+  document.addEventListener('dragleave', (e) => {
+    const slot = e.target.closest && e.target.closest('.dd-slot');
+    if (slot) slot.classList.remove('is-over');
+  });
+  document.addEventListener('drop', (e) => {
+    const slot = e.target.closest && e.target.closest('.dd-slot[data-action="dd-place"]');
+    if (!slot || !state) return;
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text/plain');
+    if (id) setSlot(Number(slot.dataset.slot), id);
   });
 
   document.addEventListener('contextmenu', (e) => {
@@ -1291,6 +1535,8 @@
     const opt = e.target.closest && e.target.closest('.option[data-opt]');
     if (opt && e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
     if (opt && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return selectOption(opt.dataset.opt); }
+    const slot = e.target.closest && e.target.closest('.dd-slot[data-action="dd-place"]');
+    if (slot && !e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return actions['dd-place'](slot); }
     if (!state || state.view === 'break' || !e.altKey) return;
     const k = e.key.toLowerCase();
     const map = state.view === 'question'

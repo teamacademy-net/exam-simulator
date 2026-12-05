@@ -424,3 +424,80 @@ a.appbar__brand { text-decoration: none; }
 .my-courses ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .my-courses li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
 .my-courses .is-ended { color: var(--muted); }
+
+/* ---------------------------------------------------------------- tutorial: a few short points */
+.tips { margin: 8px 0 18px; padding-left: 1.4em; display: grid; gap: 10px; }
+.tips li { padding-left: 4px; }
+.tips li::marker { color: var(--brand); font-weight: 700; }
+.tips--plain { gap: 4px; color: var(--muted); }
+
+/* ---------------------------------------------------------------- tables in question text */
+.qtable-wrap { display: block; overflow-x: auto; margin: 10px 0; }
+.qtable { border-collapse: collapse; font-size: .95em; min-width: 50%; }
+.qtable th, .qtable td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+.qtable thead th { background: var(--surface-2); font-weight: 700; }
+.feedback__exp { margin-top: 6px; }
+
+/* ---------------------------------------------------------------- answer areas (hotspot, yes/no, drag and drop) */
+.answer-area { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface-2); }
+.answer-area__title { margin: 0 0 8px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.match.answer-area { margin: 8px 0 16px; }
+.match.answer-area .match-row { background: var(--surface); }
+
+.yn { width: 100%; border-collapse: collapse; background: var(--surface); }
+.yn th, .yn td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.yn thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.yn__head, .yn__cell { width: 64px; text-align: center !important; }
+.yn__cell input { width: 20px; height: 20px; cursor: pointer; accent-color: var(--brand); }
+.yn tr.is-correct td { background: var(--ok-bg); }
+.yn tr.is-wrong td { background: var(--bad-bg); }
+.table-wrap.answer-area { margin: 8px 0 16px; padding: 0; overflow: hidden; }
+.table-wrap.answer-area .yn { border-radius: 10px; }
+
+.dd-hint { margin: -4px 0 10px; font-size: .88rem; color: var(--muted); }
+.dnd { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; align-items: start; margin: 8px 0 16px; }
+.dd-tiles { display: grid; gap: 8px; }
+.dd-tile { font: inherit; font-size: .95em; text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: grab; }
+.dd-tile:hover:not(:disabled) { border-color: var(--brand); }
+.dd-tile.is-picked { border-color: var(--brand); background: var(--sel-bg); box-shadow: inset 3px 0 0 var(--brand); }
+.dd-tile.is-used { opacity: .35; cursor: default; border-style: dashed; }
+.dd-tile:disabled { cursor: default; }
+.dd-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 10px; align-items: center; padding: 6px 0; }
+.dd-row + .dd-row { border-top: 1px dashed var(--border); }
+.dd-row.dd-row--seq { grid-template-columns: auto minmax(0, 1fr) auto; }
+.dd-row.dd-row--seq .dd-row__label { grid-column: auto; }
+.dd-row__num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sel-bg); color: var(--brand); font-weight: 700; }
+.dd-row__right { grid-column: 1 / -1; }
+.dd-row.is-correct .dd-slot { border-color: var(--ok); background: var(--ok-bg); }
+.dd-row.is-wrong .dd-slot { border-color: var(--bad); background: var(--bad-bg); }
+.dd-slot { min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 2px dashed var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.dd-slot.is-filled { border-style: solid; border-color: var(--brand); }
+.dd-slot.is-over { border-color: var(--brand); background: var(--sel-bg); }
+.dd-slot__empty { color: var(--muted); font-size: .88rem; }
+.dd-slot__text { flex: 1; min-width: 0; }
+.dd-slot__clear { flex: none; font: inherit; line-height: 1; width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface-2); color: var(--muted); cursor: pointer; }
+.dd-slot__clear:hover { color: var(--bad); border-color: var(--bad); }
+
+/* ---------------------------------------------------------------- case study beside the question */
+.question-pane--case { padding-left: 16px; padding-right: 16px; }
+.case-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; max-width: 1400px; margin: 0 auto; }
+.case-split .question { max-width: none; margin: 0; }
+.case { position: sticky; top: 0; max-height: calc(100dvh - 220px); overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); padding: 14px 16px; }
+.case__label { margin: 0; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--brand); }
+.case__title { font-size: 1.1rem; margin: 2px 0 10px; }
+.case__tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.case__tab { font: inherit; font-size: .85rem; font-weight: 600; padding: .3em .8em; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
+.case__tab.is-on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.case__body { font-size: calc(.95rem * var(--q-scale, 1)); }
+.answer__case { margin: 0 0 6px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--brand); }
+
+@media (max-width: 900px) {
+  .case-split { grid-template-columns: 1fr; }
+  .case { position: static; max-height: 45vh; }
+}
+@media (max-width: 640px) {
+  .dnd { grid-template-columns: 1fr; }
+  .dd-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .dd-row__label { grid-column: 1 / -1; }
+  .yn__head, .yn__cell { width: 48px; }
+}

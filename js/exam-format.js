@@ -7,8 +7,17 @@
      multiple   – multiple choice, several answers     (answer: ["a", "c"])
      truefalse  – True / False                         (answer: true)
      match      – match each item to an answer         (pairs: [["item", "answer"], ...])
-                  also used for Yes/No statements       (pairs: [["statement", "Yes"], ...])
      order      – put steps in the right sequence       (steps: ["first", "second", ...])
+     hotspot    – a drop-down in each answer box        (boxes: [{ "label": "...", "options": ["A", "B"], "answer": "B" }, ...])
+     dragdrop   – drag items into answer boxes          (tiles: ["A", "B", "C"], slots: [{ "label": "...", "answer": "A" }, ...], reuse: true)
+                  or into steps, in order               (tiles: [...all actions...], sequence: ["first", "second", "third"])
+     yesno      – Yes / No for each statement           (statements: [{ "text": "...", "answer": "Yes" }, ...])
+
+   Case studies: a scenario shared by several questions, shown beside each of them.
+     "caseStudies": [{ "id": "contoso", "title": "Contoso, Ltd.", "sections": [{ "title": "Overview", "text": "..." }] }]
+     and on each question: "caseStudy": "contoso"
+
+   Tables (any text): | Column | Type |   then a line   |---|---|   then one line per row.
 
    Code and images (any text: question, options, justification, match pairs, order steps):
      ```python            a code block (any language name, or none); spacing is kept exactly
@@ -25,10 +34,14 @@
     single: 'single', mcq: 'single', 'multiple-choice': 'single',
     multiple: 'multiple', 'multiple-response': 'multiple', multi: 'multiple',
     truefalse: 'truefalse', 'true-false': 'truefalse', tf: 'truefalse', boolean: 'truefalse',
-    match: 'match', matching: 'match', 'drag-drop': 'match', yesno: 'match', 'yes-no': 'match',
-    order: 'order', ordering: 'order', sequence: 'order', sort: 'order'
+    match: 'match', matching: 'match',
+    order: 'order', ordering: 'order', sort: 'order',
+    hotspot: 'hotspot', 'hot-area': 'hotspot', hotarea: 'hotspot',
+    dragdrop: 'dragdrop', 'drag-drop': 'dragdrop', 'drag-and-drop': 'dragdrop', sequence: 'dragdrop',
+    yesno: 'yesno', 'yes-no': 'yesno'
   };
-  const TYPE_LABELS = { single: 'Multiple choice', multiple: 'Multiple response', truefalse: 'True/False', match: 'Match', order: 'Order' };
+  const TYPE_LABELS = { single: 'Multiple choice', multiple: 'Multiple response', truefalse: 'True/False', match: 'Match', order: 'Order',
+    hotspot: 'Hotspot', dragdrop: 'Drag and drop', yesno: 'Yes/No' };
 
   const str = (v) => (v == null ? '' : String(v)).trim();
 
@@ -72,8 +85,12 @@
     if (!q || typeof q !== 'object') throw new Error(`${where}: is not an object.`);
     if (!str(q.text)) throw new Error(`${where}: missing "text".`);
     const rawType = str(q.type).toLowerCase();
-    let type = rawType ? TYPE_ALIASES[rawType] : (q.pairs ? 'match' : q.steps ? 'order' : null);
-    if (rawType && !type) throw new Error(`${where}: unknown "type" "${q.type}". Use single, multiple, truefalse, match or order.`);
+    let type = rawType ? TYPE_ALIASES[rawType]
+      : q.boxes ? 'hotspot' : q.statements ? 'yesno' : (q.tiles || q.slots || q.sequence) ? 'dragdrop' : q.pairs ? 'match' : q.steps ? 'order' : null;
+    if (rawType && !type) throw new Error(`${where}: unknown "type" "${q.type}". Use single, multiple, truefalse, match, order, hotspot, dragdrop or yesno.`);
+    // Older files: "drag-drop" or "yesno" written as pairs keep working as before.
+    if (type === 'dragdrop' && q.pairs && !q.tiles && !q.slots && !q.sequence) type = 'match';
+    if (type === 'dragdrop' && rawType === 'sequence' && q.steps && !q.tiles && !q.sequence) type = 'order';
     let text = String(q.text);
     if (str(q.image)) text += '\n\n' + imageMd(q.image, q.imageAlt, where, 'image');
     let explanation = q.explanation ? String(q.explanation) : '';
@@ -81,6 +98,78 @@
     checkRich(text, where, 'question text');
     checkRich(explanation, where, 'justification');
     const base = { domain: str(q.domain) || 'general', text, explanation, fixedOrder: !!q.fixedOrder };
+    if (str(q.caseStudy)) base.caseStudy = str(q.caseStudy);
+
+    if (type === 'hotspot') {
+      if (!Array.isArray(q.boxes) || !q.boxes.length) throw new Error(`${where}: a hotspot question needs "boxes", like [{ "label": "...", "options": ["A", "B"], "answer": "B" }].`);
+      const items = []; const answer = [];
+      q.boxes.forEach((b, k) => {
+        const label = str(b && (b.label != null ? b.label : b.text));
+        const n2 = k + 1;
+        if (!b || !Array.isArray(b.options) || b.options.length < 2) throw new Error(`${where}: box ${n2} needs at least 2 "options".`);
+        checkRich(label, where, `box ${n2} label`);
+        const options = b.options.map((o, j) => {
+          const t = str(o);
+          if (!t) throw new Error(`${where}: box ${n2} has an empty option.`);
+          checkRich(t, where, `box ${n2} option ${j + 1}`);
+          return { id: `b${n2}o${j + 1}`, text: t };
+        });
+        if (new Set(options.map((o) => o.text)).size !== options.length) throw new Error(`${where}: box ${n2} lists the same option twice.`);
+        const a = str(b.answer);
+        let opt = options.find((o) => o.text === a);
+        if (!opt && /^[a-z]$/i.test(a)) opt = options[a.toLowerCase().charCodeAt(0) - 97];
+        if (!opt) throw new Error(`${where}: the "answer" of box ${n2} must be one of its options (copy the text exactly). Found: "${a}".`);
+        items.push({ id: `b${n2}`, text: label, options });
+        answer.push(opt.id);
+      });
+      return Object.assign(base, { type: 'hotspot', items, answer, options: [] });
+    }
+
+    if (type === 'yesno') {
+      const list = Array.isArray(q.statements) ? q.statements
+        : Array.isArray(q.pairs) ? q.pairs.map((p) => (Array.isArray(p) ? { text: p[0], answer: p[1] } : p)) : null;
+      if (!list || !list.length) throw new Error(`${where}: a yesno question needs "statements", like [{ "text": "...", "answer": "Yes" }].`);
+      const items = []; const answer = [];
+      list.forEach((st, k) => {
+        const t = str(st && (st.text != null ? st.text : st.statement));
+        if (!t) throw new Error(`${where}: statement ${k + 1} is empty.`);
+        checkRich(t, where, `statement ${k + 1}`);
+        const raw = st.answer;
+        const a = typeof raw === 'boolean' ? (raw ? 'yes' : 'no') : str(raw).toLowerCase();
+        if (!['yes', 'no', 'true', 'false', 'y', 'n'].includes(a)) throw new Error(`${where}: statement ${k + 1} needs "answer": "Yes" or "No".`);
+        items.push({ id: `s${k + 1}`, text: t });
+        answer.push(a === 'yes' || a === 'true' || a === 'y' ? 'yes' : 'no');
+      });
+      return Object.assign(base, { type: 'yesno', items, answer, options: [] });
+    }
+
+    if (type === 'dragdrop') {
+      const seq = Array.isArray(q.sequence) ? q.sequence.map(str) : null;
+      let tileTexts = Array.isArray(q.tiles) ? q.tiles.map(str) : seq ? seq.slice() : [];
+      (Array.isArray(q.distractors) ? q.distractors : []).forEach((d) => { if (str(d) && !tileTexts.includes(str(d))) tileTexts.push(str(d)); });
+      if (tileTexts.some((t) => !t)) throw new Error(`${where}: one of the "tiles" is empty.`);
+      if (tileTexts.length < 2) throw new Error(`${where}: a dragdrop question needs at least 2 "tiles" to drag.`);
+      if (new Set(tileTexts).size !== tileTexts.length) throw new Error(`${where}: two tiles have the same text.`);
+      tileTexts.forEach((t, j) => checkRich(t, where, `tile ${j + 1}`));
+      const tiles = tileTexts.map((t, j) => ({ id: 't' + (j + 1), text: t }));
+      const slotList = seq ? seq.map((a, k) => ({ label: String(k + 1), answer: a }))
+        : Array.isArray(q.slots) ? q.slots : null;
+      if (!slotList || !slotList.length) throw new Error(`${where}: a dragdrop question needs "slots" (answer boxes) or a "sequence".`);
+      const items = []; const answer = [];
+      slotList.forEach((sl, k) => {
+        const label = str(sl && (sl.label != null ? sl.label : sl.text));
+        checkRich(label, where, `slot ${k + 1} label`);
+        const a = str(sl && sl.answer);
+        const t = tiles.find((x) => x.text === a);
+        if (!t) throw new Error(`${where}: the answer of ${seq ? 'step' : 'slot'} ${k + 1} must be one of the tiles (copy the text exactly). Found: "${a}".`);
+        items.push({ id: 'd' + (k + 1), text: label || String(k + 1) });
+        answer.push(t.id);
+      });
+      const reuse = seq ? false : q.reuse === true || str(q.reuse).toLowerCase() === 'true';
+      if (!reuse && new Set(answer).size !== answer.length) throw new Error(`${where}: the same tile is the answer to two slots. Add "reuse": true if a tile may be used more than once.`);
+      return Object.assign(base, { type: 'dragdrop', tiles, items, answer, reuse, sequence: !!seq,
+        tilesTitle: str(q.tilesTitle) || (seq ? 'Actions' : 'Items'), slotsTitle: str(q.slotsTitle) || 'Answer area', options: [] });
+    }
 
     if (type === 'truefalse') {
       let a = q.answer;
@@ -161,6 +250,24 @@
       seen.add(nq.id);
       return nq;
     });
+    // Case studies: a scenario shared by several questions
+    const caseStudies = (Array.isArray(def.caseStudies) ? def.caseStudies : []).map((c, k) => {
+      const id = str(c && c.id); const where = `Case study ${k + 1}${id ? ` ("${id}")` : ''}`;
+      if (!id) throw new Error(`${where}: needs an "id".`);
+      const sections = Array.isArray(c.sections) && c.sections.length ? c.sections
+        : str(c.text) ? [{ title: 'Overview', text: c.text }] : null;
+      if (!sections) throw new Error(`${where}: needs "sections", like [{ "title": "Overview", "text": "..." }].`);
+      return { id, title: str(c.title) || id, sections: sections.map((sec, j) => {
+        const text = String(sec && sec.text != null ? sec.text : '');
+        if (!str(text)) throw new Error(`${where}: section ${j + 1} has no "text".`);
+        checkRich(text, where, `section ${j + 1}`);
+        return { title: str(sec.title) || `Part ${j + 1}`, text };
+      }) };
+    });
+    if (new Set(caseStudies.map((c) => c.id)).size !== caseStudies.length) throw new Error('Two case studies have the same "id".');
+    questions.forEach((q, i) => {
+      if (q.caseStudy && !caseStudies.some((c) => c.id === q.caseStudy)) throw new Error(`Question ${i + 1}: "caseStudy" is "${q.caseStudy}", but no case study has that id.`);
+    });
     const domains = def.domains && typeof def.domains === 'object' ? def.domains : {};
     const pass = def.passingScore == null ? 65 : Number(def.passingScore);
     if (!(pass >= 1 && pass <= 100)) throw new Error('"passingScore" must be a number from 1 to 100.');
@@ -183,6 +290,7 @@
         : [],
       domains,
       instructions: Array.isArray(def.instructions) ? def.instructions.map(String) : [],
+      caseStudies,
       questions
     };
   }
@@ -220,11 +328,25 @@
           pairs: [['CALCULATE', 'Evaluates an expression in a modified filter context'], ['FILTER', 'Returns a table with only the rows that meet a condition'],
             ['ALL', 'Returns all rows of a table, ignoring filters']],
           distractors: ['Converts text to a number'], explanation: 'Each value may be used once, more than once, or not at all.' },
-        { id: 'q5', type: 'match', domain: 'model', fixedOrder: true, text: 'For each statement, select Yes if it is true. Otherwise, select No.',
-          pairs: [['A star schema keeps facts and dimensions in separate tables.', 'Yes'], ['A slicer change re-runs calculated columns.', 'No']] },
+        { id: 'q5', type: 'yesno', domain: 'model', text: 'For each statement, select Yes if it is true. Otherwise, select No.',
+          statements: [{ text: 'A star schema keeps facts and dimensions in separate tables.', answer: 'Yes' }, { text: 'A slicer change re-runs calculated columns.', answer: 'No' }] },
         { id: 'q6', type: 'order', domain: 'model', text: 'Put the steps to build and share a report in the correct order.',
-          steps: ['Connect to the data source', 'Clean and shape the data in Power Query', 'Create relationships and measures', 'Build the visuals', 'Publish to a workspace'] }
-      ]
+          steps: ['Connect to the data source', 'Clean and shape the data in Power Query', 'Create relationships and measures', 'Build the visuals', 'Publish to a workspace'] },
+        { id: 'q7', type: 'hotspot', domain: 'model', text: 'Select the storage mode for each table. (Each box has its own drop-down.)',
+          boxes: [{ label: 'Sales (changes every minute):', options: ['Import', 'DirectQuery', 'Dual'], answer: 'DirectQuery' },
+            { label: 'Date (changes once a year):', options: ['Import', 'DirectQuery', 'Dual'], answer: 'Import' }] },
+        { id: 'q8', type: 'dragdrop', domain: 'model', text: 'Drag the join kind for each merge. Each join kind may be used once, more than once, or not at all.',
+          tiles: ['Inner', 'Left outer', 'Full outer', 'Left anti'], reuse: true, tilesTitle: 'Join kinds',
+          slots: [{ label: 'Every order has a customer:', answer: 'Inner' }, { label: 'Keep every product, even with no sales:', answer: 'Left outer' }] },
+        { id: 'q9', type: 'dragdrop', domain: 'model', text: 'Which three actions should you perform in sequence?',
+          tiles: ['Append the two queries', 'Remove duplicates', 'Disable load of the source queries', 'Delete the source queries'],
+          sequence: ['Append the two queries', 'Remove duplicates', 'Disable load of the source queries'] },
+        { id: 'q10', type: 'single', domain: 'dax', caseStudy: 'contoso', text: 'Which visual best shows sales by month for Contoso? (Uses the case study.)',
+          options: ['Line chart', 'Pie chart', 'Card', 'Slicer'], answer: 'a' }
+      ],
+      caseStudies: [{ id: 'contoso', title: 'Contoso, Ltd.', sections: [
+        { title: 'Overview', text: 'Contoso sells bikes in 12 countries and reports monthly.' },
+        { title: 'Requirements', text: '| Report | Audience |\n|---|---|\n| Monthly sales | Managers |' }] }]
     };
   }
 

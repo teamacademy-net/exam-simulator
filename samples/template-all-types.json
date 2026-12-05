@@ -79,19 +79,18 @@
     },
     {
       "id": "q5",
-      "type": "match",
+      "type": "yesno",
       "domain": "model",
-      "fixedOrder": true,
       "text": "For each statement, select Yes if it is true. Otherwise, select No.",
-      "pairs": [
-        [
-          "A star schema keeps facts and dimensions in separate tables.",
-          "Yes"
-        ],
-        [
-          "A slicer change re-runs calculated columns.",
-          "No"
-        ]
+      "statements": [
+        {
+          "text": "A star schema keeps facts and dimensions in separate tables.",
+          "answer": "Yes"
+        },
+        {
+          "text": "A slicer change re-runs calculated columns.",
+          "answer": "No"
+        }
       ]
     },
     {
@@ -105,6 +104,103 @@
         "Create relationships and measures",
         "Build the visuals",
         "Publish to a workspace"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "hotspot",
+      "domain": "model",
+      "text": "Select the storage mode for each table. (Each box has its own drop-down.)",
+      "boxes": [
+        {
+          "label": "Sales (changes every minute):",
+          "options": [
+            "Import",
+            "DirectQuery",
+            "Dual"
+          ],
+          "answer": "DirectQuery"
+        },
+        {
+          "label": "Date (changes once a year):",
+          "options": [
+            "Import",
+            "DirectQuery",
+            "Dual"
+          ],
+          "answer": "Import"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "dragdrop",
+      "domain": "model",
+      "text": "Drag the join kind for each merge. Each join kind may be used once, more than once, or not at all.",
+      "tiles": [
+        "Inner",
+        "Left outer",
+        "Full outer",
+        "Left anti"
+      ],
+      "reuse": true,
+      "tilesTitle": "Join kinds",
+      "slots": [
+        {
+          "label": "Every order has a customer:",
+          "answer": "Inner"
+        },
+        {
+          "label": "Keep every product, even with no sales:",
+          "answer": "Left outer"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "dragdrop",
+      "domain": "model",
+      "text": "Which three actions should you perform in sequence?",
+      "tiles": [
+        "Append the two queries",
+        "Remove duplicates",
+        "Disable load of the source queries",
+        "Delete the source queries"
+      ],
+      "sequence": [
+        "Append the two queries",
+        "Remove duplicates",
+        "Disable load of the source queries"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "domain": "dax",
+      "caseStudy": "contoso",
+      "text": "Which visual best shows sales by month for Contoso? (Uses the case study.)",
+      "options": [
+        "Line chart",
+        "Pie chart",
+        "Card",
+        "Slicer"
+      ],
+      "answer": "a"
+    }
+  ],
+  "caseStudies": [
+    {
+      "id": "contoso",
+      "title": "Contoso, Ltd.",
+      "sections": [
+        {
+          "title": "Overview",
+          "text": "Contoso sells bikes in 12 countries and reports monthly."
+        },
+        {
+          "title": "Requirements",
+          "text": "| Report | Audience |\n|---|---|\n| Monthly sales | Managers |"
+        }
       ]
     }
   ]

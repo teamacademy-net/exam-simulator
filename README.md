@@ -13,9 +13,9 @@ with no server or database.
 |---|---|
 | Pre-exam | Exam overview, candidate name, agreement screen, interface tutorial |
 | Modes | **Exam simulation** (timed, no feedback) or **Practice** (untimed, check each answer with explanation) |
-| Question types | Single answer and multiple response ("Select two"), scored all-or-nothing |
+| Question types | Single answer, multiple response ("Select two"), hotspot (drop-downs), drag and drop (incl. sequence), Yes/No statements, case studies, exhibits (images, tables, code); scored all-or-nothing |
 | Exam tools | Flag for review, strikethrough (right-click or *Strike* button), calculator, text size, keyboard shortcuts |
-| Review screen | Complete / Incomplete / Unseen status for every question; *Review all / incomplete / flagged* |
+| Review screen | Answered / Unanswered / Unseen / Flagged counts; *Review all / unanswered / flagged*; **Submit exam** with a final confirmation (exam mode has no question-number grid and no feedback until after submission) |
 | Sections & breaks | Ending a section locks it; exam clock pauses during breaks |
 | Timer | Countdown with 5-minute warning; exam auto-submits when time runs out |
 | Results | Pass/fail, score, time used, performance by domain (Above Target → Needs Improvement), full answer review with explanations, print/PDF |
@@ -57,6 +57,15 @@ New uploads start **Hidden**; try them, then click **Publish**. Students see exa
 | `truefalse` | `answer: true` | True / False |
 | `match` | `pairs: [["item","answer"], ...]`, optional `distractors` | Match functions to descriptions; Yes/No statements |
 | `order` | `steps: ["first", "second", ...]` (in the correct order) | Put steps in sequence |
+| `hotspot` | `boxes: [{ "label": "Sales:", "options": ["Import","DirectQuery","Dual"], "answer": "DirectQuery" }, ...]` | Hot area: one drop-down per box |
+| `dragdrop` | `tiles: [...]`, `slots: [{ "label": "...", "answer": "tile text" }]`, optional `reuse: true`, `tilesTitle` | Drag items into answer boxes (click-to-place also works, and tap on phones) |
+| `dragdrop` (sequence) | `tiles: [...]` (all actions), `sequence: ["first", "second", ...]` (the right ones, in order) | "Which three actions should you perform in sequence?" |
+| `yesno` | `statements: [{ "text": "...", "answer": "Yes" }, ...]` | "For each statement, select Yes or No" |
+
+**Case studies:** add `"caseStudies": [{ "id": "contoso", "title": "Contoso", "sections": [{ "title": "Overview", "text": "..." }, ...] }]`
+to the exam and `"caseStudy": "contoso"` to each of its questions. The case shows beside the question, with a tab per section.
+**Tables** (in questions, case studies and explanations): write rows as `| Column | Value |`, a `|---|---|` line under the header row.
+**Instructions:** an optional `"instructions": ["..."]` list shows under *About this exam* on the tutorial page.
 
 Exam fields: `id` (no spaces), `title`, `category`, `level`, `description`, `durationMinutes`, `passingScore`,
 `practiceOnly`, `domains`, `questions`.
@@ -80,7 +89,8 @@ Admins see total time and average per question for every attempt on **Admin → 
 
 Images can be files in this site (upload an `images` folder to GitHub, e.g. `images/powerbi/q12.png`, no spaces in names)
 or web addresses starting with `https://`. Students can click **Enlarge image** to see an image full size.
-See `samples/code-and-images-demo.json` (images in `images/demo/`) for a working example. See `samples/powerbi-sample.json` (12 questions, every type) and `samples/template-all-types.json`.
+See `samples/code-and-images-demo.json` (images in `images/demo/`) for a working example. See `samples/powerbi-sample.json` (12 questions), `samples/template-all-types.json` (every type) and
+`samples/pl300-format-demo.json` (PL-300 style: 4 h 30 min, no break, hotspot, drag and drop, Yes/No, a case study and an exhibit).
 Scoring is all-or-nothing per question. Set `showSampleExams: false` in `js/config.js` to hide the two sample exams.
 
 ## Run it locally
@@ -170,7 +180,7 @@ Branding (app name, agreement text, rating bands) lives in `js/config.js`.
 
 - Student logins and a results dashboard for instructors (e.g. Supabase or Firebase back end)
 - Server-side question delivery and scoring so answers are not visible in the browser
-- Question types: drag-and-drop, hotspot, fill-in-the-blank
+- Question types: fill-in-the-blank
 - Larger banks with per-domain weighting (e.g. 180-question full-length simulations)
 
 ## Courses: who sees which exams

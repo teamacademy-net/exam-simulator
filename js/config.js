@@ -4,10 +4,10 @@ window.APP_CONFIG = {
   tagline: 'Computer-based exam simulator',
   // Shown on the agreement step before every exam.
   agreement: [
-    'This practice exam is for personal study only.',
-    'Work independently and do not use outside help, notes, or other websites during a timed simulation.',
-    'Do not copy, record, or share the questions in this exam.',
-    'Results are a practice estimate and do not predict an official exam outcome.'
+    'I will take this exam on my own, without help from other people, notes or other websites.',
+    'I will not copy, photograph, record or share any of the questions or answers.',
+    'My answers are saved as I go, and I cannot change them after I submit.',
+    'My result is for practice only and does not predict my result in the official exam.'
   ],
   // Domain performance bands (percent correct) used on the score report.
   ratingBands: [

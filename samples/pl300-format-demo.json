@@ -1,0 +1,177 @@
+{
+  "id": "pl300-format-demo",
+  "title": "PL-300 Format Demo – All Question Types",
+  "category": "Power BI",
+  "level": "Demo",
+  "provider": "Team Academy",
+  "description": "Demo of the actual-exam simulation: multiple choice, multiple select, hotspot, drag and drop, Yes/No, a case study and exhibits. Original questions written for testing the simulator; hide or delete it afterwards.",
+  "durationMinutes": 270,
+  "passingScore": 70,
+  "breaks": [],
+  "shuffleQuestions": false,
+  "shuffleOptions": true,
+  "domains": {
+    "prepare": "Prepare the data",
+    "model": "Model the data",
+    "visualize": "Visualize and analyze the data",
+    "manage": "Manage and secure Power BI"
+  },
+  "questions": [
+    {
+      "id": "d1",
+      "type": "single",
+      "domain": "visualize",
+      "text": "You are reviewing the visual shown in the exhibit.\n\n![Exhibit: line chart of revenue by month](images/demo/line-chart.png)\n\nThe report owner now wants to compare revenue for each product category in a single month. Which visual should you use instead?",
+      "options": ["Clustered column chart", "Line chart", "Scatter chart", "Gauge"],
+      "answer": "a",
+      "explanation": "A clustered column chart compares values across categories at one point in time. A line chart (the exhibit) is best for a trend over time, a scatter chart shows the relationship between two measures, and a gauge shows one value against a target."
+    },
+    {
+      "id": "d2",
+      "type": "multiple",
+      "domain": "prepare",
+      "text": "You import a sales table with 20 million rows into Power BI Desktop. You need to reduce the size of the model.\n\nWhich two actions should you perform? Each correct answer presents a complete solution.",
+      "options": [
+        "Remove the columns that no report uses.",
+        "Split the OrderDateTime column into separate date and time columns.",
+        "Change the data type of the Quantity column from Whole number to Text.",
+        "Turn on Auto date/time for every table."
+      ],
+      "answer": ["a", "b"],
+      "explanation": "Fewer columns, and columns with fewer unique values, compress better. Splitting a date-time into a date and a time greatly reduces unique values. Text columns use more memory than whole numbers, and Auto date/time adds a hidden date table for every date column, which makes the model bigger."
+    },
+    {
+      "id": "d3",
+      "type": "hotspot",
+      "domain": "model",
+      "text": "Your model has three tables:\n\n- Sales is in an Azure SQL database, changes every few seconds, and reports must always show current data.\n- Date changes once a year.\n- Customer is related to both Sales and an imported aggregation table.\n\nYou need to choose a storage mode for each table so that visuals load as fast as possible while meeting the refresh needs.\n\nWhich storage mode should you select for each table? To answer, select the appropriate options in the answer area.",
+      "boxes": [
+        { "label": "Sales:", "options": ["Import", "DirectQuery", "Dual"], "answer": "DirectQuery" },
+        { "label": "Date:", "options": ["Import", "DirectQuery", "Dual"], "answer": "Import" },
+        { "label": "Customer:", "options": ["Import", "DirectQuery", "Dual"], "answer": "Dual" }
+      ],
+      "explanation": "Sales must show current data, so it uses DirectQuery. Date changes rarely, so Import gives the fastest visuals. Customer is related to both a DirectQuery table and an imported table, so Dual lets Power BI use cached data or a live query depending on the visual."
+    },
+    {
+      "id": "d4",
+      "type": "hotspot",
+      "domain": "prepare",
+      "text": "A query named Orders contains the following columns.\n\n| Column | Sample value |\n|---|---|\n| OrderID | 10248 |\n| OrderDate | 2026-03-14 |\n| Freight | 32.38 |\n\nYou need to set the data type of each column. The model must be as small as possible and money calculations must not have rounding errors.\n\nWhich data type should you use for each column?",
+      "boxes": [
+        { "label": "OrderID:", "options": ["Text", "Whole number", "Decimal number"], "answer": "Whole number" },
+        { "label": "OrderDate:", "options": ["Date/time", "Date", "Text"], "answer": "Date" },
+        { "label": "Freight:", "options": ["Decimal number", "Fixed decimal number", "Text"], "answer": "Fixed decimal number" }
+      ],
+      "explanation": "OrderID is a whole number, which is smaller than text. OrderDate has no time part, so Date avoids storing unneeded times. Fixed decimal number (currency) stores money with four decimal places and avoids floating-point rounding errors."
+    },
+    {
+      "id": "d5",
+      "type": "dragdrop",
+      "domain": "prepare",
+      "text": "In Power Query Editor, you have two queries named Products and Sales. Some products have never been sold.\n\nYou need to create two merged queries, as described in the answer area.\n\nWhich join kind should you use for each merge? To answer, drag the appropriate join kinds to the correct merges. Each join kind may be used once, more than once, or not at all.",
+      "tilesTitle": "Join kinds",
+      "tiles": ["Inner", "Left outer", "Right outer", "Full outer", "Left anti"],
+      "reuse": true,
+      "slots": [
+        { "label": "Products (left) with Sales (right): only the products that have never been sold", "answer": "Left anti" },
+        { "label": "Products (left) with Sales (right): every product, with its sales where they exist", "answer": "Left outer" }
+      ],
+      "explanation": "A left anti join keeps only the rows from the left table that have no match in the right table, which gives the products that were never sold. A left outer join keeps every row from the left table and adds matching rows from the right table."
+    },
+    {
+      "id": "d6",
+      "type": "dragdrop",
+      "domain": "manage",
+      "text": "You need to make sure that each regional manager sees only the sales for their own region when they open a report in the Power BI service.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+      "tiles": [
+        "In Power BI Desktop, create a role with a DAX filter on the Region table.",
+        "Publish the report to a workspace.",
+        "In the Power BI service, add the managers as members of the role.",
+        "Export the report to PDF and email it to each manager.",
+        "Give every manager the Admin role in the workspace."
+      ],
+      "sequence": [
+        "In Power BI Desktop, create a role with a DAX filter on the Region table.",
+        "Publish the report to a workspace.",
+        "In the Power BI service, add the managers as members of the role."
+      ],
+      "explanation": "Row-level security roles and their filters are created in Power BI Desktop, the report is then published, and finally people are added to the role in the service. Workspace Admins are not restricted by row-level security, so making managers Admins would show them every region."
+    },
+    {
+      "id": "d7",
+      "type": "yesno",
+      "domain": "model",
+      "text": "Your model has a Sales fact table and a Date dimension.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+      "statements": [
+        { "text": "A calculated column is evaluated when the data is refreshed, not when a user changes a slicer.", "answer": "Yes" },
+        { "text": "A measure stores a value for every row of its table.", "answer": "No" },
+        { "text": "CALCULATE can change the filter context in which an expression is evaluated.", "answer": "Yes" }
+      ],
+      "explanation": "Calculated columns are computed at refresh and stored row by row. Measures are not stored; they are calculated when a visual needs them, in the current filter context. CALCULATE evaluates an expression in a modified filter context."
+    },
+    {
+      "id": "d8",
+      "type": "single",
+      "domain": "model",
+      "text": "You have the following measures.\n\n```dax\nTotal Sales = SUM ( Sales[Amount] )\nSales LY = CALCULATE ( [Total Sales], ________ ( 'Date'[Date] ) )\n```\n\nSales LY must return the sales for the same period in the previous year. Which function should you use to complete the measure?",
+      "options": ["SAMEPERIODLASTYEAR", "DATESYTD", "PREVIOUSMONTH", "ALL"],
+      "answer": "a",
+      "explanation": "SAMEPERIODLASTYEAR returns the dates shifted back one year, so CALCULATE evaluates Total Sales for the same period last year. DATESYTD returns the year to date, PREVIOUSMONTH returns the previous month, and ALL removes the filter."
+    },
+    {
+      "id": "c1",
+      "type": "single",
+      "domain": "manage",
+      "caseStudy": "northwind",
+      "text": "You need to meet the security requirement for regional managers.\n\nWhat should you use?",
+      "options": ["Row-level security", "A separate report for each region", "Report-level filters", "Bookmarks"],
+      "answer": "a",
+      "explanation": "Row-level security filters the data by user in one shared model. Report filters and bookmarks can be changed or bypassed by the viewer, and separate reports are hard to maintain."
+    },
+    {
+      "id": "c2",
+      "type": "hotspot",
+      "domain": "visualize",
+      "caseStudy": "northwind",
+      "text": "You are designing the Sales vs Target page.\n\nWhich visual should you use for each requirement? To answer, select the appropriate options in the answer area.",
+      "boxes": [
+        { "label": "Compare monthly sales to the monthly target:", "options": ["Line and clustered column chart", "Pie chart", "Card"], "answer": "Line and clustered column chart" },
+        { "label": "Show total sales for the selected month as one number:", "options": ["Card", "Table", "Scatter chart"], "answer": "Card" }
+      ],
+      "explanation": "A line and clustered column chart shows sales as columns and the target as a line on the same months. A card shows a single value clearly."
+    },
+    {
+      "id": "c3",
+      "type": "yesno",
+      "domain": "prepare",
+      "caseStudy": "northwind",
+      "text": "For each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+      "statements": [
+        { "text": "The orders data changes more often than the sales targets.", "answer": "Yes" },
+        { "text": "Executives must be added to a role that filters to one region.", "answer": "No" },
+        { "text": "The Region managers workbook must be refreshed every 15 minutes.", "answer": "No" }
+      ],
+      "explanation": "Orders refresh every 15 minutes and targets once a month. Executives must see all regions, so they must not be in a role that filters to one region. The managers workbook only changes when staff change."
+    }
+  ],
+  "caseStudies": [
+    {
+      "id": "northwind",
+      "title": "Northwind Traders",
+      "sections": [
+        {
+          "title": "Overview",
+          "text": "Northwind Traders is a food distributor with 40 sales staff in six regions. The company plans to replace its monthly Excel reports with a Power BI report."
+        },
+        {
+          "title": "Existing environment",
+          "text": "Northwind uses the following data sources.\n\n| Source | Data | How often it changes |\n|---|---|---|\n| Azure SQL Database | Orders (5 million rows) | Every 15 minutes |\n| SharePoint list | Monthly sales targets | Once a month |\n| Excel workbook | Region managers | When staff change |"
+        },
+        {
+          "title": "Requirements",
+          "text": "- Managers must see monthly sales against targets.\n- Report pages must load quickly.\n- Each regional manager must see only the data for their own region.\n- Executives must see all regions."
+        }
+      ]
+    }
+  ]
+}
