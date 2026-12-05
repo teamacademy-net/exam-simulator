@@ -6,6 +6,7 @@
   "provider": "Team Academy",
   "description": "Demo of the actual-exam simulation: multiple choice, multiple select, hotspot, drag and drop, Yes/No, a case study and exhibits. Original questions written for testing the simulator; hide or delete it afterwards.",
   "durationMinutes": 270,
+  "examOnly": true,
   "passingScore": 70,
   "breaks": [],
   "shuffleQuestions": false,

@@ -272,6 +272,8 @@
     const pass = def.passingScore == null ? 65 : Number(def.passingScore);
     if (!(pass >= 1 && pass <= 100)) throw new Error('"passingScore" must be a number from 1 to 100.');
     if (def.durationMinutes != null && !(Number(def.durationMinutes) > 0)) throw new Error('"durationMinutes" must be a number above 0.');
+    const yes = (v) => v === true || str(v).toLowerCase() === 'true';
+    if (yes(def.examOnly) && yes(def.practiceOnly)) throw new Error('"examOnly" and "practiceOnly" cannot both be true.');
     return {
       id: str(def.id),
       title: str(def.title),
@@ -281,7 +283,9 @@
       description: str(def.description),
       durationMinutes: Number(def.durationMinutes) || Math.max(1, Math.round(questions.length * 1.3)),
       // true = practice examination only: no time limit, no pass mark, submit each answer to see the justification
-      practiceOnly: def.practiceOnly === true || str(def.practiceOnly).toLowerCase() === 'true',
+      practiceOnly: yes(def.practiceOnly),
+      // true = exam simulation only: students cannot choose Practice mode
+      examOnly: yes(def.examOnly),
       passingScore: pass,
       shuffleQuestions: def.shuffleQuestions !== false,
       shuffleOptions: def.shuffleOptions !== false,

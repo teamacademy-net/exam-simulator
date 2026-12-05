@@ -68,7 +68,10 @@ to the exam and `"caseStudy": "contoso"` to each of its questions. The case show
 **Instructions:** an optional `"instructions": ["..."]` list shows under *About this exam* on the tutorial page.
 
 Exam fields: `id` (no spaces), `title`, `category`, `level`, `description`, `durationMinutes`, `passingScore`,
-`practiceOnly`, `domains`, `questions`.
+`practiceOnly`, `examOnly`, `domains`, `questions`.
+
+**Exam-only exams** (`"examOnly": true`): no Practice mode choice on the welcome page; the exam always runs as a timed
+simulation with no feedback until the student submits.
 
 **Practice-only exams** (`"practiceOnly": true`): no mode choice, no time limit or clock, no pass mark or pass/fail.
 Students click **Submit answer** to see Correct/Incorrect, the correct answer and the justification (`explanation`);

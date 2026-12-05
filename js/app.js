@@ -512,12 +512,12 @@
             ${counts.map((n) => `<option value="${n}" ${String(n) === intro.count ? 'selected' : ''}>${n} random questions</option>`).join('')}
           </select></label>
         </div>
-        <fieldset class="mode-pick"><legend>Mode</legend>
+        ${ex.examOnly ? '' : `<fieldset class="mode-pick"><legend>Mode</legend>
           <label class="mode-opt"><input type="radio" name="mode" value="exam" ${intro.mode === 'exam' ? 'checked' : ''}>
             <span><strong>Exam simulation</strong><small>Timed, sections and breaks, no feedback until the end. Like test day.</small></span></label>
           <label class="mode-opt"><input type="radio" name="mode" value="practice" ${intro.mode === 'practice' ? 'checked' : ''}>
             <span><strong>Practice</strong><small>Untimed. Check each answer and read the explanation as you go.</small></span></label>
-        </fieldset>`;
+        </fieldset>`}`;
     } else if (intro.step === 1) {
       body = `<h1>Candidate agreement</h1>
         <p>Before you begin, please read and accept the following:</p>
@@ -525,7 +525,7 @@
         <label class="check"><input type="checkbox" id="agree" ${intro.agreed ? 'checked' : ''}> I have read and accept this agreement.</label>`;
     } else {
       // Only what candidates really need to know, in a few short points.
-      const exam = !po && intro.mode === 'exam';
+      const exam = !po && (ex.examOnly || intro.mode === 'exam');
       const total = ex.questions.length;
       const n = intro.count === 'all' ? total : Math.min(total, Number(intro.count));
       const timeText = fmtDuration(Math.max(60, Math.round(ex.durationMinutes * 60 * (n / total))));
@@ -587,7 +587,7 @@
       if (q.type === 'order') return Object.assign(base, { items: q.items, startOrder: scrambled(q.items.map((x) => x.id)), options: [] });
       return Object.assign(base, { options: ex.shuffleOptions && !q.fixedOrder ? shuffle(q.options) : q.options });
     });
-    const isExam = intro.mode === 'exam' && !ex.practiceOnly;
+    const isExam = !ex.practiceOnly && (ex.examOnly || intro.mode === 'exam');
     const ratio = n / ex.questions.length;
     // Breaks are scaled proportionally when a shorter exam is chosen.
     const breakPoints = isExam
