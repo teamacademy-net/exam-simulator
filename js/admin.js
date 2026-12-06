@@ -146,7 +146,8 @@
       <button type="button" class="link-btn" data-action="notice-close">Close</button></div>` : '';
     return `${box}<div class="table-wrap"><table class="table table--exams">
       <thead><tr><th>Exam</th><th>Category</th><th class="num">Questions</th><th>Status</th><th class="num">Attempts</th><th></th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="6" class="muted">${examRows.length ? 'No exams match.' : 'No exams uploaded yet. Click Upload JSON to add one.'}</td></tr>`}</tbody></table></div>
+      <tbody>${rows || `<tr><td colspan="6" class="muted">${examRows.length ? 'No exams match.' : 'No exams uploaded yet. Click Upload JSON / Excel to add one.'}</td></tr>`}</tbody></table></div>
+      <p class="muted small">Templates: fill in the <a class="link-btn" href="samples/exam-template.xlsx" download="exam-template.xlsx">Excel template</a>, or write JSON from the <button class="link-btn" data-action="template">JSON template</button>.</p>
       <p class="muted small">New uploads start <strong>Hidden</strong>: open the Exams page to try them, then click <strong>Publish</strong>.
       Uploading a file with the same <code>id</code> replaces that exam and keeps its status.</p>`;
   }
@@ -386,11 +387,11 @@
               <button type="button" role="tab" data-action="tab" data-tab="exams" class="${tab === 'exams' ? 'is-on' : ''}">Exams (${examRows.length})</button>
               <button type="button" role="tab" data-action="tab" data-tab="courses" class="${tab === 'courses' ? 'is-on' : ''}">Courses (${courses.length})</button>
             </div>
-            <input id="admin-search" class="admin-search" type="search" placeholder="${tab === 'exams' ? 'Search exam title or category' : tab === 'courses' ? 'Search email, name or course' : 'Search name, email or exam'}" value="${h(filter)}" aria-label="Search">
+            <input id="admin-search" class="admin-search" type="search" placeholder="${tab === 'exams' ? 'Search title or category' : tab === 'courses' ? 'Search email, name or course' : 'Search name, email or exam'}" value="${h(filter)}" aria-label="Search">
             <button class="btn btn--small btn--secondary" data-action="refresh">Refresh</button>
             ${tab === 'results' ? '<button class="btn btn--small btn--primary" data-action="csv">Export CSV</button>' : ''}
-            ${tab === 'exams' ? `<button class="btn btn--small btn--secondary" data-action="template">Download template</button>
-              ${AUTH.isAdmin() && !examsMissing ? '<label class="btn btn--small btn--primary file-btn">Upload JSON<input type="file" accept=".json,application/json" id="exam-file" hidden></label>' : ''}` : ''}
+            ${tab === 'exams' ? `<a class="btn btn--small btn--secondary" href="samples/exam-template.xlsx" download="exam-template.xlsx">Excel template</a>
+              ${AUTH.isAdmin() && !examsMissing ? '<label class="btn btn--small btn--primary file-btn">Upload JSON / Excel<input type="file" accept=".json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" id="exam-file" hidden></label>' : ''}` : ''}
             ${tab === 'courses' && AUTH.isAdmin() && !coursesMissing && !courseForm ? '<button class="btn btn--small btn--primary" data-action="course-new">New course</button>' : ''}
           </div>
           ${tab === 'users' ? usersTable() : tab === 'results' ? resultsTable() : tab === 'courses' ? coursesTab() : examsTable()}
@@ -441,9 +442,20 @@
 
   async function uploadExam(file) {
     let def; let ex;
-    try { def = JSON.parse(await file.text()); } catch (e) {
-      notice = { kind: 'error', title: `"${file.name}" is not valid JSON.`, text: `${e.message}. Check for a missing comma, quote or bracket near that position.` };
-      return render();
+    if (/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) {
+      if (!/\.xlsx$/i.test(file.name)) {
+        notice = { kind: 'error', title: `"${file.name}" is not an .xlsx workbook.`, text: 'In Excel, use File → Save As → Excel Workbook (.xlsx), then upload that file.' };
+        return render();
+      }
+      try { def = await window.XlsxImport.fromFile(file); } catch (e) {
+        notice = { kind: 'error', title: `Please fix "${file.name}" and upload it again:`, text: e.message };
+        return render();
+      }
+    } else {
+      try { def = JSON.parse(await file.text()); } catch (e) {
+        notice = { kind: 'error', title: `"${file.name}" is not valid JSON.`, text: `${e.message}. Check for a missing comma, quote or bracket near that position.` };
+        return render();
+      }
     }
     try { ex = window.ExamFormat.normalize(def); } catch (e) {
       notice = { kind: 'error', title: `Please fix "${file.name}" and upload it again:`, text: e.message };

@@ -44,11 +44,31 @@ Note: login protects accounts and results, but the question files in `/exams` (w
 can still be opened directly by anyone who knows the address. Moving questions and scoring into
 Supabase is the next step on the roadmap.
 
-## Question banks (JSON) and question types
+## Question banks (JSON or Excel) and question types
 
-Admins upload question banks on **Admin → Exams → Upload JSON** (run `supabase/setup-exams.sql` once first).
+Admins upload question banks on **Admin → Exams → Upload JSON / Excel** (run `supabase/setup-exams.sql` once first).
 New uploads start **Hidden**; try them, then click **Publish**. Students see exams grouped in tabs by `category`
 (Power BI, SQL, Python, ...), with a search box.
+
+### Excel upload (no JSON needed)
+
+Download **Excel template** on the Exams tab (`samples/exam-template.xlsx`). It has a *How to use* sheet and an example
+of every question type. Sheets:
+
+| Sheet | One row per | Columns |
+|---|---|---|
+| Exam Info | setting | Field, Value: `id`, `title`, `category`, `level`, `provider`, `description`, `durationMinutes`, `passingScore`, `shuffleQuestions`, `shuffleOptions`, `examOnly`, `practiceOnly`, `breaks` ("30, 10" per line), `instructions` (one per line) |
+| Domains | skill area | `key`, `name` |
+| Questions | question | `id`, `type`, `domain`, `caseStudy`, `text`, `image`, `imageAlt`, `Option A` … `Option H`, `optionImages` ("A: images/x.png" per line), `answer`, `explanation`, `explanationImage`, `explanationImageAlt`, `fixedOrder`, `tilesTitle`, `slotsTitle`, `reuse` |
+| Answer Areas | box / slot / tile / distractor / step / statement / pair | `questionId`, `part`, `text`, `options` (box only, one per line), `answer` |
+| Case Studies | tab | `caseId`, `caseTitle`, `sectionTitle`, `sectionText` |
+
+- `single` / `multiple`: answer = letters (`B`, `A, C`). `truefalse`: `TRUE` / `FALSE`. Other types take their answers from *Answer Areas*.
+- New lines inside a cell (Alt+Enter) are kept, so tables and ```` ``` ```` code blocks work exactly as in JSON.
+- The upload converts the workbook to the JSON format below and runs the same checks; errors name the sheet and row.
+  **Download** on an uploaded exam gives the JSON.
+- `js/xlsx-import.js` reads `.xlsx` in the browser with no outside library. The template is built by `tools/make-excel-template.py` from
+  `samples/pl300-format-demo.json` plus a few extra examples.
 
 | Type | Key fields | Example |
 |---|---|---|

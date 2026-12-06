@@ -317,7 +317,7 @@ a.appbar__brand { text-decoration: none; }
 .auth-foot { text-align: center; margin: 0; }
 .link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--brand); cursor: pointer; text-decoration: underline; }
 .admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
-.admin-search { flex: 1 1 220px; font: inherit; padding: .45em .7em; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.admin-search { flex: 1 1 160px; min-width: 120px; font: inherit; padding: .45em .7em; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
 .admin-select { font: inherit; padding: .25em .4em; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
 @media (max-width: 640px) { .appbar__name { display: none; } }
 
