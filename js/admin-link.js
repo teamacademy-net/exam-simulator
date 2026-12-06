@@ -1,5 +1,6 @@
 /* ExamSim – private admin link (replaces the sign-in on the admin page).
-   The admin page is opened once on each device with  admin.html#key=<64 letters and numbers>.
+   The admin page is opened once on each device with  admin.html#key=<20 letters and numbers>
+   (older links have 64 and still work).
    The key is kept in this browser, removed from the address bar, and sent with every
    request as the "x-admin-key" header. The database (supabase/setup-admin-link.sql)
    only lets requests with a valid key see or change admin data.
@@ -10,7 +11,7 @@
   const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // 1. Take the key from the link, keep it in this browser, clear it from the address bar
-  const m = location.hash.match(/(?:^#|&)key=([0-9a-f]{64})(?![0-9a-z])/i);
+  const m = location.hash.match(/(?:^#|&)key=([0-9a-f]{64}|[a-z0-9]{20})(?![0-9a-z])/i);
   if (m) {
     try { localStorage.setItem(STORE, m[1].toLowerCase()); } catch (e) { /* storage blocked */ }
     history.replaceState(null, '', location.pathname + location.search);

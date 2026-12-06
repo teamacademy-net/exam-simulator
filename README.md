@@ -242,6 +242,8 @@ Students are not affected: they sign in and register on the student link as befo
 3. Open the link once on each device you use. The browser remembers it and removes the key from the
    address bar; after that, plain `admin.html` opens the dashboard on that device.
 
+- Links are 20 characters, like `admin.html#key=k7pq2mt9vr4bn8cw3yza` (a-z and 2-9, no l/o/0/1).
+  Databases set up before Dec 2026: run `supabase/upgrade-short-admin-keys.sql` once; older 64-character links keep working.
 - Without the link, `admin.html` shows "Page not found" and the database shows no admin data.
 - Treat the link like a password. Open it only on your own devices.
 - Close every link at once (for example if one leaks): `delete from public.admin_keys;` then make a new one.

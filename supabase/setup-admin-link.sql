@@ -5,7 +5,8 @@
 -- If you ever run setup.sql or setup-courses.sql again, run this file again afterwards.
 --
 -- How it works
---   The admin page is opened with   admin.html#key=<64 letters and numbers>.
+--   The admin page is opened with   admin.html#key=<20 letters and numbers>
+--   (links made before Dec 2026 have 64 and keep working).
 --   The browser keeps the key, removes it from the address bar and sends it
 --   with every request (as the "x-admin-key" header). The database compares it
 --   with a fingerprint (hash) stored below. Only requests that carry a valid key
@@ -56,8 +57,16 @@ language plpgsql
 set search_path = ''
 as $$
 declare
-  v_key text := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  -- 20 signs from 32 (a-z and 2-9 without l, o, 0, 1, so nothing looks alike): 100 random bits
+  v_abc  constant text := 'abcdefghijkmnpqrstuvwxyz23456789';
+  v_rand bytea := uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid());
+  v_key  text := '';
+  i      int;
 begin
+  -- random bytes of two UUIDs, skipping the fixed version/variant bytes (6, 8, 22, 24)
+  foreach i in array array[0,1,2,3,4,5,7,9,10,11,12,13,14,15,16,17,18,19,20,21] loop
+    v_key := v_key || substr(v_abc, get_byte(v_rand, i) % 32 + 1, 1);
+  end loop;
   insert into public.admin_keys (key_hash, label)
   values (encode(sha256(convert_to(v_key, 'UTF8')), 'hex'), coalesce(nullif(trim(p_label), ''), 'Admin device'));
   return v_key;
