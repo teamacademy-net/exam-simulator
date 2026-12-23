@@ -6,11 +6,21 @@
 // Settings (Supabase -> Edge Functions -> shopify-order):
 //   - "Verify JWT" (Enforce JWT verification): OFF  (Shopify cannot send a Supabase token)
 //   - Secret SHOPIFY_WEBHOOK_SECRET = the signing key shown in Shopify -> Settings -> Notifications -> Webhooks
-//   SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
+//   SUPABASE_URL and the project's secret key are provided by Supabase automatically:
+//   the new secret key (SUPABASE_SECRET_KEYS, "default") is used when it exists, otherwise the
+//   legacy SUPABASE_SERVICE_ROLE_KEY (Supabase is retiring the legacy keys in 2027).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+function adminKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}');
+    if (keys && typeof keys.default === 'string' && keys.default) return keys.default;
+  } catch (_) { /* fall back to the legacy key */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+}
+
 const SECRET = Deno.env.get('SHOPIFY_WEBHOOK_SECRET') ?? '';
-const db = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
+const db = createClient(Deno.env.get('SUPABASE_URL') ?? '', adminKey(), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
