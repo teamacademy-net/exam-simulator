@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certification Exam Centre – Team Academy</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A professional-style computer-based exam simulator for students: timed exams, review screen, flagging, breaks, and detailed score reports.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/preview.css">
+</head>
+<body>
+  <noscript><p style="padding:24px">This exam simulator needs JavaScript enabled.</p></noscript>
+  <div id="app" aria-live="polite"></div>
+
+  <!-- Branding / settings -->
+  <script src="js/config.js"></script>
+
+  <!-- Login (Supabase): library, your project settings, sign-in screens -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/auth.js"></script>
+
+  <!-- Question banks: each file adds one exam to window.EXAM_BANK.
+       To add an exam, create a new file in /exams and add a <script> line here. -->
+  <script src="exams/pmp-style-sample.js"></script>
+
+  <!-- Application -->
+  <!-- Question-bank format (shared with the admin page) -->
+  <script src="js/exam-format.js"></script>
+  <script src="js/app-preview.js"></script>
+</body>
+</html>
