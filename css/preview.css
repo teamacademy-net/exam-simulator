@@ -94,3 +94,5 @@ body { font-family: var(--font); }
 @media (max-width: 640px) { .form-grid--2 { grid-template-columns: 1fr; } }
 .table--exams .admin-actions { white-space: normal; min-width: 200px; }
 .table--exams .admin-actions .btn { margin: 2px 0; }
+/* Exam bar: hover colour follows the brand colour instead of the fixed blue in styles.css */
+.btn--bar-primary:hover:not(:disabled) { background: var(--brand-dark, #0a5f58); }
