@@ -343,25 +343,55 @@
     const until = accessUntil[e.id];
     if (until) {
       const days = Math.ceil((until - Date.now()) / 864e5);
-      return days <= 7 ? { cls: 'warn', text: `Expires in ${days} day${days === 1 ? '' : 's'}` } : { cls: 'good', text: `Active until ${dayFmt(until)}` };
+      return days <= 7 ? { cls: 'warn', text: `Expires in ${days} day${days === 1 ? '' : 's'}` } : { cls: 'good', text: `Active until ${dayFmt(until)} · ${days} days left` };
     }
     return { cls: 'good', text: 'Free' };
+  }
+  // Domain mix of an exam, from its questions: [{ key, name, n, pct }]
+  function domainMix(e) {
+    const c = {};
+    (e.questions || []).forEach((q) => { if (q.domain) c[q.domain] = (c[q.domain] || 0) + 1; });
+    const total = Object.values(c).reduce((a, b) => a + b, 0);
+    return Object.keys(c).map((k) => ({ key: k, name: domainName(e.domains, k), n: c[k], pct: total ? Math.round((c[k] / total) * 100) : 0 }));
+  }
+  // This student's attempts at an exam (results saved on this account in this browser)
+  function myAttempts(e) {
+    const runs = store.get(KEYS.history, []).filter((r) => r.examId === e.id && !r.practiceOnly);
+    return { count: runs.length, best: runs.reduce((m, r) => Math.max(m, r.percent), -1), last: runs[0] || null };
   }
   function examCard(e, saved) {
     const st = accessStatus(e);
     const inProgress = saved && saved.examId === e.id;
-    const facts = `${e.questions.length} questions · ${e.practiceOnly ? 'No time limit' : fmtDuration(e.durationMinutes * 60)}`;
+    const breaks = e.practiceOnly ? 0 : (e.breaks || []).length;
+    const target = e.practiceOnly ? null : (e.passingScore || null);
+    const mix = domainMix(e);
+    const mine = AUTH && AUTH.user ? myAttempts(e) : null;
+    const facts = [
+      [String(e.questions.length), 'Questions'],
+      [e.practiceOnly ? 'No limit' : fmtDuration(e.durationMinutes * 60).replace(/ h/, 'h').replace(/ min/, 'm'), 'Time'],
+      [e.practiceOnly ? '–' : String(breaks), breaks === 1 ? 'Break' : 'Breaks'],
+      [target ? `${target}%` : '–', 'Target']
+    ];
+    const progress = !mine ? ''
+      : mine.count ? `<p class="xc__progress"><span>${mine.count} attempt${mine.count === 1 ? '' : 's'}</span><span>Best <strong>${mine.best}%</strong></span><span>Last ${mine.last.percent}% · ${h(dayFmt(Date.parse(mine.last.date)))}</span></p>`
+      : '<p class="xc__progress xc__progress--new">Not attempted yet: your first attempt is your honest readiness score.</p>';
     return `<article class="xc">
       ${poster(e)}
       <div class="xc__body">
         <h3 class="xc__title">${h(e.title)}</h3>
         ${e.certification ? `<p class="xc__cert">${h(e.certification)}</p>` : ''}
-        <p class="xc__facts">${h(facts)}</p>
+        <dl class="xc__facts-grid">${facts.map(([v, l]) => `<div><dt>${h(l)}</dt><dd>${h(v)}</dd></div>`).join('')}</dl>
+        ${mix.length > 1 ? `<div class="xc__domains" aria-label="Questions by domain">
+          <div class="xc__bar">${mix.map((d, i) => `<span class="xc__seg xc__seg--${i % 5}" style="width:${d.pct}%" title="${h(d.name)}: ${d.n} questions"></span>`).join('')}</div>
+          <ul class="xc__legend">${mix.map((d, i) => `<li title="${h(d.name)}"><i class="xc__dot xc__seg--${i % 5}"></i><span class="xc__lname">${h(d.name)}</span><span class="xc__lpct">${d.pct}%</span></li>`).join('')}</ul>
+        </div>` : ''}
+        ${progress}
         <span class="pill-status pill-status--${st.cls}">${h(st.text)}</span>
         <div class="xc__actions">
           ${e.source === 'custom' ? `<button class="btn btn--ghost btn--small" data-action="remove-custom" data-id="${h(e.id)}">Remove</button>` : ''}
           ${inProgress ? '<button class="btn btn--primary xc__go" data-action="resume">Resume exam</button>'
-            : `<button class="btn btn--primary xc__go" data-action="open-exam" data-id="${h(e.id)}">Start exam</button>`}
+            : `<button class="btn btn--primary xc__go" data-action="open-exam" data-id="${h(e.id)}">${mine && mine.count ? 'Retake exam' : 'Start exam'}</button>`}
+          ${mine && mine.last ? `<button class="btn btn--secondary" data-action="view-result" data-id="${h(mine.last.id)}">Last report</button>` : ''}
         </div>
       </div>
     </article>`;
@@ -403,40 +433,10 @@
       ${links.length ? `<div class="empty-state__actions">${links.map((x) => `<a class="btn btn--secondary btn--small" href="${h(x.url)}" target="_blank" rel="noopener">${h(x.title)}</a>`).join('')}</div>` : ''}
     </div>`;
   }
-  function infoPanels() {
+  function helpBar() {
     const links = shopLinks();
     const wa = CFG_SUPPORT.whatsapp; const mail = CFG_SUPPORT.email;
-    return `<section class="info-grid" aria-label="How the exam centre works">
-        <article class="info-card">
-          <h2 class="info-card__title">How access works</h2>
-          <ol class="steps">
-            <li><strong>Buy</strong> the exam simulator at teamacademy.qa.</li>
-            <li><strong>Sign in or register</strong> here with the same email you used at checkout.</li>
-            <li>Your simulator appears on this page <strong>within a minute</strong>.</li>
-            <li>Access lasts <strong>90 days</strong>. When it ends, the card shows <em>Renew access</em>.</li>
-          </ol>
-        </article>
-        <article class="info-card">
-          <h2 class="info-card__title">How the simulator works</h2>
-          <ul class="checks">
-            <li>Timed like the real computer-based exam, with the same number of questions.</li>
-            <li>Optional breaks pause the exam clock; the finished section then locks.</li>
-            <li>Flag questions, use the review screen, calculator and text size controls.</li>
-            <li>An unfinished exam is saved: continue later, also on another device.</li>
-            <li>Your score report shows each domain and an explanation for every question.</li>
-          </ul>
-        </article>
-        <article class="info-card">
-          <h2 class="info-card__title">Reading your score</h2>
-          <ul class="checks">
-            <li>The simulator uses <strong>70%</strong> as a readiness target. It is not an official pass mark.</li>
-            <li>Treat your <strong>first attempt</strong> as your honest readiness score; retakes repeat the same questions.</li>
-            <li>Study the domains marked <em>Below Target</em> or <em>Needs Improvement</em> before your next attempt.</li>
-            <li>Book the real exam once you score above the target consistently.</li>
-          </ul>
-        </article>
-      </section>
-      <section class="help-bar" aria-label="Help">
+    return `<section class="help-bar" aria-label="Help">
         <div><strong>Need help with access or a question?</strong>
           <span class="muted">Contact Team Academy${signedInEmail() ? ' and mention the email you sign in with' : ''}.</span></div>
         <div class="help-bar__actions">
@@ -519,7 +519,7 @@
           </div>
         </section>` : ''}
         <section class="recent"><h2 class="section-title">Recent results</h2>${results}</section>
-        ${AUTH ? infoPanels() : ''}
+        ${AUTH ? helpBar() : ''}
       </main>
       ${siteFooter()}`;
 
