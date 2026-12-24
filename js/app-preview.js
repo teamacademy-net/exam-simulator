@@ -383,6 +383,79 @@
     </article>`;
   }
 
+  // ---------------------------------------------------------------- dashboard information
+  const CFG_SUPPORT = (CFG && CFG.support) || {};
+  const waLink = (n) => `https://wa.me/${String(n || '').replace(/[^0-9]/g, '')}`;
+  const signedInEmail = () => (AUTH && AUTH.user && AUTH.user.email) || '';
+  // Store pages of the simulators this student does not have yet
+  function shopLinks() {
+    const owned = new Set(exams.filter((e) => e.source === 'online' && (accessUntil[e.id] || e.accessType !== 'paid')).map((e) => e.id));
+    return ((CFG && CFG.shopSimulators) || []).filter((x) => x && /^https:\/\//i.test(x.url || '') && !owned.has(x.examId));
+  }
+  function emptyCatalog() {
+    const email = signedInEmail();
+    const links = shopLinks();
+    return `<div class="empty-state">
+      <h3>No exam simulators on this account yet</h3>
+      <p>When you buy an exam simulator at teamacademy.qa, it appears here within a minute and stays active for 90 days.
+        ${email ? `Buy it with the email you are signed in with: <strong>${h(email)}</strong>.` : 'Sign in with the same email you used at checkout.'}</p>
+      <p class="small">Already bought one? Check that you signed in with the email from your order confirmation. If it still does not appear after a few minutes, contact us below with your order number.</p>
+      ${links.length ? `<div class="empty-state__actions">${links.map((x) => `<a class="btn btn--secondary btn--small" href="${h(x.url)}" target="_blank" rel="noopener">${h(x.title)}</a>`).join('')}</div>` : ''}
+    </div>`;
+  }
+  function infoPanels() {
+    const links = shopLinks();
+    const wa = CFG_SUPPORT.whatsapp; const mail = CFG_SUPPORT.email;
+    return `<section class="info-grid" aria-label="How the exam centre works">
+        <article class="info-card">
+          <h2 class="info-card__title">How access works</h2>
+          <ol class="steps">
+            <li><strong>Buy</strong> the exam simulator at teamacademy.qa.</li>
+            <li><strong>Sign in or register</strong> here with the same email you used at checkout.</li>
+            <li>Your simulator appears on this page <strong>within a minute</strong>.</li>
+            <li>Access lasts <strong>90 days</strong>. When it ends, the card shows <em>Renew access</em>.</li>
+          </ol>
+        </article>
+        <article class="info-card">
+          <h2 class="info-card__title">How the simulator works</h2>
+          <ul class="checks">
+            <li>Timed like the real computer-based exam, with the same number of questions.</li>
+            <li>Optional breaks pause the exam clock; the finished section then locks.</li>
+            <li>Flag questions, use the review screen, calculator and text size controls.</li>
+            <li>An unfinished exam is saved: continue later, also on another device.</li>
+            <li>Your score report shows each domain and an explanation for every question.</li>
+          </ul>
+        </article>
+        <article class="info-card">
+          <h2 class="info-card__title">Reading your score</h2>
+          <ul class="checks">
+            <li>The simulator uses <strong>70%</strong> as a readiness target. It is not an official pass mark.</li>
+            <li>Treat your <strong>first attempt</strong> as your honest readiness score; retakes repeat the same questions.</li>
+            <li>Study the domains marked <em>Below Target</em> or <em>Needs Improvement</em> before your next attempt.</li>
+            <li>Book the real exam once you score above the target consistently.</li>
+          </ul>
+        </article>
+      </section>
+      <section class="help-bar" aria-label="Help">
+        <div><strong>Need help with access or a question?</strong>
+          <span class="muted">Contact Team Academy${signedInEmail() ? ' and mention the email you sign in with' : ''}.</span></div>
+        <div class="help-bar__actions">
+          ${wa ? `<a class="btn btn--small btn--secondary" href="${h(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${h(wa)}</a>` : ''}
+          ${mail ? `<a class="btn btn--small btn--secondary" href="mailto:${h(mail)}">${h(mail)}</a>` : ''}
+          ${links.length ? links.map((x) => `<a class="btn btn--small btn--ghost" href="${h(x.url)}" target="_blank" rel="noopener">Get ${h(x.title)}</a>`).join('') : ''}
+        </div>
+      </section>`;
+  }
+  function siteFooter() {
+    const pol = ((CFG && CFG.policies) || []).filter((x) => /^https:\/\//i.test(x.url || ''));
+    const site = CFG_SUPPORT.website && /^https:\/\//i.test(CFG_SUPPORT.website) ? CFG_SUPPORT.website : '';
+    return `<footer class="sitefoot">
+      <p>Team Academy Exam Simulators are practice exams written by Team Academy. All questions are original and are not taken from any official exam.
+        ${CFG && CFG.trademarkNote ? h(CFG.trademarkNote) : ''}</p>
+      <p class="sitefoot__links">${site ? `<a href="${h(site)}" target="_blank" rel="noopener">teamacademy.qa</a>` : ''}${pol.map((x) => `<a href="${h(x.url)}" target="_blank" rel="noopener">${h(x.label)}</a>`).join('')}</p>
+    </footer>`;
+  }
+
   function renderHome() {
     stopTimer(); state = null; intro = null; viewing = null;
     closeCalc();
@@ -420,7 +493,8 @@
         <section class="welcome">
           <div class="welcome__text">
             <h1>${name ? `Welcome back, ${h(name)}` : 'Welcome'}</h1>
-            <p>Your exam simulators are ready. Each one runs like the real computer-based test.</p>
+            <p>${list.length ? 'Your exam simulators are ready. Each one runs like the real computer-based test.' : 'Practise for your certification exam under real exam conditions.'}</p>
+            ${signedInEmail() ? `<p class="welcome__email small">Signed in as <strong>${h(signedInEmail())}</strong>. Use this email when you buy a simulator.</p>` : ''}
           </div>
           <div class="welcome__stats">
             <div><strong>${list.length}</strong><span>Available</span></div>
@@ -445,8 +519,9 @@
           </div>
         </section>` : ''}
         <section class="recent"><h2 class="section-title">Recent results</h2>${results}</section>
+        ${AUTH ? infoPanels() : ''}
       </main>
-      <footer class="sitefoot">Team Academy Exam Simulators are independent practice tools, not affiliated with the certification bodies.</footer>`;
+      ${siteFooter()}`;
 
     const fi = document.getElementById('import-file');
     if (fi) fi.addEventListener('change', importFile);
@@ -470,8 +545,7 @@
     const ended = q ? [] : expiredExams.filter((x) => !exams.some((e) => e.id === x.id));
     if (!list.length && !ended.length) {
       box.innerHTML = q ? '<p class="muted">No exams match your search.</p>'
-        : `<div class="empty-state"><h3>No exam simulators yet</h3>
-          <p>When you buy an Exam Simulator at teamacademy.qa, it appears here within a minute. Sign in with the same email you used at checkout.</p></div>`;
+        : emptyCatalog();
       return;
     }
     box.innerHTML = `<div class="xc-grid">${list.map((e) => examCard(e, saved)).join('')}${ended.map(expiredCard).join('')}</div>`;

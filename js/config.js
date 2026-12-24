@@ -19,6 +19,21 @@ window.APP_CONFIG = {
   // How many past attempts to keep in this browser.
   historyLimit: 25,
 
+  // Student dashboard: help contacts and the store pages of the exam simulators
+  // (shown as "Get a simulator" links for the ones the student does not have yet).
+  support: { whatsapp: '+974 7079 7089', email: 'info@teamacademy.net', website: 'https://teamacademy.qa' },
+  policies: [
+    { label: 'Refund policy', url: 'https://teamacademy.qa/pages/refund-policy' },
+    { label: 'Privacy policy', url: 'https://teamacademy.qa/pages/privacy-policy' },
+    { label: 'Terms and conditions', url: 'https://teamacademy.qa/pages/terms-and-conditions' }
+  ],
+  shopSimulators: [
+    { examId: 'pmp-exam-simulator', title: 'PMP Exam Simulator', url: 'https://teamacademy.qa/products/pmp-certification-exam-simulator' },
+    { examId: 'capm-exam-simulator', title: 'CAPM Exam Simulator', url: 'https://teamacademy.qa/products/capm-exam-simulator' },
+    { examId: 'pmi-acp-exam-simulator', title: 'PMI-ACP Exam Simulator', url: 'https://teamacademy.qa/products/pmi-acp-exam-simulator' }
+  ],
+  trademarkNote: 'PMP®, CAPM®, PMI-ACP® and PMI® are registered marks of the Project Management Institute, Inc.',
+
   // Show the two sample exams (PMP-style and Agile) from the /exams folder?
   // Set to false once your own exams are uploaded on the Admin page.
   showSampleExams: true
