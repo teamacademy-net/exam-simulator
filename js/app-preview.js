@@ -161,8 +161,9 @@
   //   { restricted: Set of exam ids that belong to a course, open: Set of exam ids of my active courses, mine: [my courses] }
   let courseInfo = null;
   const courseActive = (c) => Date.now() >= Date.parse(c.starts_at) && Date.now() < Date.parse(c.expires_at);
-  // A student may see an exam if it is in no course, or in one of their active courses.
-  const mayOpen = (id) => !courseInfo || !courseInfo.restricted.has(id) || courseInfo.open.has(id);
+  // A student may see an exam if it is in no course, in one of their active courses,
+  // or if they have their own active access to it (Shopify order or given on the Access panel).
+  const mayOpen = (id) => !courseInfo || !courseInfo.restricted.has(id) || courseInfo.open.has(id) || (accessUntil[id] || 0) > Date.now();
   function loadExams() {
     exams = [];
     const add = (def, source, row) => {
