@@ -1,5 +1,5 @@
 /* ExamSim – admin page: users, results, exam simulators (settings, access, Shopify orders) and orders.
-   Courses were removed from this page on 24 Dec 2026: students get access only from a Shopify order (no free exams and no access given by hand, since 26 Dec 2026).
+   Courses were removed from this page on 24 Dec 2026: students get access from a Shopify order, or an admin gives access by hand for an offline payment (Access panel). There are no free exams.
    Opened with a private admin link (js/admin-link.js), no sign-in. Admins can block/unblock students.
    (Roles are changed in Supabase, profiles table.)
    Everything here is enforced again by the database rules in supabase/setup.sql. */
@@ -36,6 +36,8 @@
   let simMissing = '';      // set when setup-exam-simulators.sql has not been run yet
   let settingsForm = null;  // the exam being edited { id, title, ... }
   let accessFor = null;     // exam id whose access list is open
+  let grantDraft = { emails: '', days: '', ref: '' };   // Access panel: offline-payment form
+  const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   const fmtDay = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
   const isActive = (e) => Date.now() >= Date.parse(e.starts_at) && Date.now() < Date.parse(e.expires_at);
 
@@ -137,7 +139,7 @@
         <td class="num admin-actions">
           ${isAdmin ? `<button class="btn btn--small ${r.published ? 'btn--secondary' : 'btn--primary'}" data-action="exam-publish" data-id="${h(r.id)}">${r.published ? 'Hide' : 'Publish'}</button>` : ''}
           ${isAdmin && !simMissing ? `<button class="btn btn--small btn--secondary" data-action="sim-settings" data-id="${h(r.id)}">Settings</button>
-          <button class="btn btn--small btn--secondary" data-action="sim-access" data-id="${h(r.id)}">Buyers</button>` : ''}
+          <button class="btn btn--small btn--secondary" data-action="sim-access" data-id="${h(r.id)}">Access</button>` : ''}
           <button class="btn btn--small btn--secondary" data-action="exam-download" data-id="${h(r.id)}">Download</button>
           ${isAdmin ? `<button class="btn btn--small btn--ghost" data-action="exam-delete" data-id="${h(r.id)}">Delete</button>` : ''}
         </td></tr>`;
@@ -182,26 +184,40 @@
       </div></section>`;
   }
 
+  function sourceCell(a) {
+    if (a.source === 'shopify') return `<span class="pill">Shopify order</span>${a.order_ref ? `<br><span class="muted small">order ${h(a.order_ref)}</span>` : ''}`;
+    if (a.source === 'offline') return `<span class="pill pill--offline">Offline payment</span>${a.payment_ref ? `<br><span class="muted small">${h(a.payment_ref)}</span>` : ''}`;
+    return '<span class="muted">Given by admin</span>';
+  }
   function accessHtml() {
     const row = examRows.find((r) => r.id === accessFor);
     if (!row) return '';
+    const days = row.access_days || 90;
     const list = access.filter((a) => a.exam_id === accessFor);
     const rows = list.map((a) => `<tr>
         <td>${h(a.email)}</td>
-        <td>${a.source === 'shopify' ? `<span class="pill">Shopify</span>${a.order_ref ? `<br><span class="muted small">order ${h(a.order_ref)}</span>` : ''}` : 'Manual'}</td>
+        <td>${sourceCell(a)}</td>
         <td>${h(fmtDay(a.starts_at))}</td>
         <td>${h(fmtDay(a.expires_at))}</td>
         <td><span class="result-tag ${isActive(a) ? 'is-pass' : 'is-fail'}">${isActive(a) ? 'Active' : 'Ended'}</span></td>
-        <td class="num admin-actions"><button class="btn btn--small btn--ghost" data-action="sim-remove" data-email="${h(a.email)}">Remove</button></td></tr>`).join('');
-    return `<section class="card form-card" aria-label="Exam buyers">
-      <h2 class="card__title">Buyers: ${h(row.title)}</h2>
-      <p class="muted small">Students get access only by buying this exam on Shopify. This list shows the buyers.</p>
+        <td class="num admin-actions"><button class="btn btn--small btn--secondary" data-action="sim-renew" data-email="${h(a.email)}" title="Offline payment: adds ${days} days">Renew</button>
+          <button class="btn btn--small btn--ghost" data-action="sim-remove" data-email="${h(a.email)}">Remove</button></td></tr>`).join('');
+    return `<section class="card form-card" aria-label="Exam access">
+      <h2 class="card__title">Access: ${h(row.title)}</h2>
+      <p class="muted small">Shopify buyers get access automatically. For a student who paid offline (cash, bank transfer or invoice), give access here by email, one per line.
+        It works before the student registers. Renewing adds the days to the current end date.</p>
+      <div class="form-grid form-grid--2">
+        <label class="field field--wide"><span>Emails</span><textarea id="ga-emails" rows="3" placeholder="student@example.com">${h(grantDraft.emails)}</textarea></label>
+        <label class="field"><span>Days (empty = ${days})</span><input id="ga-days" type="number" min="1" max="3650" value="${h(grantDraft.days)}"></label>
+        <label class="field"><span>Payment reference (receipt, invoice or transfer no.)</span><input id="ga-ref" maxlength="120" value="${h(grantDraft.ref)}" placeholder="e.g. INV-2026-118"></label>
+      </div>
       <div class="card__actions card__actions--start">
+        <button class="btn btn--small btn--primary" data-action="sim-grant">Give access (offline payment)</button>
         <button class="btn btn--small btn--secondary" data-action="sim-close">Close</button>
       </div>
       <div class="table-wrap"><table class="table">
         <thead><tr><th>Email</th><th>Source</th><th>From</th><th>Until</th><th>Status</th><th></th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="6" class="muted">Nobody has bought this exam yet.</td></tr>'}</tbody></table></div></section>`;
+        <tbody>${rows || '<tr><td colspan="6" class="muted">Nobody has access yet.</td></tr>'}</tbody></table></div></section>`;
   }
 
   function ordersTab() {
@@ -263,6 +279,23 @@
     toast('Access removed.'); await refresh();
   }
 
+  // Offline payment: give or renew access to the open exam for a list of emails.
+  async function grantAccess(emailsText, days, ref, quiet) {
+    const parts = String(emailsText || '').split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
+    const valid = [...new Set(parts.filter((x) => EMAIL_RE.test(x)))];
+    const invalid = parts.filter((x) => !EMAIL_RE.test(x));
+    if (!valid.length) { notice = { kind: 'error', title: 'No email addresses found.', text: invalid.length ? `Not email addresses: ${invalid.join(', ')}` : 'Paste one email per line.' }; return render(); }
+    const d = days === '' || days == null ? null : Number(days);
+    if (d !== null && !(d >= 1 && d <= 3650)) { notice = { kind: 'error', title: 'Days must be from 1 to 3650.', text: '' }; return render(); }
+    if (quiet && !confirm(`Renew ${valid[0]}'s access to ${examTitle(accessFor)} for an offline payment?`)) return;
+    const { data, error } = await AUTH.client.rpc('admin_grant_offline', { p_exam_id: accessFor, p_emails: valid, p_days: d, p_payment_ref: ref || null });
+    if (error) { notice = { kind: 'error', title: 'Access not given:', text: error.message }; return render(); }
+    const r = (data && data[0]) || { added: 0, renewed: 0 };
+    if (!quiet) grantDraft = { emails: '', days: '', ref: '' };
+    toast(`${r.added} added, ${r.renewed} renewed${invalid.length ? ` · skipped: ${invalid.join(', ')}` : ''}.`);
+    notice = null; await refresh();
+  }
+
   async function retryOrder(id) {
     const { data, error } = await AUTH.client.rpc('admin_retry_order', { p_order_id: id });
     if (error) { notice = { kind: 'error', title: 'Retry failed:', text: error.message }; return render(); }
@@ -321,6 +354,9 @@
     if (keepFocus) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
     const ef = document.getElementById('exam-file');
     if (ef) ef.addEventListener('change', () => { const f = ef.files && ef.files[0]; ef.value = ''; if (f) uploadExam(f); });
+    const ge = document.getElementById('ga-emails'); if (ge) ge.addEventListener('input', () => { grantDraft.emails = ge.value; });
+    const gd = document.getElementById('ga-days'); if (gd) gd.addEventListener('input', () => { grantDraft.days = gd.value; });
+    const gr = document.getElementById('ga-ref'); if (gr) gr.addEventListener('input', () => { grantDraft.ref = gr.value; });
     document.title = `Admin – ${APP_NAME}`;
   }
 
@@ -433,7 +469,9 @@
     if (a === 'sim-settings') openSettings(el.dataset.id);
     if (a === 'sim-save') saveSettings();
     if (a === 'sim-close') { settingsForm = null; accessFor = null; notice = null; render(); }
-    if (a === 'sim-access') { accessFor = el.dataset.id; settingsForm = null; notice = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (a === 'sim-access') { accessFor = el.dataset.id; settingsForm = null; grantDraft = { emails: '', days: '', ref: '' }; notice = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (a === 'sim-grant') grantAccess(grantDraft.emails, grantDraft.days, grantDraft.ref, false);
+    if (a === 'sim-renew') grantAccess(el.dataset.email, '', '', true);
     if (a === 'sim-remove') removeAccess(el.dataset.email);
     if (a === 'order-retry') retryOrder(el.dataset.id);
     if (a === 'toggle-active') {
