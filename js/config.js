@@ -36,5 +36,5 @@ window.APP_CONFIG = {
 
   // Show the two sample exams (PMP-style and Agile) from the /exams folder?
   // Set to false once your own exams are uploaded on the Admin page.
-  showSampleExams: true
+  showSampleExams: false
 };
