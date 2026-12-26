@@ -1,5 +1,5 @@
 /* ExamSim – admin page: users, results, exam simulators (settings, access, Shopify orders) and orders.
-   Courses were removed from this page on 24 Dec 2026: students get access from a Shopify order or the Access panel.
+   Courses were removed from this page on 24 Dec 2026: students get access only from a Shopify order (no free exams and no access given by hand, since 26 Dec 2026).
    Opened with a private admin link (js/admin-link.js), no sign-in. Admins can block/unblock students.
    (Roles are changed in Supabase, profiles table.)
    Everything here is enforced again by the database rules in supabase/setup.sql. */
@@ -30,14 +30,12 @@
   let notice = null;       // { kind: 'error' | 'ok', title, text } shown above the exams table
   let tab = 'users';
   let filter = '';
-  // EXAM SIMULATORS: per-exam settings, access by email, Shopify orders (setup-exam-simulators.sql)
+  // EXAM SIMULATORS: per-exam settings, buyers' access, Shopify orders (setup-exam-simulators.sql)
   let access = [];
   let orders = [];
   let simMissing = '';      // set when setup-exam-simulators.sql has not been run yet
   let settingsForm = null;  // the exam being edited { id, title, ... }
   let accessFor = null;     // exam id whose access list is open
-  let grantDraft = { emails: '', days: '' };
-  const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   const fmtDay = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
   const isActive = (e) => Date.now() >= Date.parse(e.starts_at) && Date.now() < Date.parse(e.expires_at);
 
@@ -133,13 +131,13 @@
         <td><strong>${h(r.title)}</strong><br><span class="muted small">${h(types)}</span><br><span class="muted small">id: ${h(r.id)}</span></td>
         <td>${h(r.category)}${r.level ? `<br><span class="muted small">${h(r.level)}</span>` : ''}</td>
         <td class="num">${r.question_count}</td>
-        ${simMissing ? '' : `<td>${r.access_type === 'paid' ? '<span class="pill">Paid</span>' : '<span class="muted">Free</span>'}<br><span class="muted small">${r.access_days || 90} days${r.shopify_sku ? ` · ${h(r.shopify_sku)}` : ''}</span><br><span class="small">${activeAccess(r.id)} with access</span></td>`}
+        ${simMissing ? '' : `<td><span class="pill">Paid</span><br><span class="muted small">${r.access_days || 90} days${r.shopify_sku ? ` · ${h(r.shopify_sku)}` : ' · no SKU yet'}</span><br><span class="small">${activeAccess(r.id)} with access</span></td>`}
         <td><span class="result-tag ${r.published ? 'is-pass' : 'is-fail'}">${r.published ? 'Published' : 'Hidden'}</span><br><span class="muted small">${h(fmtDate(r.updated_at))}</span></td>
         <td class="num">${counts[r.id] || 0}</td>
         <td class="num admin-actions">
           ${isAdmin ? `<button class="btn btn--small ${r.published ? 'btn--secondary' : 'btn--primary'}" data-action="exam-publish" data-id="${h(r.id)}">${r.published ? 'Hide' : 'Publish'}</button>` : ''}
           ${isAdmin && !simMissing ? `<button class="btn btn--small btn--secondary" data-action="sim-settings" data-id="${h(r.id)}">Settings</button>
-          <button class="btn btn--small btn--secondary" data-action="sim-access" data-id="${h(r.id)}">Access</button>` : ''}
+          <button class="btn btn--small btn--secondary" data-action="sim-access" data-id="${h(r.id)}">Buyers</button>` : ''}
           <button class="btn btn--small btn--secondary" data-action="exam-download" data-id="${h(r.id)}">Download</button>
           ${isAdmin ? `<button class="btn btn--small btn--ghost" data-action="exam-delete" data-id="${h(r.id)}">Delete</button>` : ''}
         </td></tr>`;
@@ -172,7 +170,6 @@
         <label class="field"><span>Poster image link (https://…, 16:9)</span><input id="sf-poster" value="${h(f.poster_url)}" placeholder="https://cdn.shopify.com/s/files/…/pmp-poster.jpg"></label>
         <label class="field"><span>Duration (minutes)</span><input id="sf-dur" type="number" min="1" max="1440" value="${h(f.duration_minutes)}" placeholder="${h(jsonVal(f.row, 'durationMinutes'))}"></label>
         <label class="field"><span>Passing score (%)</span><input id="sf-pass" type="number" min="1" max="100" value="${h(f.passing_score)}" placeholder="${h(jsonVal(f.row, 'passingScore'))}"></label>
-        <label class="field"><span>Access</span><select id="sf-type">${opt('free', 'Free – every signed-in student', f.access_type)}${opt('paid', 'Paid – only students given access', f.access_type)}</select></label>
         <label class="field"><span>Access period (days)</span><input id="sf-days" type="number" min="1" max="3650" value="${h(f.access_days)}"></label>
         <label class="field"><span>Mode</span><select id="sf-mode">${opt('', 'As in the file', f.mode || '')}${opt('exam', 'Exam simulation', f.mode || '')}${opt('practice', 'Practice (explanation after each answer)', f.mode || '')}</select></label>
         <label class="field"><span>Shopify SKU (must end in -SIM)</span><input id="sf-sku" maxlength="64" value="${h(f.shopify_sku)}" placeholder="PMP-SIM"></label>
@@ -195,22 +192,16 @@
         <td>${h(fmtDay(a.starts_at))}</td>
         <td>${h(fmtDay(a.expires_at))}</td>
         <td><span class="result-tag ${isActive(a) ? 'is-pass' : 'is-fail'}">${isActive(a) ? 'Active' : 'Ended'}</span></td>
-        <td class="num admin-actions"><button class="btn btn--small btn--secondary" data-action="sim-renew" data-email="${h(a.email)}">Renew</button>
-          <button class="btn btn--small btn--ghost" data-action="sim-remove" data-email="${h(a.email)}">Remove</button></td></tr>`).join('');
-    return `<section class="card form-card" aria-label="Exam access">
-      <h2 class="card__title">Access: ${h(row.title)}</h2>
-      <p class="muted small">Give access by email (one per line). It works before the student registers. Renewing adds the access period to the current expiry.</p>
-      <div class="form-grid form-grid--2">
-        <label class="field field--wide"><span>Emails</span><textarea id="ga-emails" rows="3" placeholder="student@example.com">${h(grantDraft.emails)}</textarea></label>
-        <label class="field"><span>Days (empty = ${row.access_days || 90})</span><input id="ga-days" type="number" min="1" max="3650" value="${h(grantDraft.days)}"></label>
-      </div>
+        <td class="num admin-actions"><button class="btn btn--small btn--ghost" data-action="sim-remove" data-email="${h(a.email)}">Remove</button></td></tr>`).join('');
+    return `<section class="card form-card" aria-label="Exam buyers">
+      <h2 class="card__title">Buyers: ${h(row.title)}</h2>
+      <p class="muted small">Students get access only by buying this exam on Shopify. This list shows the buyers.</p>
       <div class="card__actions card__actions--start">
-        <button class="btn btn--small btn--primary" data-action="sim-grant">Give access</button>
         <button class="btn btn--small btn--secondary" data-action="sim-close">Close</button>
       </div>
       <div class="table-wrap"><table class="table">
         <thead><tr><th>Email</th><th>Source</th><th>From</th><th>Until</th><th>Status</th><th></th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="6" class="muted">Nobody has access yet.</td></tr>'}</tbody></table></div></section>`;
+        <tbody>${rows || '<tr><td colspan="6" class="muted">Nobody has bought this exam yet.</td></tr>'}</tbody></table></div></section>`;
   }
 
   function ordersTab() {
@@ -235,7 +226,7 @@
   function openSettings(id) {
     const r = examRows.find((x) => x.id === id); if (!r) return;
     settingsForm = { id: r.id, title: r.title, row: r, certification: r.certification || '', poster_url: r.poster_url || '',
-      duration_minutes: r.duration_minutes || '', passing_score: r.passing_score || '', access_type: r.access_type || 'free',
+      duration_minutes: r.duration_minutes || '', passing_score: r.passing_score || '', 
       access_days: r.access_days || 90, mode: r.mode || '', shopify_sku: r.shopify_sku || '', shop_url: r.shop_url || '' };
     accessFor = null; notice = null; render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -246,7 +237,7 @@
     const num = (id) => (v(id) === '' ? null : Number(v(id)));
     const httpsOk = (u) => !u || /^https:\/\/[^\s"'<>`\\]+$/i.test(u);
     const f = { certification: v('sf-cert') || null, poster_url: v('sf-poster') || null, duration_minutes: num('sf-dur'), passing_score: num('sf-pass'),
-      access_type: v('sf-type') || 'free', access_days: num('sf-days') || 90, mode: v('sf-mode') || null,
+      access_days: num('sf-days') || 90, mode: v('sf-mode') || null,
       shopify_sku: v('sf-sku') ? v('sf-sku').toUpperCase() : null, shop_url: v('sf-shop') || null };
     Object.assign(settingsForm, f);
     const bad = !httpsOk(f.poster_url) ? 'The poster link must start with https:// (no spaces).'
@@ -263,20 +254,6 @@
       return render();
     }
     toast('Settings saved.'); settingsForm = null; notice = null; await refresh();
-  }
-
-  async function grantAccess(emailsText, days, quiet) {
-    const parts = String(emailsText || '').split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
-    const valid = [...new Set(parts.filter((x) => EMAIL_RE.test(x)))];
-    const invalid = parts.filter((x) => !EMAIL_RE.test(x));
-    if (!valid.length) { notice = { kind: 'error', title: 'No email addresses found.', text: invalid.length ? `Not email addresses: ${invalid.join(', ')}` : 'Paste one email per line.' }; return render(); }
-    const d = days === '' || days == null ? null : Number(days);
-    const { data, error } = await AUTH.client.rpc('admin_grant_exam', { p_exam_id: accessFor, p_emails: valid, p_days: d });
-    if (error) { notice = { kind: 'error', title: 'Access not given:', text: error.message }; return render(); }
-    const r = (data && data[0]) || { added: 0, renewed: 0 };
-    if (!quiet) grantDraft = { emails: '', days: '' };
-    toast(`${r.added} added, ${r.renewed} renewed${invalid.length ? ` · skipped: ${invalid.join(', ')}` : ''}.`);
-    notice = null; await refresh();
   }
 
   async function removeAccess(email) {
@@ -342,8 +319,6 @@
     const s = document.getElementById('admin-search');
     s.addEventListener('input', () => { filter = s.value; render(); });
     if (keepFocus) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
-    const ge = document.getElementById('ga-emails'); if (ge) ge.addEventListener('input', () => { grantDraft.emails = ge.value; });
-    const gd = document.getElementById('ga-days'); if (gd) gd.addEventListener('input', () => { grantDraft.days = gd.value; });
     const ef = document.getElementById('exam-file');
     if (ef) ef.addEventListener('change', () => { const f = ef.files && ef.files[0]; ef.value = ''; if (f) uploadExam(f); });
     document.title = `Admin – ${APP_NAME}`;
@@ -458,9 +433,7 @@
     if (a === 'sim-settings') openSettings(el.dataset.id);
     if (a === 'sim-save') saveSettings();
     if (a === 'sim-close') { settingsForm = null; accessFor = null; notice = null; render(); }
-    if (a === 'sim-access') { accessFor = el.dataset.id; settingsForm = null; grantDraft = { emails: '', days: '' }; notice = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-    if (a === 'sim-grant') grantAccess(grantDraft.emails, grantDraft.days, false);
-    if (a === 'sim-renew') grantAccess(el.dataset.email, '', true);
+    if (a === 'sim-access') { accessFor = el.dataset.id; settingsForm = null; notice = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     if (a === 'sim-remove') removeAccess(el.dataset.email);
     if (a === 'order-retry') retryOrder(el.dataset.id);
     if (a === 'toggle-active') {

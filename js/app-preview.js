@@ -162,7 +162,7 @@
   let courseInfo = null;
   const courseActive = (c) => Date.now() >= Date.parse(c.starts_at) && Date.now() < Date.parse(c.expires_at);
   // A student may see an exam if it is in no course, in one of their active courses,
-  // or if they have their own active access to it (Shopify order or given on the Access panel).
+  // or if they have their own active access to it (from a Shopify order).
   const mayOpen = (id) => !courseInfo || !courseInfo.restricted.has(id) || courseInfo.open.has(id) || (accessUntil[id] || 0) > Date.now();
   function loadExams() {
     exams = [];
@@ -190,7 +190,7 @@
     if (row && row.passing_score) ex.passingScore = Number(row.passing_score);
     if (row && row.mode === 'practice') { ex.practiceOnly = true; ex.examOnly = false; }
     if (row && row.mode === 'exam') { ex.practiceOnly = false; ex.examOnly = true; }
-    ex.accessType = (row && row.access_type) || 'free';
+    ex.accessType = 'paid';
     ex.shopUrl = https(row && row.shop_url);
     return ex;
   }
@@ -345,7 +345,7 @@
       const days = Math.ceil((until - Date.now()) / 864e5);
       return days <= 7 ? { cls: 'warn', text: `Expires in ${days} day${days === 1 ? '' : 's'}` } : { cls: 'good', text: `Active until ${dayFmt(until)} · ${days} days left` };
     }
-    return { cls: 'good', text: 'Free' };
+    return { cls: 'muted', text: 'Purchase required' };
   }
   // Domain mix of an exam, from its questions: [{ key, name, n, pct }]
   function domainMix(e) {
@@ -419,7 +419,7 @@
   const signedInEmail = () => (AUTH && AUTH.user && AUTH.user.email) || '';
   // Store pages of the simulators this student does not have yet
   function shopLinks() {
-    const owned = new Set(exams.filter((e) => e.source === 'online' && (accessUntil[e.id] || e.accessType !== 'paid')).map((e) => e.id));
+    const owned = new Set(exams.filter((e) => e.source === 'online' && accessUntil[e.id]).map((e) => e.id));
     return ((CFG && CFG.shopSimulators) || []).filter((x) => x && /^https:\/\//i.test(x.url || '') && !owned.has(x.examId));
   }
   function emptyCatalog() {
