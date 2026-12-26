@@ -667,7 +667,7 @@
         `<strong>You have ${h(timeText)}.</strong> The timer starts when you select Begin exam and shows the time left at the top. When it reaches zero, your exam is submitted automatically.${ex.breaks.length ? ' The clock pauses during the scheduled break.' : ''}`,
         '<strong>Your answers are saved automatically.</strong> Use Previous and Next to move, and Flag for review to come back to a question.',
         multiPart || hasCase ? `<strong>Answer every part.</strong> Some questions have several drop-downs, boxes or Yes/No rows, and count as correct only when every part is right.${hasCase ? ' Case study questions show the scenario beside the question.' : ''}` : '',
-        '<strong>Select Submit exam when you finish.</strong> After that you cannot change your answers. Your score and the explanations are then shown.'
+        '<strong>You can select Submit exam at any time.</strong> Unanswered questions score zero, and you cannot change your answers afterwards. Your score and the explanations are then shown.'
       ].filter(Boolean) : [
         '<strong>Practice mode has no time limit.</strong>',
         '<strong>Select your answer, then Check answer</strong> to see whether it is right and read the explanation.',
@@ -1012,7 +1012,7 @@
       </main>
       <footer class="exam-bottom">
         ${s.mode === 'exam'
-          ? (isLastSection() ? '<button class="btn btn--bar btn--bar-end" data-action="submit-exam">Submit exam</button>' : '<span></span>')
+          ? '<button class="btn btn--bar btn--bar-end" data-action="submit-exam">Submit exam</button>'
           : `<button class="btn btn--bar btn--bar-end" data-action="end-section">${isLastSection() ? 'End exam' : 'End section'}</button>`}
         <div class="exam-bottom__nav">
           <button class="btn btn--bar" data-action="prev" ${atFirst ? 'disabled' : ''}>◀ Previous</button>
@@ -1144,7 +1144,7 @@
         <div class="review">
           <h1>Review screen${s.sections.length > 1 ? ` — Section ${s.sectionIndex + 1}` : ''}</h1>
           <p class="muted">${exam ? 'Use the buttons to go through a group of questions with Previous and Next.' : 'Select a question number to go to it, or use the buttons to review a group of questions in order.'}
-          ${s.sections.length > 1 && !isLastSection() ? 'After you end this section you cannot return to it.' : exam ? 'When you are ready, select <strong>Submit exam</strong>.' : ''}</p>
+          ${s.sections.length > 1 && !isLastSection() ? `After you end this section you cannot return to it.${exam ? ' To finish now, select <strong>Submit exam</strong>.' : ''}` : exam ? 'When you are ready, select <strong>Submit exam</strong>.' : ''}</p>
           <div class="review__stats">
             <div><strong>${count('complete')}</strong><span>Answered</span></div>
             <div><strong>${count('incomplete')}</strong><span>Unanswered</span></div>
@@ -1160,8 +1160,10 @@
         </div>
       </main>
       <footer class="exam-bottom">
-        ${exam && isLastSection() ? '<button class="btn btn--bar btn--bar-end" data-action="submit-exam">Submit exam</button>'
-          : `<button class="btn btn--bar btn--bar-end" data-action="end-section">${isLastSection() ? 'End exam' : 'End section'}</button>`}
+        <div class="exam-bottom__nav">
+          ${exam ? '<button class="btn btn--bar btn--bar-end" data-action="submit-exam">Submit exam</button>' : ''}
+          ${exam && isLastSection() ? '' : `<button class="btn btn--bar btn--bar-end" data-action="end-section">${isLastSection() ? 'End exam' : 'End section'}</button>`}
+        </div>
         <div class="exam-bottom__nav"><button class="btn btn--bar btn--bar-primary" data-action="return-question">Return to question ${s.current + 1}</button></div>
       </footer>
     </div>`;
@@ -1200,12 +1202,15 @@
 
   function submitExam() {
     const s = state, all = range(0, s.questions.length - 1);
-    const unanswered = all.filter((i) => statusOf(i) !== 'complete').length;
+    const total = all.length;
+    const answered = all.filter((i) => statusOf(i) === 'complete').length;
+    const unanswered = total - answered;
     const fl = s.flagged.length;
     showModal({
-      title: 'Submit exam?',
-      body: `<p>Are you sure you want to submit your examination? You will not be able to make changes after submission.</p>
-        ${unanswered || fl ? `<p class="muted">Unanswered: <strong>${unanswered}</strong> · Flagged for review: <strong>${fl}</strong></p>` : ''}`,
+      title: unanswered ? 'Submit exam early?' : 'Submit exam?',
+      body: `<p>You have answered <strong>${answered} of ${total}</strong> questions${fl ? ` and flagged <strong>${fl}</strong>` : ''}.</p>
+        ${unanswered ? `<p>The <strong>${unanswered}</strong> unanswered question${unanswered === 1 ? '' : 's'} will score zero. Your result is worked out from all ${total} questions.</p>` : ''}
+        <p>After you submit, you cannot continue this attempt or change any answers.</p>`,
       actions: [{ label: 'Return to exam' }, { label: 'Submit exam', primary: true, onClick: () => finishExam() }]
     });
   }
@@ -1226,6 +1231,7 @@
         <p class="break__clock" id="break-timer">${fmtTime(s.breakRemaining)}</p>
         <p class="muted">Section ${s.sectionIndex + 2} starts automatically when the break time ends.</p>
         <button class="btn btn--primary btn--large" data-action="end-break">Start section ${s.sectionIndex + 2} now</button>
+        <p><button class="btn btn--ghost" data-action="submit-exam">Submit exam now</button></p>
       </div></main>
     </div>`;
     save();
@@ -1346,6 +1352,7 @@
     if (viewing.result.practiceOnly) return renderPracticeResults();
     const r = viewing.result;
     const answered = r.items.filter((x) => hasResponse(x.response)).length;
+    const partial = answered > 0 && answered < r.total;
     const rows = r.domains.map((d) => {
       const rt = rating(d.percent);
       return `<tr><th scope="row">${h(d.name)}</th><td class="num">${d.correct} / ${d.total}</td>
@@ -1362,6 +1369,7 @@
           </div>
           <div class="score__num"><strong>${r.percent}%</strong><span>Pass mark ${r.passingScore}%</span></div>
         </section>
+        ${partial ? `<p class="partial-note">You answered <strong>${answered} of ${r.total}</strong> questions and got <strong>${r.correct}</strong> of those right (<strong>${Math.round((r.correct / answered) * 100)}%</strong>). The result above counts the ${r.total - answered} unanswered question${r.total - answered === 1 ? '' : 's'} as zero.</p>` : ''}
         <section class="stats">
           <div><strong>${r.correct} / ${r.total}</strong><span>Correct</span></div>
           <div><strong>${answered}</strong><span>Answered</span></div>
@@ -1435,11 +1443,11 @@
     const r = viewing.result;
     viewing.filter = filter;
     const pred = {
-      all: () => true, incorrect: (x) => !x.correct, correct: (x) => x.correct,
-      flagged: (x) => x.flagged, unanswered: (x) => !hasResponse(x.response)
+      all: () => true, incorrect: (x) => !x.correct && (r.practiceOnly || hasResponse(x.response)), correct: (x) => x.correct,
+      flagged: (x) => x.flagged, unanswered: (x) => !hasResponse(x.response), answered: (x) => hasResponse(x.response)
     }[filter] || (() => true);
     const list = r.items.map((x, i) => ({ x, i })).filter(({ x }) => pred(x));
-    const filters = r.practiceOnly ? [] : ['all', 'incorrect', 'correct', 'flagged', 'unanswered'];
+    const filters = r.practiceOnly ? [] : ['all', 'answered', 'incorrect', 'correct', 'flagged', 'unanswered'];
     const cards = list.map(({ x, i }) => `
       <article class="answer ${x.correct ? 'is-ok' : 'is-bad'}">
         <header class="answer__head"><span>Question ${i + 1} · ${h((r.domains.find((d) => d.key === x.domain) || { name: titleCase(x.domain) }).name)}</span>
@@ -1585,7 +1593,7 @@
     calc: toggleCalc,
     'font-inc': () => { prefs.font = Math.min(1.5, +(prefs.font + 0.1).toFixed(1)); store.set(KEYS.prefs, prefs); renderQuestion(); },
     'font-dec': () => { prefs.font = Math.max(0.8, +(prefs.font - 0.1).toFixed(1)); store.set(KEYS.prefs, prefs); renderQuestion(); },
-    'show-answers': () => { renderAnswers(viewing.filter || 'all'); document.getElementById('answers').scrollIntoView({ behavior: 'smooth' }); },
+    'show-answers': () => { renderAnswers(viewing.filter || (viewing.result.items.some((x) => !hasResponse(x.response)) && viewing.result.items.some((x) => hasResponse(x.response)) && !viewing.result.practiceOnly ? 'answered' : 'all')); document.getElementById('answers').scrollIntoView({ behavior: 'smooth' }); },
     'answers-filter': (el) => renderAnswers(el.dataset.filter),
     retake: (el) => openExam(el.dataset.id),
     print: () => { if (!viewing.filter) renderAnswers('all'); window.print(); },
