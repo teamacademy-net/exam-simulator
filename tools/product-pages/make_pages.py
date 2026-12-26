@@ -98,6 +98,7 @@ RELATED = [
     a(f'{STORE}/products/pmp-certification-exam-simulator', 'PMP® Exam Simulator'),
     a(f'{STORE}/products/capm-exam-simulator', 'CAPM® Exam Simulator'),
     a(f'{STORE}/products/pmi-acp-exam-simulator', 'PMI-ACP® Exam Simulator'),
+    a(f'{STORE}/products/itil-5-foundation-exam-simulator', 'ITIL® 5 Foundation Exam Simulator'),
 ]
 TM = 'PMP®, CAPM®, PMI-ACP® and PMI® are registered marks of the Project Management Institute, Inc.'
 NOTICE = (f'{TM} All questions in Team Academy exam simulators are original practice questions written by Team Academy from the official '
@@ -407,7 +408,129 @@ ACP = dict(
     ],
 )
 
-EXAMS = [PMP, CAPM, ACP]
+PC_FND = 'https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-5-foundation-version-50-4154'
+PC_BRIDGE = 'https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-foundation-bridge-version-5-4158'
+PC_FAQ = 'https://www.peoplecert.org/help-and-support/faq-itil'
+ITIL_NEWS = 'https://itil.com/Itil-News-and-Announcements/itil-version-5-foundation-whats-new-guide'
+ITIL_TM = 'ITIL® is a registered trademark of the PeopleCert group.'
+
+ITIL = dict(
+    key='itil', short='ITIL 5 Foundation', handle='itil-5-foundation-exam-simulator', sku='ITIL5-SIM', title='ITIL 5 Foundation Exam Simulator',
+    seo_title='ITIL 5 Foundation Exam Simulator – 200 Questions | Team Academy',
+    seo_desc='Practise for ITIL Foundation (Version 5): 200 original questions in five 40-question sets on the PeopleCert syllabus. Explanations, 90-day access.',
+    alt='ITIL 5 Foundation Exam Simulator by Team Academy: 200 questions in five 40-question sections',
+    intro=[
+        'The <b>ITIL® 5 Foundation Exam Simulator</b> by Team Academy is a timed practice exam for the new <b>ITIL® Foundation (Version 5)</b> certification, '
+        'which PeopleCert launched in February 2026. It is built on the official <b>ITIL Foundation (Version 5) syllabus</b>: you get <b>200 original questions</b> '
+        'in five sections of 40, and every section follows the same category weighting as the real 40-question exam.',
+        'Each section is a full-syllabus set you can pace like the real exam (about 60 minutes), with an optional break between sections. Every question has an '
+        'explanation, the pass mark is the official 65%, and your score report shows each syllabus category. Access lasts <b>90 days</b> and works in your browser on any device.',
+    ],
+    glance_title='ITIL® 5 Foundation Exam Simulator at a glance: how it compares with the real ITIL Foundation (Version 5) exam',
+    glance=[
+        ['Questions', '40 multiple-choice questions', '200 original questions in five sections of 40; each section is a complete exam-style set'],
+        ['Time', '60 minutes; candidates sitting the exam in a non-native language may get 25% extra time (75 minutes)', '300 minutes in total, about 60 minutes a section; optional 10-minute break after each section (clock paused)'],
+        ['Syllabus weighting', 'Value System 40% · Key terms 30% · Four dimensions 10% · Lifecycle 10% · Value streams 5% · ITIL and AI 2.5% · Other frameworks 2.5%',
+         'Same weighting in every section: 16 · 12 · 4 · 4 · 2 · 1 · 1 questions'],
+        ['Question format', 'Multiple choice, one correct answer, closed book', 'Same: one correct answer from four options'],
+        ['Pass mark', '65% (26 of 40); no negative marking', '65% (130 of 200); score by syllabus category, with an explanation for every question'],
+        ['Where', 'Online with a PeopleCert remote proctor (webcam and microphone); English and eight other languages', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the ITIL® Foundation (Version 5) certification',
+         '<p>ITIL® Foundation (Version 5) is the entry-level certification of the current ITIL framework, owned and examined by PeopleCert. It covers the core concepts '
+         'for managing digital products and services across their whole lifecycle, including how AI is changing service management.</p>'
+         '<p><b>Eligibility.</b> There are no prerequisites, and PeopleCert allows self-study as well as accredited training. The exam is taken online with a PeopleCert '
+         'proctor and is offered in English, Chinese, French, German, Italian, Japanese, Polish, Portuguese (Brazil) and Spanish. '
+         f'See the {a(PC_FND, "official ITIL Foundation (Version 5) page")} for prices and booking.</p>'),
+        ('What is new in ITIL 5 compared with ITIL 4',
+         ul([
+             '<b>Product and service lifecycle:</b> a lifecycle of eight activities (Discover, Design, Acquire, Build, Transition, Operate, Deliver, Support) now frames the guidance.',
+             '<b>AI throughout:</b> a dedicated syllabus category, ITIL and AI, and guidance on using and governing AI in service management.',
+             '<b>Digital products and services:</b> the focus widens from IT services to digital products and the value they create for every stakeholder.',
+             '<b>Complexity and sustainability:</b> more guidance on working in complex, changing environments and on sustainable value.',
+         ])
+         + f'<p><b>Already ITIL 4 certified?</b> PeopleCert offers the {a(PC_BRIDGE, "ITIL Foundation Bridge (Version 5)")}: a 20-question, 30-minute exam (65% to pass, English only) '
+           f'that covers only the changes. ITIL 4 Foundation also remains a recognised prerequisite for the Version 5 upper-level modules. Read the {a(ITIL_NEWS, "official guide to what is new")}.</p>'),
+        ('ITIL 5 Foundation syllabus and exam weighting covered',
+         table(['Syllabus category', 'Weight', 'Official exam', 'Simulator (per section · total)'], [
+             ['ITIL Value System', '40%', '16', '16 · 80'],
+             ['Key ITIL terms and definitions', '30%', '12', '12 · 60'],
+             ['Four dimensions', '10%', '4', '4 · 20'],
+             ['Product and service lifecycle', '10%', '4', '4 · 20'],
+             ['Value streams', '5%', '2', '2 · 10'],
+             ['ITIL and AI', '2.5%', '1', '1 · 5'],
+             ['ITIL and other frameworks (such as DevOps and PRINCE2)', '2.5%', '1', '1 · 5'],
+             ['<b>Total</b>', '<b>100%</b>', '<b>40</b>', '<b>40 · 200</b>'],
+         ])
+         + '<p>Because every section mirrors the official weighting, each one works as a stand-alone mock exam, and the category report shows where to study next.</p>'),
+        ('Question types you will practise',
+         ul([
+             '<b>Definition questions:</b> the key ITIL terms that make up almost a third of the exam.',
+             '<b>“Best describes” questions:</b> choosing the most accurate statement about a concept, where two options look close.',
+             '<b>Short workplace scenarios:</b> which part of the value system, lifecycle activity or dimension applies to a situation.',
+             '<b>Version 5 topics:</b> questions on the new lifecycle, value streams and ITIL and AI, so the new content does not surprise you.',
+         ])),
+        ('Simulator features',
+         ul([
+             'A countdown clock for the whole exam, with optional 10-minute breaks after questions 40, 80, 120 and 160; the clock pauses and the finished section locks.',
+             'Every answer you select is saved and marked, and you can submit the exam at any point.',
+             'Flag for review, a review screen and text-size controls.',
+             'Automatic saving: stop at any time and continue later, even on another device.',
+             'An explanation for every question and a score report by syllabus category.',
+             'Unlimited retakes during your 90-day access.',
+         ])),
+        ('Who this ITIL 5 simulator is for',
+         ul([
+             'Service desk, support and operations staff taking their first ITIL certification.',
+             'IT managers, analysts and digital product teams moving to ITIL (Version 5).',
+             'ITIL 4 holders deciding between the full exam and the Bridge, who want to test the new content.',
+             'Candidates who have finished an ITIL course or the official eBook and want to check their readiness before booking.',
+         ])),
+        ('How the simulator helps you prepare',
+         ol([
+             '<b>Take section 1 as a baseline</b> in 60 minutes, exactly like the real exam, and read every explanation.',
+             '<b>Study your weakest category</b>; the Value System and key terms together make up 70% of the marks.',
+             '<b>Take one section a day</b> to build recall of terms and definitions without cramming.',
+             '<b>Finish with a full run</b> of all five sections to check your timing and consistency.',
+         ])
+         + '<p>Treat your first attempt as your honest readiness score: retakes use the same 200 questions. Aim for 75% or more in every section before you book, which gives you a margin above the 65% pass mark.</p>'),
+        ('How to get access after purchase', ACCESS_STEPS('ITIL 5 Foundation')),
+        ('Official PeopleCert resources and related Team Academy programmes',
+         ul([
+             f'PeopleCert: {a(PC_FND, "ITIL Foundation (Version 5) exam, prices and booking")}',
+             f'PeopleCert: {a(PC_BRIDGE, "ITIL Foundation Bridge (Version 5) for ITIL 4 holders")} · {a(PC_FAQ, "ITIL exam FAQ")}',
+             f'Team Academy: {a(f"{STORE}/products/itil-foundation", "ITIL Foundation training in Qatar")} · {a(f"{STORE}/pages/free-demo-class", "request a free demo class")} · {a(f"{STORE}/pages/training-calendar", "course calendar")}',
+             f'More simulators: {RELATED[0]} · {RELATED[1]} · {RELATED[2]}',
+         ])),
+    ],
+    notice=(f'{ITIL_TM} All questions in the Team Academy ITIL 5 Foundation Exam Simulator are original practice questions written by Team Academy from the official '
+            'ITIL Foundation (Version 5) syllabus; none are taken from a PeopleCert exam. It is an independent practice product, not an official PeopleCert exam.'),
+    faqs=[
+        ('Is ITIL 5 out, and what is it called?',
+         'Yes. PeopleCert launched ITIL Version 5 in February 2026. The entry-level certification is called ITIL Foundation (Version 5), often shortened to ITIL 5 Foundation.'),
+        ('What is the difference between ITIL 4 and ITIL 5 Foundation?',
+         'ITIL 5 frames the guidance around an eight-activity product and service lifecycle, adds a syllabus category on ITIL and AI, and widens the focus from IT services to digital products and services. Core ideas such as the value system and the four dimensions carry over.'),
+        ('How many questions are on the ITIL 5 Foundation exam, and what is the pass mark?',
+         'The exam has 40 multiple-choice questions in 60 minutes, closed book. You need 65%, which is 26 correct answers, and there is no negative marking.'),
+        ('Is the ITIL 5 Foundation exam hard?',
+         'It is an entry-level exam, but questions test exact ITIL terms and often have two options that look close. Key terms and the Value System make up 70% of the marks, so timed practice with explanations helps most.'),
+        ('I already have ITIL 4 Foundation. Do I need to take ITIL 5?',
+         'You do not have to sit the full exam again. PeopleCert offers the ITIL Foundation Bridge (Version 5) for ITIL 4 holders: 20 questions in 30 minutes, 65% to pass, covering only the changes.'),
+        ('Are there prerequisites for ITIL 5 Foundation?',
+         'No. Anyone can take the exam, and PeopleCert allows self-study as well as accredited training.'),
+        ('Can I take the ITIL 5 Foundation exam in Arabic?',
+         'Not at present. PeopleCert offers it in English, Chinese, French, German, Italian, Japanese, Polish, Portuguese (Brazil) and Spanish. Candidates sitting the exam in a non-native language may be given 25% extra time.'),
+        ('Are these real ITIL exam questions?',
+         'No. All 200 questions are original practice questions written by Team Academy from the official ITIL Foundation (Version 5) syllabus.'),
+        ('How many times can I take the ITIL 5 practice exam?',
+         'As many times as you like during your 90-day access. Retakes use the same 200 questions, so treat your first attempt as your readiness score.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The ITIL 5 Foundation Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+EXAMS = [PMP, CAPM, ACP, ITIL]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
