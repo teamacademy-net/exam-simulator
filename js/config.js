@@ -36,9 +36,15 @@ window.APP_CONFIG = {
     { examId: 'pmi-rmp-exam-simulator', title: 'PMI-RMP Exam Simulator', url: 'https://teamacademy.qa/products/pmi-rmp-exam-simulator' },
     { examId: 'pmi-pba-exam-simulator', title: 'PMI-PBA Exam Simulator', url: 'https://teamacademy.qa/products/pmi-pba-exam-simulator' },
     { examId: 'cbap-exam-simulator', title: 'CBAP Exam Simulator', url: 'https://teamacademy.qa/products/cbap-certification-exam-simulator' },
-    { examId: 'ecba-exam-simulator', title: 'ECBA Exam Simulator', url: 'https://teamacademy.qa/products/ecba-exam-simulator' }
+    { examId: 'ecba-exam-simulator', title: 'ECBA Exam Simulator', url: 'https://teamacademy.qa/products/ecba-exam-simulator' },
+    { examId: 'pl-300-exam-simulator', title: 'PL-300 Exam Simulator', url: 'https://teamacademy.qa/products/pl-300-exam-simulator' },
+    { examId: 'dp-600-exam-simulator', title: 'DP-600 Exam Simulator', url: 'https://teamacademy.qa/products/dp-600-exam-simulator' },
+    { examId: 'dp-700-exam-simulator', title: 'DP-700 Exam Simulator', url: 'https://teamacademy.qa/products/dp-700-exam-simulator' },
+    { examId: 'dp-900-exam-simulator', title: 'DP-900 Exam Simulator', url: 'https://teamacademy.qa/products/dp-900-exam-simulator' },
+    { examId: 'pl-900-exam-simulator', title: 'PL-900 Exam Simulator', url: 'https://teamacademy.qa/products/pl-900-exam-simulator' },
+    { examId: 'mo-210-exam-simulator', title: 'MO-210 Exam Simulator', url: 'https://teamacademy.qa/products/mo-210-exam-simulator' }
   ],
-  trademarkNote: 'PMP®, CAPM®, PMI-ACP®, PgMP®, PMI-RMP®, PMI-PBA® and PMI® are registered marks of the Project Management Institute, Inc. ITIL® is a registered trademark of the PeopleCert group. CBAP®, BABOK® and IIBA® are registered trademarks, and ECBA™ is a trademark, of the International Institute of Business Analysis.',
+  trademarkNote: 'PMP®, CAPM®, PMI-ACP®, PgMP®, PMI-RMP®, PMI-PBA® and PMI® are registered marks of the Project Management Institute, Inc. ITIL® is a registered trademark of the PeopleCert group. CBAP®, BABOK® and IIBA® are registered trademarks, and ECBA™ is a trademark, of the International Institute of Business Analysis. Microsoft, Power BI, Microsoft Fabric, Azure, Power Platform and Excel are trademarks of the Microsoft group of companies.',
 
   // Show the two sample exams (PMP-style and Agile) from the /exams folder?
   // Set to false once your own exams are uploaded on the Admin page.

@@ -1035,7 +1035,466 @@ ECBA = dict(
     ],
 )
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA]
+# ---------------- Microsoft: Data Analytics & BI (PL-300, DP-600, DP-700, DP-900, PL-900, MO-210)
+MS_TM = ('Microsoft, Power BI, Microsoft Fabric, Azure, Power Platform, Power Apps, Power Automate, Microsoft Dataverse, Copilot and Excel '
+         'are trademarks of the Microsoft group of companies.')
+NOTICE_MS = (f'{MS_TM} All questions in Team Academy exam simulators are original practice questions written by Team Academy from the official '
+             'skills measured; none are taken from a Microsoft exam. Team Academy simulators are independent practice products, not official Microsoft exams or practice tests.')
+ML = 'https://learn.microsoft.com/en-us/credentials'
+MS_SANDBOX = 'https://aka.ms/examdemo'
+MS_RETAKE = f'{ML}/support/retake-policy'
+MS_DURATION = f'{ML}/support/exam-duration-exam-experience'
+MS_RENEW = f'{ML}/certifications/renew-your-microsoft-certification'
+ALL_SIMS = f'{STORE}/collections/exam-labs'
+RELATED += [
+    a(f'{STORE}/products/pl-300-exam-simulator', 'PL-300 Exam Simulator'),
+    a(f'{STORE}/products/dp-600-exam-simulator', 'DP-600 Exam Simulator'),
+    a(f'{STORE}/products/dp-700-exam-simulator', 'DP-700 Exam Simulator'),
+    a(f'{STORE}/products/dp-900-exam-simulator', 'DP-900 Exam Simulator'),
+    a(f'{STORE}/products/pl-900-exam-simulator', 'PL-900 Exam Simulator'),
+    a(f'{STORE}/products/mo-210-exam-simulator', 'MO-210 Exam Simulator'),
+]
+R_PL300, R_DP600, R_DP700, R_DP900, R_PL900, R_MO210 = RELATED[9:15]
+
+MS_FORMATS_REAL = 'Microsoft does not announce formats in advance. Its exam sandbox shows multiple choice, drag and drop, hot area, build list, case studies and labs (some role-based exams).'
+MS_RETAKE_TXT = 'If you fail, you can retake after 24 hours; after that, 14 days between attempts, with up to five attempts in 12 months. Each retake is paid.'
+
+
+def ms_features(n_q, mins, types, case=True):
+    return ul([
+        f'{n_q} questions in {mins} minutes, with a countdown clock.',
+        f'Microsoft-style question types: {types}'
+        + (', plus a five-question case study shown beside its questions.' if case else '.'),
+        'Flag for review, a review screen with every question number, an on-screen calculator and text-size controls.',
+        'Automatic saving: stop at any time and continue later, even on another device.',
+        'An explanation for every question, a score report by skill area and unlimited retakes during your 90-day access.',
+    ])
+
+
+def ms_prepare(n, q, mins, focus):
+    return ol([
+        '<b>Take a baseline exam</b> to see your starting point in each skill area.',
+        f'<b>Focus on {focus}</b>, then revisit the explanations for every question you missed.',
+        '<b>Practise each feature hands-on</b>: Microsoft questions describe real tasks, so knowing where a setting lives matters.',
+        f'<b>Rehearse the full {mins} minutes</b> to check your pacing (about {round(mins * 60 / q)} seconds per question).',
+    ]) + f'<p>Treat your first attempt as your honest readiness score: retakes use the same {q} questions. Aim to score above 70% consistently before you book.</p>'
+
+
+PL300 = dict(
+    key='pl-300', short='PL-300', handle='pl-300-exam-simulator', sku='PL-300-SIM', title='PL-300 Exam Simulator',
+    seo_title='PL-300 Exam Simulator – 50-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the PL-300 Power BI Data Analyst exam: 50 original questions in 100 minutes, with a case study and explanations. 90-day online access.',
+    alt='PL-300 Exam Simulator by Team Academy: 50 questions, 100 minutes',
+    intro=[
+        'The <b>PL-300 Exam Simulator</b> by Team Academy is a timed practice exam for <b>Exam PL-300: Microsoft Power BI Data Analyst</b>, '
+        'which leads to the <b>Microsoft Certified: Power BI Data Analyst Associate</b> certification. It follows the skills measured as of 20 April 2026, '
+        'including Direct Lake, visual calculations, calculation groups and Copilot in Power BI.',
+        'You answer <b>50 original questions in 100 minutes</b>, with drag-and-drop, drop-down, ordering, yes/no and case-study questions like the real exam. '
+        'Every question has an explanation and your score report shows each skill area. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='PL-300 Exam Simulator at a glance: how it compares with the real PL-300 exam',
+    glance=[
+        ['Questions', 'Not published for each exam; Microsoft says most exams have 40–60 questions', '50 original questions, including a five-question case study'],
+        ['Time', '100 minutes (120 minutes if the exam includes labs)', '100 minutes, with a countdown clock'],
+        ['Skill areas', 'Prepare the data 25–30% · Model the data 25–30% · Visualize and analyze the data 25–30% · Manage and secure Power BI 15–20%', '14 · 14 · 14 · 8 questions'],
+        ['Question types', MS_FORMATS_REAL, 'Multiple choice, multiple response, drag and drop, drop-down, ordering, yes/no and a case study (no labs)'],
+        ['Where', 'Pearson VUE test centre or online proctored (OnVUE)', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the PL-300 exam and certification',
+         '<p>PL-300 is the exam for the <b>Microsoft Certified: Power BI Data Analyst Associate</b> certification. It tests how you prepare data, build semantic models, '
+         'create reports and manage Power BI content securely. There are no prerequisites.</p>'
+         f'<p>Microsoft reports a scaled score, and 700 or more passes. The certification is renewed every year with a free online assessment. {MS_RETAKE_TXT}</p>'),
+        ('PL-300 skills measured',
+         table(['Skill area', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Prepare the data', '25–30%', '14', 'Connecting to sources and shared semantic models, privacy levels, Direct Lake vs DirectQuery vs Import, parameters, profiling, cleaning and Power Query transformations'],
+             ['Model the data', '25–30%', '14', 'Relationships, role-playing dimensions, date tables, DAX with CALCULATE, time intelligence, semi-additive measures, calculation groups and performance'],
+             ['Visualize and analyze the data', '25–30%', '14', 'Visuals, themes, conditional formatting, Copilot, visual calculations, bookmarks, drillthrough, accessibility, AI visuals and forecasting'],
+             ['Manage and secure Power BI', '15–20%', '8', 'Workspaces, apps, gateways, refresh, subscriptions and alerts, endorsement, workspace roles, row-level security and sensitivity labels'],
+         ])
+         + f'<p>See the {a("https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/pl-300", "official PL-300 study guide")} for every task.</p>'),
+        ('Simulator features', ms_features(50, 100, 'multiple choice, multiple response, drag and drop, drop-down (hot area), ordering (build list), matching and yes/no statements')),
+        ('Who this PL-300 simulator is for',
+         ul(['Data analysts and report developers who build Power BI solutions.',
+             'Excel users moving to Power BI who want to confirm their skills.',
+             'Finance, sales and operations professionals preparing for the certification.',
+             'Team Academy Power BI course participants checking their readiness.'])),
+        ('How the simulator helps you prepare', ms_prepare('PL-300', 50, 100, 'modelling and DAX, where many candidates lose marks')),
+        ('How to get access after purchase', ACCESS_STEPS('PL-300')),
+        ('Official Microsoft resources and related Team Academy programmes',
+         ul([
+             f'Microsoft: {a("https://learn.microsoft.com/en-us/credentials/certifications/exams/pl-300/", "PL-300 exam page")} · {a("https://learn.microsoft.com/en-us/credentials/certifications/power-bi-data-analyst-associate/", "certification page")} · {a("https://aka.ms/PL300-PA", "free Microsoft practice assessment")}',
+             f'Microsoft: {a(MS_SANDBOX, "exam sandbox (see the question types)")} · {a(MS_RETAKE, "retake policy")}',
+             f'Team Academy: {a(f"{STORE}/products/power-bi-training-course", "Power BI Data & Business Analytics course")} · {a(ALL_SIMS, "all exam simulators")} · {a(f"{STORE}/pages/free-demo-class", "free demo class")}',
+             f'More simulators: {R_DP600} · {R_DP900} · {R_MO210}',
+         ])),
+    ],
+    notice=NOTICE_MS,
+    faqs=[
+        ('How many questions are on the PL-300 exam, and how long is it?',
+         'Microsoft does not publish the exact number; it says most exams have 40–60 questions. PL-300 lasts 100 minutes, or 120 minutes if it includes labs. The simulator has 50 questions in 100 minutes.'),
+        ('What is the passing score for PL-300?',
+         'Microsoft uses a scaled score, and 700 or more passes.'),
+        ('What does the PL-300 exam cover?',
+         'Prepare the data (25–30%), model the data (25–30%), visualize and analyze the data (25–30%) and manage and secure Power BI (15–20%), based on the skills measured as of 20 April 2026.'),
+        ('Does the PL-300 exam include Direct Lake and Copilot?',
+         'Yes. The current skills include choosing between Direct Lake, DirectQuery and Import, visual calculations, and using Copilot to create report pages and narratives. The simulator covers them.'),
+        ('How often must I renew the Power BI Data Analyst certification?',
+         'Every year, by passing a free online renewal assessment on Microsoft Learn.'),
+        ('Are these real PL-300 exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the official skills measured.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The PL-300 Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+DP600 = dict(
+    key='dp-600', short='DP-600', handle='dp-600-exam-simulator', sku='DP-600-SIM', title='DP-600 Exam Simulator',
+    seo_title='DP-600 Exam Simulator – 50-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the DP-600 Fabric Analytics Engineer exam: 50 original questions on Fabric, SQL, KQL and DAX, with a case study. 90-day online access.',
+    alt='DP-600 Exam Simulator by Team Academy: 50 questions, 100 minutes',
+    intro=[
+        'The <b>DP-600 Exam Simulator</b> by Team Academy is a timed practice exam for <b>Exam DP-600: Implementing Analytics Solutions Using Microsoft Fabric</b>, '
+        'which leads to the <b>Microsoft Certified: Fabric Analytics Engineer Associate</b> certification. It follows the skills measured as of 19 October 2026.',
+        'You answer <b>50 original questions in 100 minutes</b> on lakehouses, warehouses, Eventhouses and semantic models, with SQL, KQL and DAX, '
+        'drag-and-drop, drop-down and case-study questions. Every question has an explanation. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='DP-600 Exam Simulator at a glance: how it compares with the real DP-600 exam',
+    glance=[
+        ['Questions', 'Not published for each exam; Microsoft says most exams have 40–60 questions', '50 original questions, including a five-question case study'],
+        ['Time', '100 minutes (120 minutes if the exam includes labs)', '100 minutes, with a countdown clock'],
+        ['Skill areas', 'Maintain a data analytics solution 25–30% · Prepare data 45–50% · Implement and manage semantic models 25–30%', '13 · 24 · 13 questions'],
+        ['Question types', MS_FORMATS_REAL, 'Multiple choice, multiple response, drag and drop, drop-down, ordering, yes/no and a case study (no labs)'],
+        ['Where', 'Pearson VUE test centre or online proctored (OnVUE)', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the DP-600 exam and certification',
+         '<p>DP-600 is the exam for the <b>Microsoft Certified: Fabric Analytics Engineer Associate</b> certification. It tests how you design, build and manage analytics solutions in Microsoft Fabric, '
+         'from getting and transforming data to enterprise-scale semantic models.</p>'
+         f'<p>Microsoft reports a scaled score, and 700 or more passes. The certification is renewed every year with a free online assessment. {MS_RETAKE_TXT}</p>'),
+        ('DP-600 skills measured',
+         table(['Skill area', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Maintain a data analytics solution', '25–30%', '13', 'Workspace and item access, row-, column- and object-level security, sensitivity labels, endorsement, Git, .pbip, deployment pipelines, impact analysis and the XMLA endpoint'],
+             ['Prepare data', '45–50%', '24', 'Connections, OneLake catalog, Real-Time hub, choosing data stores, shortcuts and mirroring, star schemas, views and procedures, and querying with SQL, KQL, DAX and the visual query editor'],
+             ['Implement and manage semantic models', '25–30%', '13', 'Storage modes, bridge tables, DAX iterators and window functions, calculation groups, field parameters, composite models, Direct Lake and incremental refresh'],
+         ])
+         + f'<p>See the {a("https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-600", "official DP-600 study guide")} for every task.</p>'),
+        ('Simulator features', ms_features(50, 100, 'multiple choice, multiple response, drag and drop, drop-down (hot area), ordering (build list), matching and yes/no statements')),
+        ('Who this DP-600 simulator is for',
+         ul(['Power BI developers moving to Microsoft Fabric.',
+             'Analytics engineers and BI developers who build lakehouses, warehouses and semantic models.',
+             'PL-300 holders who want the next Microsoft data certification.',
+             'Team Academy Microsoft Fabric course participants checking their readiness.'])),
+        ('How the simulator helps you prepare', ms_prepare('DP-600', 50, 100, 'Prepare data, which carries almost half of the exam')),
+        ('How to get access after purchase', ACCESS_STEPS('DP-600')),
+        ('Official Microsoft resources and related Team Academy programmes',
+         ul([
+             f'Microsoft: {a("https://learn.microsoft.com/en-us/credentials/certifications/exams/dp-600/", "DP-600 exam page")} · {a("https://learn.microsoft.com/en-us/credentials/certifications/fabric-analytics-engineer-associate/", "certification page")} · {a("https://aka.ms/DP600-PA", "free Microsoft practice assessment")}',
+             f'Microsoft: {a("https://learn.microsoft.com/training/courses/dp-600t00", "course DP-600T00")} · {a(MS_SANDBOX, "exam sandbox")} · {a(MS_RETAKE, "retake policy")}',
+             f'Team Academy: {a(f"{STORE}/products/microsoft-fabric", "Microsoft Fabric for data engineering and analytics")} · {a(ALL_SIMS, "all exam simulators")} · {a(f"{STORE}/pages/free-demo-class", "free demo class")}',
+             f'More simulators: {R_DP700} · {R_PL300} · {R_DP900}',
+         ])),
+    ],
+    notice=NOTICE_MS,
+    faqs=[
+        ('How many questions are on the DP-600 exam, and how long is it?',
+         'Microsoft does not publish the exact number; it says most exams have 40–60 questions. DP-600 lasts 100 minutes, or 120 minutes if it includes labs. The simulator has 50 questions in 100 minutes.'),
+        ('What is the passing score for DP-600?',
+         'Microsoft uses a scaled score, and 700 or more passes.'),
+        ('What does the DP-600 exam cover?',
+         'Maintain a data analytics solution (25–30%), prepare data (45–50%) and implement and manage semantic models (25–30%), with SQL, KQL and DAX.'),
+        ('What is the difference between DP-600 and DP-700?',
+         'DP-600 (Fabric Analytics Engineer) focuses on preparing data and building semantic models for analytics. DP-700 (Fabric Data Engineer) focuses on ingestion, transformation, orchestration and monitoring of data engineering solutions.'),
+        ('Should I take PL-300 before DP-600?',
+         'It is not required, but strong Power BI modelling and DAX skills help, because a quarter of DP-600 covers semantic models.'),
+        ('Are these real DP-600 exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the official skills measured.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The DP-600 Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+DP700 = dict(
+    key='dp-700', short='DP-700', handle='dp-700-exam-simulator', sku='DP-700-SIM', title='DP-700 Exam Simulator',
+    seo_title='DP-700 Exam Simulator – 50-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the DP-700 Fabric Data Engineer exam: 50 original questions on Fabric, PySpark, SQL and KQL, with a case study. 90-day online access.',
+    alt='DP-700 Exam Simulator by Team Academy: 50 questions, 100 minutes',
+    intro=[
+        'The <b>DP-700 Exam Simulator</b> by Team Academy is a timed practice exam for <b>Exam DP-700: Implementing Data Engineering Solutions Using Microsoft Fabric</b>, '
+        'which leads to the <b>Microsoft Certified: Fabric Data Engineer Associate</b> certification. It follows the skills measured as of 19 October 2026.',
+        'You answer <b>50 original questions in 100 minutes</b> on workspace settings, security, pipelines, notebooks, streaming and optimization, with PySpark, SQL and KQL, '
+        'drag-and-drop, drop-down and case-study questions. Every question has an explanation. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='DP-700 Exam Simulator at a glance: how it compares with the real DP-700 exam',
+    glance=[
+        ['Questions', 'Not published for each exam; Microsoft says most exams have 40–60 questions', '50 original questions, including a five-question case study'],
+        ['Time', '100 minutes (120 minutes if the exam includes labs)', '100 minutes, with a countdown clock'],
+        ['Skill areas', 'Implement and manage an analytics solution 30–35% · Ingest and transform data 30–35% · Monitor and optimize an analytics solution 30–35%', '17 · 17 · 16 questions'],
+        ['Question types', MS_FORMATS_REAL, 'Multiple choice, multiple response, drag and drop, drop-down, matching, yes/no and a case study (no labs)'],
+        ['Where', 'Pearson VUE test centre or online proctored (OnVUE)', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the DP-700 exam and certification',
+         '<p>DP-700 is the exam for the <b>Microsoft Certified: Fabric Data Engineer Associate</b> certification. It tests how you ingest, transform, secure, orchestrate, '
+         'monitor and optimize data engineering solutions in Microsoft Fabric, for batch and streaming data.</p>'
+         f'<p>Microsoft reports a scaled score, and 700 or more passes. The certification is renewed every year with a free online assessment. {MS_RETAKE_TXT}</p>'),
+        ('DP-700 skills measured',
+         table(['Skill area', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Implement and manage an analytics solution', '30–35%', '17', 'Spark, domain, OneLake and Apache Airflow workspace settings, Git, database projects, deployment pipelines, security and masking, audit logs, and orchestration with pipelines and notebooks'],
+             ['Ingest and transform data', '30–35%', '17', 'Full and incremental loads, dimensional loading, shortcuts, mirroring, Copy jobs, PySpark, SQL and KQL transformations, Eventstream, Spark structured streaming and windowing'],
+             ['Monitor and optimize an analytics solution', '30–35%', '16', 'Monitoring hub, capacity metrics, alerts, troubleshooting pipelines, dataflows, notebooks, Eventhouses, Eventstreams, T-SQL and shortcuts, and performance tuning'],
+         ])
+         + f'<p>See the {a("https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700", "official DP-700 study guide")} for every task.</p>'),
+        ('Simulator features', ms_features(50, 100, 'multiple choice, multiple response, drag and drop, drop-down (hot area), matching and yes/no statements')),
+        ('Who this DP-700 simulator is for',
+         ul(['Data engineers who build pipelines, lakehouses and streaming solutions in Fabric.',
+             'Azure Data Factory, Synapse and Databricks engineers moving to Microsoft Fabric.',
+             'SQL and Python developers stepping into data engineering.',
+             'Team Academy Microsoft Fabric course participants checking their readiness.'])),
+        ('How the simulator helps you prepare', ms_prepare('DP-700', 50, 100, 'the skill area where your baseline score is lowest, since the three areas are weighted almost equally')),
+        ('How to get access after purchase', ACCESS_STEPS('DP-700')),
+        ('Official Microsoft resources and related Team Academy programmes',
+         ul([
+             f'Microsoft: {a("https://learn.microsoft.com/en-us/credentials/certifications/exams/dp-700/", "DP-700 exam page")} · {a("https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/", "certification page")} · {a("https://aka.ms/DP700-PA", "free Microsoft practice assessment")}',
+             f'Microsoft: {a("https://learn.microsoft.com/training/courses/dp-700t00", "course DP-700T00")} · {a(MS_SANDBOX, "exam sandbox")} · {a(MS_RETAKE, "retake policy")}',
+             f'Team Academy: {a(f"{STORE}/products/microsoft-fabric-data-warehousing", "Microsoft Fabric data warehousing")} · {a(ALL_SIMS, "all exam simulators")} · {a(f"{STORE}/pages/free-demo-class", "free demo class")}',
+             f'More simulators: {R_DP600} · {R_DP900} · {R_PL300}',
+         ])),
+    ],
+    notice=NOTICE_MS,
+    faqs=[
+        ('How many questions are on the DP-700 exam, and how long is it?',
+         'Microsoft does not publish the exact number; it says most exams have 40–60 questions. DP-700 lasts 100 minutes, or 120 minutes if it includes labs. The simulator has 50 questions in 100 minutes.'),
+        ('What is the passing score for DP-700?',
+         'Microsoft uses a scaled score, and 700 or more passes.'),
+        ('What does the DP-700 exam cover?',
+         'Implement and manage an analytics solution, ingest and transform data, and monitor and optimize an analytics solution, each 30–35%, using PySpark, SQL and KQL.'),
+        ('Do I need to know PySpark for DP-700?',
+         'Yes, at a practical level: reading, transforming, aggregating and writing data with DataFrames, plus T-SQL and KQL. The simulator includes code-reading questions in all three languages.'),
+        ('What is the difference between DP-700 and DP-600?',
+         'DP-700 focuses on data engineering: ingestion, transformation, orchestration, streaming and monitoring. DP-600 focuses on analytics: preparing data and building semantic models.'),
+        ('Are these real DP-700 exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the official skills measured.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The DP-700 Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+DP900 = dict(
+    key='dp-900', short='DP-900', handle='dp-900-exam-simulator', sku='DP-900-SIM', title='DP-900 Exam Simulator',
+    seo_title='DP-900 Exam Simulator – 45-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the DP-900 Azure Data Fundamentals exam: 45 original questions in 45 minutes, with explanations for every answer. 90-day online access.',
+    alt='DP-900 Exam Simulator by Team Academy: 45 questions, 45 minutes',
+    intro=[
+        'The <b>DP-900 Exam Simulator</b> by Team Academy is a timed practice exam for <b>Exam DP-900: Microsoft Azure Data Fundamentals</b>, '
+        'which leads to the <b>Microsoft Certified: Azure Data Fundamentals</b> certification. It follows the current skills measured.',
+        'You answer <b>45 original questions in 45 minutes</b> on core data concepts, relational and non-relational data on Azure, and analytics with Microsoft Fabric, '
+        'Azure Databricks and Power BI. Every question has an explanation. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='DP-900 Exam Simulator at a glance: how it compares with the real DP-900 exam',
+    glance=[
+        ['Questions', 'Not published for each exam; Microsoft says most exams have 40–60 questions', '45 original questions'],
+        ['Time', '45 minutes', '45 minutes, with a countdown clock'],
+        ['Skill areas', 'Core data concepts 25–30% · Relational data on Azure 20–25% · Non-relational data on Azure 15–20% · Analytics workload 25–30%', '13 · 11 · 8 · 13 questions'],
+        ['Question types', 'Microsoft does not announce formats in advance. Its exam sandbox shows multiple choice, drag and drop, hot area and other formats.', 'Multiple choice, multiple response, drag and drop, drop-down, matching and yes/no'],
+        ['Where', 'Pearson VUE test centre or online proctored (OnVUE)', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the DP-900 exam and certification',
+         '<p>DP-900 is the exam for the <b>Microsoft Certified: Azure Data Fundamentals</b> certification. It is for people who are new to data in the cloud and covers data concepts, '
+         'Azure data services and analytics. There are no prerequisites.</p>'
+         f'<p>Microsoft reports a scaled score, and 700 or more passes. Fundamentals certifications do not expire. {MS_RETAKE_TXT}</p>'),
+        ('DP-900 skills measured',
+         table(['Skill area', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Describe core data concepts', '25–30%', '13', 'Structured, semi-structured and unstructured data, file formats, data stores, transactional and analytical workloads, and data roles'],
+             ['Identify considerations for relational data on Azure', '20–25%', '11', 'Relational concepts, normalization, SQL statements, database objects, the Azure SQL family and open-source databases on Azure'],
+             ['Describe considerations for working with non-relational data on Azure', '15–20%', '8', 'Azure Blob Storage, Azure Files, Azure Table storage, and Azure Cosmos DB use cases and APIs'],
+             ['Describe an analytics workload', '25–30%', '13', 'Data ingestion and analytical stores, Microsoft Fabric and Azure Databricks, batch and streaming, real-time services and Power BI'],
+         ])
+         + f'<p>See the {a("https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-900", "official DP-900 study guide")} for every task.</p>'),
+        ('Simulator features', ms_features(45, 45, 'multiple choice, multiple response, drag and drop, drop-down (hot area), matching and yes/no statements', case=False)),
+        ('Who this DP-900 simulator is for',
+         ul(['Students and career changers starting in data.',
+             'Business users, analysts and managers who work with data teams.',
+             'IT professionals new to Azure data services.',
+             'Anyone planning to take PL-300, DP-600 or DP-700 later.'])),
+        ('How the simulator helps you prepare', ms_prepare('DP-900', 45, 45, 'core data concepts and analytics, which together make up more than half of the exam')),
+        ('How to get access after purchase', ACCESS_STEPS('DP-900')),
+        ('Official Microsoft resources and related Team Academy programmes',
+         ul([
+             f'Microsoft: {a("https://learn.microsoft.com/en-us/credentials/certifications/exams/dp-900/", "DP-900 exam page")} · {a("https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/", "certification page")} · {a("https://aka.ms/DP900-PA", "free Microsoft practice assessment")}',
+             f'Microsoft: {a("https://learn.microsoft.com/training/courses/dp-900t00", "course DP-900T00")} · {a(MS_SANDBOX, "exam sandbox")} · {a(MS_RETAKE, "retake policy")}',
+             f'Team Academy: {a(f"{STORE}/products/power-bi-training-course", "Power BI Data & Business Analytics course")} · {a(ALL_SIMS, "all exam simulators")} · {a(f"{STORE}/pages/free-demo-class", "free demo class")}',
+             f'More simulators: {R_PL300} · {R_DP600} · {R_PL900}',
+         ])),
+    ],
+    notice=NOTICE_MS,
+    faqs=[
+        ('How many questions are on the DP-900 exam, and how long is it?',
+         'Microsoft does not publish the exact number; it says most exams have 40–60 questions. DP-900 lasts 45 minutes. The simulator has 45 questions in 45 minutes.'),
+        ('What is the passing score for DP-900?',
+         'Microsoft uses a scaled score, and 700 or more passes.'),
+        ('Does the DP-900 certification expire?',
+         'No. Microsoft Fundamentals certifications do not expire.'),
+        ('What does the DP-900 exam cover?',
+         'Core data concepts (25–30%), relational data on Azure (20–25%), non-relational data on Azure (15–20%) and analytics workloads (25–30%).'),
+        ('Is DP-900 a good first step before PL-300 or DP-600?',
+         'Yes. It builds the vocabulary of data stores, workloads and analytics that the associate exams assume.'),
+        ('Are these real DP-900 exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the official skills measured.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The DP-900 Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+PL900 = dict(
+    key='pl-900', short='PL-900', handle='pl-900-exam-simulator', sku='PL-900-SIM', title='PL-900 Exam Simulator',
+    seo_title='PL-900 Exam Simulator – 45-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the PL-900 Power Platform Fundamentals exam: 45 original questions on Power Apps, Power Automate and Copilot Studio. 90-day access.',
+    alt='PL-900 Exam Simulator by Team Academy: 45 questions, 45 minutes',
+    intro=[
+        'The <b>PL-900 Exam Simulator</b> by Team Academy is a timed practice exam for <b>Exam PL-900: Microsoft Power Platform Fundamentals</b>, '
+        'which leads to the <b>Microsoft Certified: Power Platform Fundamentals</b> certification. It follows the skills measured as of 18 December 2026, '
+        'including plans, code apps and Copilot Studio agents.',
+        'You answer <b>45 original questions in 45 minutes</b> on Dataverse, environments, Power Apps, Power Automate and agents, '
+        'with drag-and-drop, drop-down, matching and yes/no questions. Every question has an explanation. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='PL-900 Exam Simulator at a glance: how it compares with the real PL-900 exam',
+    glance=[
+        ['Questions', 'Not published for each exam; Microsoft says most exams have 40–60 questions', '45 original questions'],
+        ['Time', '45 minutes', '45 minutes, with a countdown clock'],
+        ['Skill areas', 'Business value 5–10% · Manage the environment 20–25% · Power Apps 20–25% · Power Automate 20–25% · Copilot Studio agents 20–25%', '4 · 10 · 10 · 10 · 11 questions'],
+        ['Question types', 'Microsoft does not announce formats in advance. Its exam sandbox shows multiple choice, drag and drop, hot area and other formats.', 'Multiple choice, multiple response, drag and drop, drop-down, matching, ordering and yes/no'],
+        ['Where', 'Pearson VUE test centre or online proctored (OnVUE)', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the PL-900 exam and certification',
+         '<p>PL-900 is the exam for the <b>Microsoft Certified: Power Platform Fundamentals</b> certification. It shows that you understand the business value and the core capabilities '
+         'of Power Apps, Power Automate, Dataverse and Copilot Studio. There are no prerequisites.</p>'
+         f'<p>Microsoft reports a scaled score, and 700 or more passes. Fundamentals certifications do not expire. {MS_RETAKE_TXT}</p>'),
+        ('PL-900 skills measured',
+         table(['Skill area', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Describe the business value of Microsoft Power Platform', '5–10%', '4', 'Power Apps, Power Automate, Dataverse, connectors, Power Pages, Copilot and Copilot Studio'],
+             ['Manage the Microsoft Power Platform environment', '20–25%', '10', 'Dataverse tables, relationships, forms, views and business logic, environments, security, DLP, analytics and ALM with pipelines'],
+             ['Demonstrate the capabilities of Power Apps', '20–25%', '10', 'Canvas and model-driven apps, plans and plan agents, code apps, and building apps with AI'],
+             ['Demonstrate the capabilities of Power Automate', '20–25%', '10', 'Cloud and desktop flows, approvals, Microsoft 365 scenarios, document automation, triggers and actions, and building flows with AI'],
+             ['Describe features and capabilities of agents in Microsoft Copilot Studio', '20–25%', '11', 'Agent use cases, knowledge sources, tools including MCP servers, channels, analytics and agent evaluation'],
+         ])
+         + f'<p>See the {a("https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/pl-900", "official PL-900 study guide")} for every task.</p>'),
+        ('Simulator features', ms_features(45, 45, 'multiple choice, multiple response, drag and drop, drop-down (hot area), ordering (build list), matching and yes/no statements', case=False)),
+        ('Who this PL-900 simulator is for',
+         ul(['Business users who want to build apps, flows and agents.',
+             'Analysts, consultants and project managers working with Power Platform teams.',
+             'IT professionals new to low-code development.',
+             'Team Academy Power Apps and Power Automate course participants.'])),
+        ('How the simulator helps you prepare', ms_prepare('PL-900', 45, 45, 'Copilot Studio agents and the newest Power Apps features, which are the most recently updated topics')),
+        ('How to get access after purchase', ACCESS_STEPS('PL-900')),
+        ('Official Microsoft resources and related Team Academy programmes',
+         ul([
+             f'Microsoft: {a("https://learn.microsoft.com/en-us/credentials/certifications/exams/pl-900/", "PL-900 exam page")} · {a("https://learn.microsoft.com/en-us/credentials/certifications/power-platform-fundamentals/", "certification page")} · {a("https://aka.ms/PL900-PA", "free Microsoft practice assessment")}',
+             f'Microsoft: {a("https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/pl-900", "PL-900 study guide")} · {a(MS_SANDBOX, "exam sandbox")} · {a(MS_RETAKE, "retake policy")}',
+             f'Team Academy: {a(f"{STORE}/products/microsoft-power-apps-power-automate", "Microsoft Power Apps & Power Automate course")} · {a(ALL_SIMS, "all exam simulators")} · {a(f"{STORE}/pages/free-demo-class", "free demo class")}',
+             f'More simulators: {R_DP900} · {R_PL300} · {R_MO210}',
+         ])),
+    ],
+    notice=NOTICE_MS,
+    faqs=[
+        ('How many questions are on the PL-900 exam, and how long is it?',
+         'Microsoft does not publish the exact number; it says most exams have 40–60 questions. PL-900 lasts 45 minutes. The simulator has 45 questions in 45 minutes.'),
+        ('What is the passing score for PL-900?',
+         'Microsoft uses a scaled score, and 700 or more passes.'),
+        ('Does the PL-900 certification expire?',
+         'No. Microsoft Fundamentals certifications do not expire.'),
+        ('What changed in the PL-900 skills on 18 December 2026?',
+         'Microsoft made minor updates with no change to the weights. The skills include plans and plan agents, code apps, and Copilot Studio agents with knowledge sources, tools such as MCP servers, and evaluation.'),
+        ('Do I need coding skills for PL-900?',
+         'No. PL-900 is a fundamentals exam about what Power Platform can do and how to build basic apps, flows and agents.'),
+        ('Are these real PL-900 exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the official skills measured.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The PL-900 Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+MO210 = dict(
+    key='mo-210', short='MO-210', handle='mo-210-exam-simulator', sku='MO-210-SIM', title='MO-210 Exam Simulator',
+    seo_title='MO-210 Excel Exam Simulator – 35 Questions | Team Academy',
+    seo_desc='Practise for the MO-210 Excel Associate exam: 35 task-based questions in 50 minutes on worksheets, tables, formulas and charts. 90-day online access.',
+    alt='MO-210 Exam Simulator by Team Academy: 35 questions, 50 minutes',
+    intro=[
+        'The <b>MO-210 Exam Simulator</b> by Team Academy is a timed practice exam for <b>Exam MO-210: Microsoft Excel (Microsoft 365 Apps)</b>, '
+        'which leads to the <b>Microsoft Office Specialist: Excel Associate (Microsoft 365 Apps)</b> certification.',
+        'You answer <b>35 task-based questions in 50 minutes</b> across the five Excel Associate skill areas: worksheets and workbooks, cells and ranges, tables, '
+        'formulas and functions, and charts. Every question has an explanation. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='MO-210 Exam Simulator at a glance: how it compares with the real MO-210 exam',
+    glance=[
+        ['Questions', 'Not published; project-based tasks', '35 task-based questions'],
+        ['Time', '50 minutes', '50 minutes, with a countdown clock'],
+        ['Skill areas', 'Manage worksheets and workbooks · Manage data cells and ranges · Manage tables and table data · Perform operations by using formulas and functions · Manage charts', '5 · 8 · 6 · 8 · 8 questions'],
+        ['Format', 'Live tasks completed in Excel, delivered by Certiport; no breaks', 'Questions about the same tasks: multiple choice, drop-down, matching, ordering and yes/no'],
+        ['Where', 'Certiport-proctored test centre or Certiport delivery', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the MO-210 exam and certification',
+         '<p>MO-210 is the exam for the <b>Microsoft Office Specialist: Excel Associate (Microsoft 365 Apps)</b> certification. It shows that you can create and manage worksheets, '
+         'format cells, work with tables, use formulas and functions, and build charts. The Expert level is MO-211.</p>'
+         '<p><b>Important:</b> the real exam is completed live in Excel, as a series of project tasks. This simulator tests the same tasks as questions, '
+         'so use it alongside hands-on practice in Excel.</p>'),
+        ('MO-210 skill areas',
+         table(['Skill area', 'Questions in the simulator', 'What it covers'], [
+             ['Manage worksheets and workbooks', '5', 'Importing text and CSV files, navigating with names, print titles, freeze panes, print areas, inspecting workbooks and saving in other formats'],
+             ['Manage data cells and ranges', '8', 'Paste Special, Auto Fill, inserting columns, merging, number formats, Format Painter, named ranges, sparklines and conditional formatting'],
+             ['Manage tables and table data', '6', 'Creating tables, styles and style options, converting to a range, total rows, sorting on several columns and filtering'],
+             ['Perform operations by using formulas and functions', '8', 'Relative, absolute, mixed and structured references, COUNT functions, IF, text functions such as LEN, MID and CONCAT, and UNIQUE'],
+             ['Manage charts', '8', 'Choosing chart types, chart sheets, adding series, switching rows and columns, chart elements, quick layouts, data labels and alt text'],
+         ], first_col_head=True)
+         + f'<p>See the {a("https://learn.microsoft.com/certifications/mos-excel-associate-m365-apps", "official MOS Excel Associate certification page")} for details.</p>'),
+        ('Simulator features',
+         ul(['35 questions in 50 minutes, with a countdown clock.',
+             'Task-based questions written the way the exam describes tasks: what you need to achieve, not only which button to press.',
+             'Flag for review, a review screen with every question number and text-size controls.',
+             'Automatic saving: stop at any time and continue later, even on another device.',
+             'An explanation for every question, a score report by skill area and unlimited retakes during your 90-day access.'])),
+        ('Who this MO-210 simulator is for',
+         ul(['Students and job seekers who want a recognized Excel certification.',
+             'Office professionals who use Excel every day and want to prove it.',
+             'Team Academy Excel and MOS course participants checking their readiness.'])),
+        ('How the simulator helps you prepare',
+         ol(['<b>Take a baseline exam</b> to see your starting point in each skill area.',
+             '<b>Practise every task in Excel</b> after reading its explanation, because the real exam is hands-on.',
+             '<b>Focus on formulas and charts</b>, which have the most questions in the simulator.',
+             '<b>Rehearse the full 50 minutes</b> to check your pacing.'])
+         + '<p>Treat your first attempt as your honest readiness score: retakes use the same 35 questions.</p>'),
+        ('How to get access after purchase', ACCESS_STEPS('MO-210')),
+        ('Official resources and related Team Academy programmes',
+         ul([
+             f'Microsoft: {a("https://learn.microsoft.com/certifications/exams/mo-210", "MO-210 exam page")} · {a("https://learn.microsoft.com/certifications/mos-excel-associate-m365-apps", "MOS Excel Associate certification page")}',
+             f'Certiport: {a("https://certiport.pearsonvue.com/Certifications/Microsoft/MOS/Practice", "official MOS practice tests")} · Microsoft: {a("https://learn.microsoft.com/training/educator-center/instructor-materials/microsoft-365-apps-certification-preparation-materials", "Microsoft 365 Apps certification prep materials")}',
+             f'Team Academy: {a(f"{STORE}/products/mos-word-excel-power-point", "Microsoft Office Specialist: Word, Excel & PowerPoint")} · {a(f"{STORE}/products/advanced-excel", "Advanced Excel")} · {a(ALL_SIMS, "all exam simulators")}',
+             f'More simulators: {R_PL300} · {R_PL900} · {R_DP900}',
+         ])),
+    ],
+    notice=NOTICE_MS + ' Microsoft Office Specialist exams are delivered by Certiport, a Pearson VUE business.',
+    faqs=[
+        ('How long is the MO-210 exam?',
+         'The exam lasts 50 minutes and is made up of project-based tasks that you complete live in Excel. Microsoft does not publish the number of tasks.'),
+        ('Is the MO-210 exam multiple choice?',
+         'No. You perform tasks in Excel. The simulator turns those tasks into questions so you can check your knowledge quickly; practise the tasks in Excel as well.'),
+        ('What does MO-210 cover?',
+         'Managing worksheets and workbooks, data cells and ranges, tables and table data, formulas and functions, and charts.'),
+        ('Can I retake MO-210 if I fail?',
+         'Yes. You can retake after 24 hours, then wait 48 hours before each later retake, with no annual limit.'),
+        ('What is the difference between MO-210 and MO-211?',
+         'MO-210 is the Excel Associate exam. MO-211 is the Excel Expert exam, which covers advanced formulas, macros, data analysis and advanced charts.'),
+        ('Are these real MO-210 exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the MO-210 skill areas.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The MO-210 Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
