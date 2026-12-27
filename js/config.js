@@ -33,9 +33,12 @@ window.APP_CONFIG = {
     { examId: 'pmi-acp-exam-simulator', title: 'PMI-ACP Exam Simulator', url: 'https://teamacademy.qa/products/pmi-acp-exam-simulator' },
     { examId: 'itil-5-foundation-exam-simulator', title: 'ITIL 5 Foundation Exam Simulator', url: 'https://teamacademy.qa/products/itil-5-foundation-exam-simulator' },
     { examId: 'pgmp-exam-simulator', title: 'PgMP Exam Simulator', url: 'https://teamacademy.qa/products/pgmp-exam-simulator' },
-    { examId: 'pmi-rmp-exam-simulator', title: 'PMI-RMP Exam Simulator', url: 'https://teamacademy.qa/products/pmi-rmp-exam-simulator' }
+    { examId: 'pmi-rmp-exam-simulator', title: 'PMI-RMP Exam Simulator', url: 'https://teamacademy.qa/products/pmi-rmp-exam-simulator' },
+    { examId: 'pmi-pba-exam-simulator', title: 'PMI-PBA Exam Simulator', url: 'https://teamacademy.qa/products/pmi-pba-exam-simulator' },
+    { examId: 'cbap-exam-simulator', title: 'CBAP Exam Simulator', url: 'https://teamacademy.qa/products/cbap-certification-exam-simulator' },
+    { examId: 'ecba-exam-simulator', title: 'ECBA Exam Simulator', url: 'https://teamacademy.qa/products/ecba-exam-simulator' }
   ],
-  trademarkNote: 'PMP®, CAPM®, PMI-ACP®, PgMP®, PMI-RMP® and PMI® are registered marks of the Project Management Institute, Inc. ITIL® is a registered trademark of the PeopleCert group.',
+  trademarkNote: 'PMP®, CAPM®, PMI-ACP®, PgMP®, PMI-RMP®, PMI-PBA® and PMI® are registered marks of the Project Management Institute, Inc. ITIL® is a registered trademark of the PeopleCert group. CBAP®, BABOK® and IIBA® are registered trademarks, and ECBA™ is a trademark, of the International Institute of Business Analysis.',
 
   // Show the two sample exams (PMP-style and Agile) from the /exams folder?
   // Set to false once your own exams are uploaded on the Admin page.

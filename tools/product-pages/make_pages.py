@@ -101,6 +101,9 @@ RELATED = [
     a(f'{STORE}/products/itil-5-foundation-exam-simulator', 'ITIL® 5 Foundation Exam Simulator'),
     a(f'{STORE}/products/pgmp-exam-simulator', 'PgMP® Exam Simulator'),
     a(f'{STORE}/products/pmi-rmp-exam-simulator', 'PMI-RMP® Exam Simulator'),
+    a(f'{STORE}/products/pmi-pba-exam-simulator', 'PMI-PBA® Exam Simulator'),
+    a(f'{STORE}/products/cbap-certification-exam-simulator', 'CBAP® Exam Simulator'),
+    a(f'{STORE}/products/ecba-exam-simulator', 'ECBA™ Exam Simulator'),
 ]
 TM = 'PMP®, CAPM®, PMI-ACP® and PMI® are registered marks of the Project Management Institute, Inc.'
 NOTICE = (f'{TM} All questions in Team Academy exam simulators are original practice questions written by Team Academy from the official '
@@ -742,7 +745,297 @@ RMP = dict(
     ],
 )
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP]
+PBA_PAGE = 'https://www.pmi.org/certifications/business-analysis-pba'
+PBA_ECO = 'https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/professional-business-analysis-exam-content-outline.pdf'
+PBA_REF = 'https://www.pmi.org/certifications/business-analysis-pba/pba-reference-list'
+PBA_PREP = 'https://www.pmi.org/certifications/business-analysis-pba/exam-prep'
+CBAP_PAGE = 'https://www.iiba.org/business-analysis-certifications/cbap/'
+CBAP_HB = 'https://www.iiba.org/globalassets/certification/cbap/files/cbap-handbook.pdf'
+CBAP_BP = 'https://www.iiba.org/knowledgehub/certification/cbap-certification/about-cbap-certification/roadmap-to-cbap-certification/study-and-prepare/exam-blueprint-and-competencies/'
+ECBA_PAGE = 'https://www.iiba.org/business-analysis-certifications/ecba/'
+ECBA_HB = 'https://www.iiba.org/globalassets/certification/ecba/files/ecba-handbook.pdf?v2'
+ECBA_BP = 'https://www.iiba.org/knowledgehub/certification/ecba-certification/about-ecba-certification/roadmap-to-ecba-certification/study-and-prepare/exam-blueprint-and-reference-map/'
+IIBA_TM = 'CBAP®, CCBA®, BABOK® and IIBA® are registered trademarks, and ECBA™ is a trademark, of the International Institute of Business Analysis.'
+BA_COLL = f'{STORE}/collections/exam-labs'
+NOTICE_IIBA = (f'{IIBA_TM} All questions in Team Academy exam simulators are original practice questions written by Team Academy from the official '
+               'exam blueprint; none are taken from an IIBA exam. Team Academy simulators are independent practice products, not official IIBA exams.')
+
+PBA = dict(
+    key='pmi-pba', short='PMI-PBA', handle='pmi-pba-exam-simulator', sku='PMI-PBA-SIM', title='PMI-PBA Exam Simulator',
+    seo_title='PMI-PBA Exam Simulator – 200-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the PMI-PBA exam: 200 original business analysis questions in 240 minutes across all five PMI domains. Explanations, 90-day access.',
+    alt='PMI-PBA Exam Simulator by Team Academy: 200 questions, 240 minutes',
+    intro=[
+        'The <b>PMI-PBA® Exam Simulator</b> by Team Academy is a full-length, timed practice exam for PMI’s <b>Professional in Business Analysis (PMI-PBA)®</b> certification, '
+        'built on the <b>PMI-PBA Examination Content Outline</b>. You answer <b>200 original questions in 240 minutes</b> in one section, as in the real exam, '
+        'across Needs Assessment, Planning, Analysis, Traceability and Monitoring, and Evaluation.',
+        'Questions are practical scenarios on eliciting and analysing requirements, managing change and traceability, and evaluating solutions. '
+        'Every question has an explanation and your score report shows each domain. Access lasts <b>90 days</b> and works in your browser on any device.',
+    ],
+    glance_title='PMI-PBA® Exam Simulator at a glance: how it compares with the real PMI-PBA exam',
+    glance=[
+        ['Questions', '200 multiple-choice questions (175 scored, 25 unscored pretest)', '200 original multiple-choice questions, all scored'],
+        ['Time', '240 minutes in one section', '240 minutes in one section, with a countdown clock'],
+        ['Domains', 'Needs Assessment 18% · Planning 22% · Analysis 35% · Traceability and Monitoring 15% · Evaluation 10%', 'Same weighting: 36 · 44 · 70 · 30 · 20 questions'],
+        ['Where', 'Pearson VUE test centre or online proctored', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the PMI-PBA® certification',
+         '<p>The PMI-PBA recognizes business analysis expertise on projects and programs: working with stakeholders to define requirements, shape project outputs and deliver the intended business outcomes.</p>'
+         '<p><b>Eligibility (summary).</b> Business analysis experience earned in the last eight years (60 months with a secondary degree, 36 months with a bachelor’s degree, '
+         f'or 24 months with a GAC-accredited degree) and 35 contact hours of business analysis education. See the {a(PBA_PAGE, "official PMI-PBA page")} for full details.</p>'),
+        ('PMI-PBA exam domains covered',
+         table(['Domain', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Needs Assessment', '18%', '36', 'Defining the problem or opportunity, business cases, solution scope, value propositions and stakeholder analysis'],
+             ['Planning', '22%', '44', 'The business analysis approach, requirements management planning, traceability, change control, sign-off and communication'],
+             ['Analysis', '35%', '70', 'Elicitation techniques, process, data and decision models, requirement types and quality, acceptance criteria, prioritization and options analysis'],
+             ['Traceability and Monitoring', '15%', '30', 'The traceability matrix, requirement status, impact analysis, change control and preventing scope creep'],
+             ['Evaluation', '10%', '20', 'Validating test results, analysing solution gaps, go/no-go decisions and measuring delivered value'],
+         ])
+         + f'<p>Read the {a(PBA_ECO, "official PMI-PBA Examination Content Outline (PDF)")} for the tasks in each domain.</p>'),
+        ('Question types you will practise',
+         ul([
+             '<b>Scenario-based multiple choice:</b> what should the business analyst do first, next or best?',
+             '<b>Technique questions:</b> choosing between interviews, observation, prototyping, decision tables, state diagrams and other techniques.',
+             '<b>Requirements quality:</b> spotting ambiguous, inconsistent or untestable requirements and improving them.',
+         ])),
+        ('Simulator features',
+         ul([
+             'The real exam format: 200 questions, 240 minutes, one section.',
+             'Flag for review, a review screen with every question number, an on-screen calculator and text-size controls.',
+             'Automatic saving: stop at any time and continue later, even on another device.',
+             'An explanation for every question and a score report by domain.',
+             'Unlimited retakes during your 90-day access.',
+         ])),
+        ('Who this PMI-PBA simulator is for',
+         ul([
+             'Business analysts, product owners and requirements engineers working on projects.',
+             'Project managers and PMP® holders who lead requirements work.',
+             'Systems and process analysts moving into formal business analysis roles.',
+             'Candidates who have completed their 35 contact hours and want to check their readiness.',
+         ])),
+        ('How the simulator helps you prepare',
+         ol([
+             '<b>Take a baseline exam</b> to see your starting point in each of the five domains.',
+             '<b>Focus on Analysis,</b> which carries 35% of the questions.',
+             '<b>Learn from the explanations,</b> which show why one technique or action fits the situation better than the others.',
+             '<b>Rehearse the full four hours</b> to check your pacing (about 70 seconds per question).',
+         ])
+         + '<p>Treat your first attempt as your honest readiness score: retakes use the same 200 questions. Aim to score above 70% consistently before you book.</p>'),
+        ('How to get access after purchase', ACCESS_STEPS('PMI-PBA')),
+        ('Official PMI resources and related Team Academy programmes',
+         ul([
+             f'PMI: {a(PBA_PAGE, "PMI-PBA certification, eligibility and exam fees")} · {a(PBA_PREP, "PMI-PBA exam prep")}',
+             f'PMI: {a(PBA_ECO, "PMI-PBA Examination Content Outline (PDF)")} · {a(PBA_REF, "PMI-PBA reference list")}',
+             f'Team Academy: {a(BA_COLL, "all Team Academy exam simulators")} · {a(f"{STORE}/pages/free-demo-class", "request a free demo class")} · {a(f"{STORE}/pages/training-calendar", "course calendar")}',
+             f'More simulators: {RELATED[7]} · {RELATED[8]} · {RELATED[0]}',
+         ])),
+    ],
+    notice=(f'PMI-PBA®, PMP® and PMI® are registered marks of the Project Management Institute, Inc. {IIBA_TM} All questions in Team Academy exam simulators are original practice questions '
+            'written by Team Academy from the official exam content outline; none are taken from a PMI exam. Team Academy simulators are independent practice products, not official PMI exams.'),
+    faqs=[
+        ('How many questions are on the PMI-PBA exam, and how long is it?',
+         'The PMI-PBA exam has 200 questions in 240 minutes: 175 scored and 25 unscored pretest questions. The simulator uses the same 200-question, 240-minute format.'),
+        ('What are the PMI-PBA exam domains?',
+         'Needs Assessment (18%), Planning (22%), Analysis (35%), Traceability and Monitoring (15%) and Evaluation (10%). The simulator follows the same weighting.'),
+        ('Who is eligible for the PMI-PBA?',
+         'You need business analysis experience in the last eight years (60 months with a secondary degree, 36 months with a bachelor’s degree, or 24 months with a GAC-accredited degree) and 35 contact hours of business analysis education.'),
+        ('What is the difference between the PMI-PBA and the CBAP?',
+         'Both are senior business analysis certifications. The PMI-PBA, from PMI, focuses on business analysis within projects and programs. The CBAP, from IIBA, is based on the BABOK® Guide and covers business analysis across the enterprise.'),
+        ('How many times can I take the PMI-PBA exam?',
+         'PMI allows up to three attempts within your one-year eligibility period.'),
+        ('Are these real PMI-PBA exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the official PMI-PBA content outline.'),
+        ('How many times can I take the PMI-PBA practice exam?',
+         'As many times as you like during your 90-day access. Retakes use the same questions with the answer options shuffled.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The PMI-PBA Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+CBAP = dict(
+    key='cbap', short='CBAP', handle='cbap-certification-exam-simulator', sku='CBAP-SIM', title='CBAP Exam Simulator',
+    seo_title='CBAP Exam Simulator – 120-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the CBAP exam: 120 original BABOK® Guide questions in 3.5 hours, with case studies and explanations. 90-day online access.',
+    alt='CBAP Exam Simulator by Team Academy: 120 questions, 3.5 hours',
+    intro=[
+        'The <b>CBAP® Exam Simulator</b> by Team Academy is a full-length, timed practice exam for IIBA’s <b>Certified Business Analysis Professional (CBAP)®</b> certification. '
+        'You answer <b>120 original questions in 210 minutes</b>, as in the real exam, across the six knowledge areas of the <b>BABOK® Guide</b>.',
+        'The questions are scenarios and three case studies, testing how you apply BABOK® tasks and techniques at a senior level. '
+        'Every question has an explanation and your score report shows each knowledge area. Access lasts <b>90 days</b> and works in your browser on any device.',
+    ],
+    glance_title='CBAP® Exam Simulator at a glance: how it compares with the real CBAP exam',
+    glance=[
+        ['Questions', '120 multiple-choice questions, including scenario and case-study questions', '120 original questions, including 15 case-study questions on three case studies'],
+        ['Time', '210 minutes (3.5 hours)', '210 minutes, with a countdown clock'],
+        ['Knowledge areas', 'Planning and Monitoring 14% · Elicitation and Collaboration 12% · Requirements Life Cycle Management 15% · Strategy Analysis 15% · Requirements Analysis and Design Definition 30% · Solution Evaluation 14%',
+         'Same weighting: 17 · 14 · 18 · 18 · 36 · 17 questions'],
+        ['Where', 'Online remote proctored or at a PSI test centre', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the CBAP® certification',
+         '<p>The CBAP is IIBA’s certification for senior business analysts. It recognizes the ability to lead and perform complex business analysis across the enterprise, based on the BABOK® Guide.</p>'
+         '<p><b>Eligibility (summary).</b> At least 7,500 hours of business analysis work experience in the last 10 years, including 900 hours in each of four of the six BABOK® knowledge areas, '
+         f'plus 35 hours of professional development in the last four years and two references. See the {a(CBAP_PAGE, "official CBAP page")} and the {a(CBAP_HB, "CBAP Handbook (PDF)")}.</p>'),
+        ('CBAP knowledge areas covered',
+         table(['Knowledge area', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Business Analysis Planning and Monitoring', '14%', '17', 'The business analysis approach, stakeholder engagement, governance, information management and performance improvements'],
+             ['Elicitation and Collaboration', '12%', '14', 'Preparing for and conducting elicitation, confirming results, communicating information and managing collaboration'],
+             ['Requirements Life Cycle Management', '15%', '18', 'Tracing, maintaining and prioritizing requirements, assessing changes and approving requirements'],
+             ['Strategy Analysis', '15%', '18', 'Current and future state analysis, risk assessment and the change strategy, including transition states'],
+             ['Requirements Analysis and Design Definition', '30%', '36', 'Specifying and modelling, verifying and validating requirements, requirements architecture, design options and recommending a solution'],
+             ['Solution Evaluation', '14%', '17', 'Measuring and analysing solution performance, solution and enterprise limitations, and recommending actions to increase value'],
+         ])
+         + f'<p>See the {a(CBAP_BP, "official CBAP exam blueprint and competencies")} for full details.</p>'),
+        ('Question types you will practise',
+         ul([
+             '<b>Scenario questions:</b> which BABOK® task, technique or action fits the situation best?',
+             '<b>Case studies:</b> three business cases, each with five questions, shown beside the case as in the real exam.',
+             '<b>Technique and model questions:</b> traceability relationships, requirement quality, state, decision and data models.',
+         ])),
+        ('Simulator features',
+         ul([
+             'The real exam format: 120 questions in 210 minutes.',
+             'Case studies displayed beside their questions.',
+             'Flag for review, a review screen with every question number, an on-screen calculator and text-size controls.',
+             'Automatic saving: stop at any time and continue later, even on another device.',
+             'An explanation for every question, a score report by knowledge area and unlimited retakes during your 90-day access.',
+         ])),
+        ('Who this CBAP simulator is for',
+         ul([
+             'Senior business analysts with five or more years of experience preparing for the CBAP.',
+             'CCBA® holders moving up to the CBAP.',
+             'Product managers, consultants and business architects who use the BABOK® Guide.',
+             'Candidates who have completed their 35 professional development hours and want to check their readiness.',
+         ])),
+        ('How the simulator helps you prepare',
+         ol([
+             '<b>Take a baseline exam</b> to see your starting point in each knowledge area.',
+             '<b>Focus on Requirements Analysis and Design Definition,</b> which carries 30% of the questions.',
+             '<b>Practise the case studies</b> to get used to reading a business case and answering several questions on it.',
+             '<b>Rehearse the full 3.5 hours</b> to check your pacing (about 105 seconds per question).',
+         ])
+         + '<p>Treat your first attempt as your honest readiness score: retakes use the same 120 questions. Aim to score above 70% consistently before you book.</p>'),
+        ('How to get access after purchase', ACCESS_STEPS('CBAP')),
+        ('Official IIBA resources and related Team Academy programmes',
+         ul([
+             f'IIBA: {a(CBAP_PAGE, "CBAP certification, eligibility and fees")} · {a(CBAP_HB, "CBAP Handbook (PDF)")}',
+             f'IIBA: {a(CBAP_BP, "CBAP exam blueprint and competencies")}',
+             f'Team Academy: {a(BA_COLL, "all Team Academy exam simulators")} · {a(f"{STORE}/pages/free-demo-class", "request a free demo class")} · {a(f"{STORE}/pages/training-calendar", "course calendar")}',
+             f'More simulators: {RELATED[6]} · {RELATED[8]} · {RELATED[0]}',
+         ])),
+    ],
+    notice=NOTICE_IIBA,
+    faqs=[
+        ('How many questions are on the CBAP exam, and how long is it?',
+         'The CBAP exam has 120 multiple-choice questions, including scenario and case-study questions, in 3.5 hours (210 minutes). The simulator uses the same format.'),
+        ('What does the CBAP exam cover?',
+         'The six BABOK® Guide knowledge areas: Planning and Monitoring (14%), Elicitation and Collaboration (12%), Requirements Life Cycle Management (15%), Strategy Analysis (15%), Requirements Analysis and Design Definition (30%) and Solution Evaluation (14%).'),
+        ('Who is eligible for the CBAP?',
+         'You need 7,500 hours of business analysis work experience in the last 10 years, including 900 hours in each of four BABOK® knowledge areas, 35 professional development hours in the last four years and two references.'),
+        ('Does the CBAP exam have case studies?',
+         'Yes. The exam includes case-study questions. The simulator has three case studies with five questions each, shown beside the case.'),
+        ('How is the CBAP exam scored?',
+         'IIBA reports a pass or fail result with performance indicators for each knowledge area rather than a percentage score. The simulator shows your score for each knowledge area.'),
+        ('What is the difference between the CBAP and the PMI-PBA?',
+         'The CBAP, from IIBA, is based on the BABOK® Guide and covers business analysis across the enterprise. The PMI-PBA, from PMI, focuses on business analysis within projects and programs.'),
+        ('Are these real CBAP exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the BABOK® Guide knowledge areas.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The CBAP Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+ECBA = dict(
+    key='ecba', short='ECBA', handle='ecba-exam-simulator', sku='ECBA-SIM', title='ECBA Exam Simulator',
+    seo_title='ECBA Exam Simulator – 50-Question Practice Exam | Team Academy',
+    seo_desc='Practise for the new ECBA exam: 50 original questions in 75 minutes across all nine IIBA domains, with explanations. 90-day online access.',
+    alt='ECBA Exam Simulator by Team Academy: 50 questions, 75 minutes',
+    intro=[
+        'The <b>ECBA™ Exam Simulator</b> by Team Academy is a timed practice exam for IIBA’s <b>Entry Certificate in Business Analysis (ECBA)™</b>, built on the current '
+        '<b>nine-domain ECBA blueprint</b>. You answer <b>50 original questions in 75 minutes</b>, as in the real exam.',
+        'The questions mix situation-based and standard multiple choice, covering business analysis foundations, the business analysis mindset and the six core concepts: '
+        'change, need, solution, stakeholder, value and context. Every question has an explanation and your score report shows each domain. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='ECBA™ Exam Simulator at a glance: how it compares with the real ECBA exam',
+    glance=[
+        ['Questions', '50 situation-based and standard multiple-choice questions', '50 original questions of both kinds'],
+        ['Time', '75 minutes', '75 minutes, with a countdown clock'],
+        ['Domains', 'Understanding Business Analysis 20% · Mindset for Effective Business Analysis 14% · Implementing Business Analysis 6% · Change, Need, Solution, Stakeholder, Value and Context 10% each',
+         'Same weighting: 10 · 7 · 3 · 5 questions for each core concept'],
+        ['Where', 'Online remote proctored (PSI), launched from the IIBA portal', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the ECBA™',
+         '<p>The ECBA is IIBA’s entry-level business analysis certificate for students, career changers and professionals new to business analysis. '
+         'It draws on The Business Analysis Standard and the BABOK® Guide.</p>'
+         f'<p><b>Eligibility.</b> There is no work experience or professional development requirement; candidates agree to IIBA’s code of conduct and terms. See the {a(ECBA_PAGE, "official ECBA page")}.</p>'),
+        ('ECBA exam domains covered',
+         table(['Domain', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Understanding Business Analysis', '20%', '10', 'What business analysis is, who performs it, requirements and designs, and the value it brings'],
+             ['Mindset for Effective Business Analysis', '14%', '7', 'Curiosity, systems thinking, adaptability, critical thinking, collaboration and ethics'],
+             ['Implementing Business Analysis', '6%', '3', 'Tailoring business analysis to the context, predictive and adaptive approaches, and planning engagement'],
+             ['Change, Need and Solution', '10% each', '5 each', 'Applying the core concepts: transformation, problems and opportunities, and ways of meeting needs'],
+             ['Stakeholder, Value and Context', '10% each', '5 each', 'Who is affected, what is worth delivering, and the circumstances that shape the change'],
+         ])
+         + f'<p>See the {a(ECBA_BP, "official ECBA exam blueprint and reference map")} for the activity statements in each domain.</p>'),
+        ('Question types you will practise',
+         ul([
+             '<b>Situation-based questions:</b> what should the business analyst do in a short workplace scenario?',
+             '<b>Standard multiple choice:</b> definitions and core concepts from The Business Analysis Standard and the BABOK® Guide.',
+         ])),
+        ('Simulator features',
+         ul([
+             'The real exam format: 50 questions in 75 minutes.',
+             'Flag for review, a review screen with every question number and text-size controls.',
+             'Automatic saving: stop at any time and continue later, even on another device.',
+             'An explanation for every question, a score report by domain and unlimited retakes during your 90-day access.',
+         ])),
+        ('Who this ECBA simulator is for',
+         ul([
+             'Students and graduates starting a business analysis career.',
+             'Career changers from IT, operations, finance or customer service.',
+             'Team members who work with business analysts and want a recognized foundation.',
+         ])),
+        ('How the simulator helps you prepare',
+         ol([
+             '<b>Take a baseline exam</b> to see your starting point across the nine domains.',
+             '<b>Master the six core concepts:</b> together they make up 60% of the questions.',
+             '<b>Practise situation questions,</b> which ask what you should do, not only what a term means.',
+             '<b>Rehearse the full 75 minutes</b> to check your pacing (90 seconds per question).',
+         ])
+         + '<p>Treat your first attempt as your honest readiness score: retakes use the same 50 questions. Aim to score above 70% consistently before you book.</p>'),
+        ('How to get access after purchase', ACCESS_STEPS('ECBA')),
+        ('Official IIBA resources and related Team Academy programmes',
+         ul([
+             f'IIBA: {a(ECBA_PAGE, "ECBA certification and fees")} · {a(ECBA_HB, "ECBA Handbook (PDF)")}',
+             f'IIBA: {a(ECBA_BP, "ECBA exam blueprint and reference map")}',
+             f'Team Academy: {a(BA_COLL, "all Team Academy exam simulators")} · {a(f"{STORE}/pages/free-demo-class", "request a free demo class")} · {a(f"{STORE}/pages/training-calendar", "course calendar")}',
+             f'More simulators: {RELATED[7]} · {RELATED[6]} · {RELATED[1]}',
+         ])),
+    ],
+    notice=NOTICE_IIBA,
+    faqs=[
+        ('How many questions are on the ECBA exam, and how long is it?',
+         'The ECBA exam has 50 situation-based and standard multiple-choice questions in 75 minutes. The simulator uses the same format.'),
+        ('What does the new ECBA exam cover?',
+         'Nine domains: Understanding Business Analysis (20%), Mindset for Effective Business Analysis (14%), Implementing Business Analysis (6%), and Change, Need, Solution, Stakeholder, Value and Context (10% each).'),
+        ('Do I need work experience for the ECBA?',
+         'No. The ECBA has no work experience or professional development requirement.'),
+        ('What should I study for the ECBA?',
+         'The Business Analysis Standard and the BABOK® Guide, with special attention to the six core concepts: change, need, solution, stakeholder, value and context.'),
+        ('How is the ECBA exam scored?',
+         'IIBA reports a result with performance indicators rather than a percentage score. The simulator shows your score for each domain.'),
+        ('Are these real ECBA exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the official ECBA blueprint.'),
+        ('How many times can I take the ECBA practice exam?',
+         'As many times as you like during your 90-day access. Retakes use the same questions with the answer options shuffled.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The ECBA Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
