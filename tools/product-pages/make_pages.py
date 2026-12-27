@@ -99,6 +99,8 @@ RELATED = [
     a(f'{STORE}/products/capm-exam-simulator', 'CAPM® Exam Simulator'),
     a(f'{STORE}/products/pmi-acp-exam-simulator', 'PMI-ACP® Exam Simulator'),
     a(f'{STORE}/products/itil-5-foundation-exam-simulator', 'ITIL® 5 Foundation Exam Simulator'),
+    a(f'{STORE}/products/pgmp-exam-simulator', 'PgMP® Exam Simulator'),
+    a(f'{STORE}/products/pmi-rmp-exam-simulator', 'PMI-RMP® Exam Simulator'),
 ]
 TM = 'PMP®, CAPM®, PMI-ACP® and PMI® are registered marks of the Project Management Institute, Inc.'
 NOTICE = (f'{TM} All questions in Team Academy exam simulators are original practice questions written by Team Academy from the official '
@@ -530,7 +532,217 @@ ITIL = dict(
     ],
 )
 
-EXAMS = [PMP, CAPM, ACP, ITIL]
+TM2 = 'PgMP®, PMI-RMP®, PMP®, CAPM®, PMI-ACP® and PMI® are registered marks of the Project Management Institute, Inc.'
+NOTICE2 = (f'{TM2} All questions in Team Academy exam simulators are original practice questions written by Team Academy from the official '
+           'exam content outline; none are taken from a PMI exam. Team Academy simulators are independent practice products, not official PMI exams.')
+PGMP_PAGE = 'https://www.pmi.org/certifications/program-management-pgmp'
+PGMP_ECO = 'https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/pgmp-exam-content-outline-english.pdf'
+PGMP_HB = 'https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/program-management-professional-handbook.pdf'
+PGMP_SQ = 'https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/program-management-professional-sample-questions.pdf'
+RMP_PAGE = 'https://www.pmi.org/certifications/risk-management-rmp'
+RMP_ECO = 'https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/risk-management-exam-outline2.pdf'
+
+PGMP = dict(
+    key='pgmp', short='PgMP', handle='pgmp-exam-simulator', sku='PGMP-SIM', title='PgMP Exam Simulator',
+    seo_title='PgMP Exam Simulator – 170-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the PgMP exam: 170 original program management questions in 240 minutes across all five PMI domains. Explanations, 90-day access.',
+    alt='PgMP Exam Simulator by Team Academy: 170 questions, 240 minutes',
+    intro=[
+        'The <b>PgMP® Exam Simulator</b> by Team Academy is a full-length, timed practice exam for PMI’s <b>Program Management Professional (PgMP)®</b> certification. '
+        'You answer <b>170 original questions in 240 minutes</b> in one sitting, exactly like the real exam, spread across PMI’s five PgMP domains: '
+        'Strategic Program Alignment, Program Life Cycle Management, Business Alignment, Stakeholder Engagement and Governance.',
+        'The questions are program-level scenarios: aligning programs with strategy, managing benefits, governing components and engaging senior stakeholders. '
+        'Every question has an explanation, and your score report shows each domain. Access lasts <b>90 days</b> and works in your browser on any device.',
+    ],
+    glance_title='PgMP® Exam Simulator at a glance: how it compares with the real PgMP exam',
+    glance=[
+        ['Questions', '170 multiple-choice questions (150 scored, 20 unscored pretest questions)', '170 original multiple-choice questions, all scored'],
+        ['Time', '240 minutes in one section', '240 minutes in one section, with a countdown clock'],
+        ['Breaks', 'No scheduled break; if you take one, the clock keeps running', 'Same: no scheduled break, so you practise the real pacing'],
+        ['Domains', 'Strategic Program Alignment 15% · Program Life Cycle Management 44% · Business Alignment 11% · Stakeholder Engagement 16% · Governance 14%',
+         'Same weighting: 25 · 75 · 19 · 27 · 24 questions'],
+        ['Where', 'Pearson VUE test centre or online proctored; English and Chinese (Simplified)', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the PgMP® certification',
+         '<p>The PgMP is PMI’s certification for experienced program managers who coordinate several related projects to deliver strategic benefits. '
+         'PMI describes it as verifying that you can navigate complexity and align programs to strategic objectives.</p>'
+         '<p><b>Eligibility and panel review.</b> PMI positions the PgMP for professionals with 4–7 years of experience, combining project and program management experience. '
+         'After you apply and pay, a panel of PgMP-certified program managers reviews your experience summaries before you can schedule the exam. '
+         f'See the {a(PGMP_PAGE, "official PgMP page")} and the {a(PGMP_HB, "PgMP Handbook (PDF)")} for full requirements.</p>'),
+        ('PgMP exam domains covered',
+         table(['Domain', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Strategic Program Alignment', '15%', '25', 'Business case, program charter, vision and roadmap, readiness and environmental analysis, alignment with strategy and the portfolio'],
+             ['Program Life Cycle Management', '44%', '75', 'Program planning and the program WBS, master schedule, resources and finance, component authorization, change control, integration, transition and closure'],
+             ['Business Alignment', '11%', '19', 'Identifying benefits, the benefits register and realization plan, benefit measures, emergent benefits and dis-benefits, transition and sustainment'],
+             ['Stakeholder Engagement', '16%', '27', 'Stakeholder analysis and mapping, engagement planning, tailored communication, negotiation, culture and managing resistance'],
+             ['Governance', '14%', '24', 'Steering committees, phase-gate reviews, decision rights and escalation, the program office, compliance, assurance and knowledge management'],
+         ])
+         + f'<p>Read the {a(PGMP_ECO, "official PgMP Exam Content Outline (PDF)")} for the tasks in each domain.</p>'),
+        ('Question types you will practise',
+         ul([
+             '<b>Program-level scenarios:</b> what should the program manager do first, next or best when strategy, benefits or stakeholders change?',
+             '<b>Concept questions:</b> the purpose of the charter, roadmap, benefits register, governance plan and other program artefacts.',
+             '<b>Calculations:</b> program-level earned value, such as CPI and estimate at completion.',
+         ])),
+        ('Simulator features',
+         ul([
+             'The real exam format: 170 questions, 240 minutes, one section, no scheduled break.',
+             'Flag for review, a review screen with every question number, an on-screen calculator and text-size controls.',
+             'Automatic saving: stop at any time and continue later, even on another device.',
+             'An explanation for every question and a score report by domain.',
+             'Unlimited retakes during your 90-day access.',
+         ])),
+        ('Who this PgMP simulator is for',
+         ul([
+             'Program managers and senior project managers applying for the PgMP.',
+             'PMP® holders moving into program management roles.',
+             'PMO leads and portfolio managers who govern programs.',
+             'Candidates who have passed the panel review and want to check their readiness before booking.',
+         ])),
+        ('How the simulator helps you prepare',
+         ol([
+             '<b>Take a baseline exam</b> to see your starting point in each of the five domains.',
+             '<b>Think at program level:</b> the explanations show why an answer serves benefits, strategy and governance, not just one project.',
+             '<b>Focus on Program Life Cycle Management,</b> which carries 44% of the questions.',
+             '<b>Rehearse the full four hours without a break</b> to build the stamina the real exam needs (about 85 seconds per question).',
+         ])
+         + '<p>Treat your first attempt as your honest readiness score: retakes use the same 170 questions. Aim to score above 70% consistently before you book.</p>'),
+        ('How to get access after purchase', ACCESS_STEPS('PgMP')),
+        ('Official PMI resources and related Team Academy programmes',
+         ul([
+             f'PMI: {a(PGMP_PAGE, "PgMP certification, eligibility and exam fees")} · {a(PGMP_HB, "PgMP Handbook (PDF)")}',
+             f'PMI: {a(PGMP_ECO, "PgMP Exam Content Outline (PDF)")} · {a(PGMP_SQ, "PgMP sample questions (PDF)")}',
+             f'Team Academy: {a(f"{STORE}/collections/project-management", "project and program management programmes")} · {a(f"{STORE}/pages/free-demo-class", "request a free demo class")} · {a(f"{STORE}/pages/training-calendar", "course calendar")}',
+             f'More simulators: {RELATED[0]} · {RELATED[5]} · {RELATED[2]}',
+         ])),
+    ],
+    notice=NOTICE2,
+    faqs=[
+        ('How many questions are on the PgMP exam, and how long is it?',
+         'The PgMP exam has 170 questions in 240 minutes: 150 scored and 20 unscored pretest questions. The simulator uses the same 170-question, 240-minute format.'),
+        ('Is there a break in the PgMP exam?',
+         'No scheduled break. You may step away, but the exam clock keeps running. The simulator works the same way, so you practise the real pacing.'),
+        ('What are the PgMP exam domains?',
+         'Strategic Program Alignment (15%), Program Life Cycle Management (44%), Business Alignment (11%), Stakeholder Engagement (16%) and Governance (14%). The simulator follows the same weighting.'),
+        ('What is the PgMP panel review?',
+         'After you apply and pay, a panel of volunteer PgMP-certified program managers assesses your experience summaries. You can schedule the exam once you pass the panel review.'),
+        ('What is the difference between the PMP and the PgMP?',
+         'The PMP covers managing individual projects. The PgMP covers managing several related projects as a program, aligned to strategy and focused on benefits, governance and senior stakeholders.'),
+        ('How hard is the PgMP exam?',
+         'It is demanding mainly because of its format: long program-level scenarios with several reasonable options, and four hours with no scheduled break. Practice under real timing helps most.'),
+        ('How do I keep the PgMP certification?',
+         'PgMP holders earn 60 professional development units (PDUs) in each three-year cycle.'),
+        ('Are these real PgMP exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the official PgMP exam domains.'),
+        ('How many times can I take the PgMP practice exam?',
+         'As many times as you like during your 90-day access. Retakes use the same questions with the answer options shuffled.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The PgMP Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+RMP = dict(
+    key='pmi-rmp', short='PMI-RMP', handle='pmi-rmp-exam-simulator', sku='PMI-RMP-SIM', title='PMI-RMP Exam Simulator',
+    seo_title='PMI-RMP Exam Simulator – 115-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the PMI-RMP exam: 115 original risk questions in 150 minutes, with EMV, PERT and Monte Carlo practice and explanations. 90-day access.',
+    alt='PMI-RMP Exam Simulator by Team Academy: 115 questions, 150 minutes',
+    intro=[
+        'The <b>PMI-RMP® Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>PMI Risk Management Professional (PMI-RMP)®</b> certification, '
+        'built on PMI’s <b>PMI-RMP Examination Content Outline</b>. You answer <b>115 original questions in 150 minutes</b>, in two sections with an optional 10-minute break, '
+        'across the five domains from risk strategy and planning to monitoring and closing risks.',
+        'Questions include workplace scenarios, multiple-response items and the calculations candidates find hardest, such as expected monetary value, PERT estimates, '
+        'decision trees and reading Monte Carlo results. Every question has an explanation and your score report shows each domain. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='PMI-RMP® Exam Simulator at a glance: how it compares with the real PMI-RMP exam',
+    glance=[
+        ['Questions', '115 questions (100 scored, 15 unscored pretest questions)', '115 original questions, all scored'],
+        ['Time and breaks', '150 minutes; one optional 10-minute break after the first section, with no return to that section', 'Same: 150 minutes, optional 10-minute break after question 58 (clock paused); section 1 then locks'],
+        ['Domains', 'Risk Strategy and Planning 22% · Risk Identification 23% · Risk Analysis 23% · Risk Response 13% · Monitor and Close Risk 19%',
+         'Same weighting: 25 · 27 · 26 · 15 · 22 questions'],
+        ['Question formats', 'Multiple choice and multiple-answer select', 'Same: 100 multiple choice and 15 “choose two” questions'],
+        ['Where', 'Pearson VUE test centre or online proctored; English, Arabic and Chinese (Simplified)', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the PMI-RMP® certification',
+         '<p>The PMI-RMP recognizes specialist skills in identifying, analysing and responding to project risks, both threats and opportunities. '
+         'It suits risk managers, project managers and PMO staff who lead risk work on projects and programs.</p>'
+         '<p><b>Eligibility (summary).</b> Requirements combine project risk management experience within the past five years (from 12 to 36 months, depending on your education) '
+         f'with 30 to 40 hours of project risk management education. See the {a(RMP_PAGE, "official PMI-RMP page")} for full details.</p>'),
+        ('PMI-RMP exam domains covered',
+         table(['Domain', 'Weight', 'Questions in the simulator', 'What it covers'], [
+             ['Risk Strategy and Planning', '22%', '25', 'Document analysis, the project environment, risk appetite and thresholds, the risk management strategy and plan, planning with stakeholders'],
+             ['Risk Identification', '23%', '27', 'Identification techniques such as Delphi and prompt lists, assumption and constraint analysis, risk statements, triggers and the risk register'],
+             ['Risk Analysis', '23%', '26', 'Qualitative scoring and prioritization, expected monetary value, PERT, decision trees, Monte Carlo simulation and overall project risk'],
+             ['Risk Response', '13%', '15', 'Threat and opportunity strategies, escalation, contingency and fallback plans, residual and secondary risks'],
+             ['Monitor and Close Risk', '19%', '22', 'Risk reviews and audits, reserve analysis, trend and performance data, updating records and closing risks'],
+         ])
+         + f'<p>Read the {a(RMP_ECO, "official PMI-RMP Examination Content Outline (PDF)")} for every task in each domain.</p>'),
+        ('Question types you will practise',
+         ul([
+             '<b>Scenario-based multiple choice:</b> what should the risk manager do first, next or best?',
+             '<b>Multiple response:</b> “choose two” questions, as in the real exam.',
+             '<b>Calculations:</b> expected monetary value, probability and impact scores, PERT estimates, decision trees and contingency from simulation results.',
+         ])),
+        ('Simulator features',
+         ul([
+             'The real exam format: 115 questions in 150 minutes, in two sections.',
+             'An optional 10-minute break after question 58; the clock pauses and section 1 then locks.',
+             'Flag for review, a review screen with every question number, an on-screen calculator and text-size controls.',
+             'Automatic saving: stop at any time and continue later, even on another device.',
+             'An explanation for every question, worked calculations, and a score report by domain.',
+             'Unlimited retakes during your 90-day access.',
+         ])),
+        ('Who this PMI-RMP simulator is for',
+         ul([
+             'Risk managers and risk analysts on projects and programs.',
+             'Project managers and PMP® holders specializing in risk.',
+             'PMO and governance staff who run risk reviews.',
+             'Candidates who have completed their risk management education hours and want to check their readiness.',
+         ])),
+        ('How the simulator helps you prepare',
+         ol([
+             '<b>Take a baseline exam</b> to see your starting point in each of the five domains.',
+             '<b>Master the calculations:</b> the explanations show every step for EMV, PERT and decision trees.',
+             '<b>Practise multiple-response questions,</b> where both answers must be right to score.',
+             '<b>Rehearse the full 150 minutes</b> with the optional break to check your pacing (about 78 seconds per question).',
+         ])
+         + '<p>Treat your first attempt as your honest readiness score: retakes use the same 115 questions. Aim to score above 70% consistently before you book.</p>'),
+        ('How to get access after purchase', ACCESS_STEPS('PMI-RMP')),
+        ('Official PMI resources and related Team Academy programmes',
+         ul([
+             f'PMI: {a(RMP_PAGE, "PMI-RMP certification, eligibility and exam fees")}',
+             f'PMI: {a(RMP_ECO, "PMI-RMP Examination Content Outline (PDF)")}',
+             f'Team Academy: {a(f"{STORE}/collections/project-management", "project and risk management programmes")} · {a(f"{STORE}/pages/free-demo-class", "request a free demo class")} · {a(f"{STORE}/pages/training-calendar", "course calendar")}',
+             f'More simulators: {RELATED[0]} · {RELATED[4]} · {RELATED[1]}',
+         ])),
+    ],
+    notice=NOTICE2,
+    faqs=[
+        ('How many questions are on the PMI-RMP exam, and how long is it?',
+         'The PMI-RMP exam has 115 questions in 150 minutes: 100 scored and 15 unscored pretest questions. The simulator uses the same 115-question, 150-minute format.'),
+        ('Is there a break in the PMI-RMP exam?',
+         'Yes. There is one optional 10-minute break after the first section, and you cannot return to that section afterwards. The simulator places it after question 58.'),
+        ('What are the PMI-RMP exam domains?',
+         'Risk Strategy and Planning (22%), Risk Identification (23%), Risk Analysis (23%), Risk Response (13%) and Monitor and Close Risk (19%). The simulator follows the same weighting.'),
+        ('Can I take the PMI-RMP exam in Arabic?',
+         'Yes. PMI offers the PMI-RMP exam in English, Arabic and Chinese (Simplified). The simulator itself is in English.'),
+        ('Who is eligible for the PMI-RMP?',
+         'You need project risk management experience within the past five years (12 to 36 months, depending on your education) and 30 to 40 hours of project risk management education.'),
+        ('Do I need to do calculations in the PMI-RMP exam?',
+         'Expect some. Candidates should be comfortable with expected monetary value, probability and impact scoring, PERT estimates, decision trees and reading Monte Carlo results. The simulator includes worked examples.'),
+        ('What question types are on the PMI-RMP exam?',
+         'Multiple choice and multiple-answer select questions. The simulator includes both, with 15 “choose two” questions.'),
+        ('Are these real PMI-RMP exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the official PMI-RMP content outline.'),
+        ('How many times can I take the PMI-RMP practice exam?',
+         'As many times as you like during your 90-day access. Retakes use the same questions with the answer options shuffled.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The PMI-RMP Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}

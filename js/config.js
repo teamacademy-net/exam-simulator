@@ -31,9 +31,11 @@ window.APP_CONFIG = {
     { examId: 'pmp-exam-simulator', title: 'PMP Exam Simulator', url: 'https://teamacademy.qa/products/pmp-certification-exam-simulator' },
     { examId: 'capm-exam-simulator', title: 'CAPM Exam Simulator', url: 'https://teamacademy.qa/products/capm-exam-simulator' },
     { examId: 'pmi-acp-exam-simulator', title: 'PMI-ACP Exam Simulator', url: 'https://teamacademy.qa/products/pmi-acp-exam-simulator' },
-    { examId: 'itil-5-foundation-exam-simulator', title: 'ITIL 5 Foundation Exam Simulator', url: 'https://teamacademy.qa/products/itil-5-foundation-exam-simulator' }
+    { examId: 'itil-5-foundation-exam-simulator', title: 'ITIL 5 Foundation Exam Simulator', url: 'https://teamacademy.qa/products/itil-5-foundation-exam-simulator' },
+    { examId: 'pgmp-exam-simulator', title: 'PgMP Exam Simulator', url: 'https://teamacademy.qa/products/pgmp-exam-simulator' },
+    { examId: 'pmi-rmp-exam-simulator', title: 'PMI-RMP Exam Simulator', url: 'https://teamacademy.qa/products/pmi-rmp-exam-simulator' }
   ],
-  trademarkNote: 'PMP®, CAPM®, PMI-ACP® and PMI® are registered marks of the Project Management Institute, Inc. ITIL® is a registered trademark of the PeopleCert group.',
+  trademarkNote: 'PMP®, CAPM®, PMI-ACP®, PgMP®, PMI-RMP® and PMI® are registered marks of the Project Management Institute, Inc. ITIL® is a registered trademark of the PeopleCert group.',
 
   // Show the two sample exams (PMP-style and Agile) from the /exams folder?
   // Set to false once your own exams are uploaded on the Admin page.
