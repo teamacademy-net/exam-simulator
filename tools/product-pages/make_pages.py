@@ -948,7 +948,7 @@ CBAP = dict(
 
 ECBA = dict(
     key='ecba', short='ECBA', handle='ecba-exam-simulator', sku='ECBA-SIM', title='ECBA Exam Simulator',
-    seo_title='ECBA Exam Simulator – 50-Question Practice Exam | Team Academy',
+    seo_title='ECBA Exam Simulator – 50-Question Mock Exam | Team Academy',
     seo_desc='Practise for the new ECBA exam: 50 original questions in 75 minutes across all nine IIBA domains, with explanations. 90-day online access.',
     alt='ECBA Exam Simulator by Team Academy: 50 questions, 75 minutes',
     intro=[
