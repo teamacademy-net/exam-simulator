@@ -425,6 +425,14 @@
     const row = { id: ex.id, title: ex.title, category: ex.category, level: ex.level || null, question_count: ex.questions.length,
       definition: def, updated_at: new Date().toISOString(), updated_by: AUTH.user.id };
     if (!existing) row.published = false;
+    // Store settings carried in the file ("certification", "shop": { sku, url, accessDays }) fill only empty fields,
+    // so deleting and re-uploading an exam keeps its Shopify link; settings already saved in Admin are never overwritten.
+    const shop = (def && typeof def.shop === 'object' && def.shop) || {};
+    const empty = (k) => !existing || existing[k] === null || existing[k] === undefined || existing[k] === '';
+    if (def.certification && empty('certification')) row.certification = String(def.certification).slice(0, 200);
+    if (shop.sku && empty('shopify_sku')) row.shopify_sku = String(shop.sku).trim();
+    if (shop.url && empty('shop_url')) row.shop_url = String(shop.url).trim();
+    if (!existing && Number(shop.accessDays) > 0) row.access_days = Math.round(Number(shop.accessDays));
     const { error } = await AUTH.client.from('exams').upsert(row, { onConflict: 'id' });
     if (error) { notice = { kind: 'error', title: 'Upload failed:', text: error.message }; return render(); }
     notice = { kind: 'ok', title: existing ? 'Exam replaced.' : 'Exam uploaded (hidden).', text: existing ? '' : 'Try it from the Exams page, then click Publish.' };
