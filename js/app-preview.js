@@ -620,17 +620,6 @@
         ? (ex.breaks.every((b) => b.minutes === ex.breaks[0].minutes) ? `${ex.breaks.length} × ${ex.breaks[0].minutes} min` : `${ex.breaks.length}`)
         : 'None';
       const total = ex.questions.length;
-      const before = po ? [
-        'There is no time limit. Your total time is recorded.',
-        'Select an answer, then Submit answer to see the explanation.',
-        'Use Previous and Next to move between questions.',
-        'Select End exam when you finish.'
-      ] : [
-        'The timer starts when you select Begin exam.',
-        'Your answers are saved automatically.',
-        'Flag any question to come back to it from the Review screen.',
-        'After Submit exam, answers cannot be changed.'
-      ];
       body = `<p class="eyebrow">${po ? 'Practice examination' : 'Exam simulation'}</p>
         <h1 class="intro__title">${h(ex.title)}</h1>
         ${ex.certification ? `<p class="intro__cert">${h(ex.certification)}</p>` : ''}
@@ -640,9 +629,6 @@
           <div class="tile"><span class="tile__v">${po ? 'None' : ex.passingScore + '%'}</span><span class="tile__l">Passing score</span></div>
           <div class="tile"><span class="tile__v">${po ? 'None' : h(breaks)}</span><span class="tile__l">Scheduled breaks</span></div>
         </div>
-        <p class="muted small">All ${total} questions are included.</p>
-        <h2 class="intro__sub">Before you start</h2>
-        <ul class="checks">${before.map((t) => `<li>${h(t)}</li>`).join('')}</ul>
         ${intro.signedIn ? `<p class="candidate">Candidate: <strong>${h(intro.candidate)}</strong></p>`
           : `<div class="form-grid"><label class="field"><span>Candidate name (optional)</span><input id="cand-name" type="text" maxlength="60" value="${h(intro.candidate)}" autocomplete="name"></label></div>`}`;
     } else if (intro.step === 1) {
@@ -651,32 +637,65 @@
         <ul class="agreement">${(CFG.agreement || []).map((t) => `<li>${h(t)}</li>`).join('')}</ul>
         <label class="check"><input type="checkbox" id="agree" ${intro.agreed ? 'checked' : ''}> I have read and accept this agreement.</label>`;
     } else {
-      // Only what candidates really need to know, in a few short points.
+      // Tutorial: only what a candidate needs — how the exam works, the question types in it, and the blueprint.
       const exam = !po && (ex.examOnly || intro.mode === 'exam');
       const total = ex.questions.length;
       const n = intro.count === 'all' ? total : Math.min(total, Number(intro.count));
       const timeText = fmtDuration(Math.max(60, Math.round(ex.durationMinutes * 60 * (n / total))));
-      const multiPart = ex.questions.some((q) => ['match', 'order', 'hotspot', 'yesno', 'dragdrop'].includes(q.type));
-      const hasCase = (ex.caseStudies || []).length > 0;
+      const brk = exam ? ex.breaks.filter((b) => b.afterQuestion < n) : [];
+      const nSections = brk.length + 1;
+      const brkMin = brk.length && brk.every((b) => b.minutes === brk[0].minutes) ? `${brk[0].minutes}-minute ` : '';
+      const brkAt = brk.map((b) => b.afterQuestion);
+      const brkText = brk.length === 1
+        ? `After question ${brkAt[0]} you can take an optional ${brkMin}break`
+        : `You can take an optional ${brkMin}break after questions ${brkAt.slice(0, -1).join(', ')} and ${brkAt[brkAt.length - 1]}`;
       const tips = po ? [
-        '<strong>There is no time limit.</strong> Your total time is recorded and shown with your results.',
-        '<strong>Select your answer, then click Submit answer.</strong> The correct answer and its justification appear straight away, and the question is locked.',
-        '<strong>Use Previous and Next</strong> to move between questions. The Review screen shows which questions you have answered.',
-        '<strong>Click End exam when you finish.</strong> Questions you did not submit count as unanswered.'
+        '<strong>No time limit.</strong> Your total time is recorded.',
+        '<strong>Select your answer, then Submit answer</strong> to see the correct answer and the explanation.',
+        '<strong>Use Previous and Next</strong> to move between questions.',
+        '<strong>Select End exam</strong> when you finish. Questions you did not submit count as unanswered.'
       ] : exam ? [
-        `<strong>You have ${h(timeText)}.</strong> The timer starts when you select Begin exam and shows the time left at the top. When it reaches zero, your exam is submitted automatically.${ex.breaks.length ? ' The clock pauses during the scheduled break.' : ''}`,
-        '<strong>Your answers are saved automatically.</strong> Use Previous and Next to move, and Flag for review to come back to a question.',
-        multiPart || hasCase ? `<strong>Answer every part.</strong> Some questions have several drop-downs, boxes or Yes/No rows, and count as correct only when every part is right.${hasCase ? ' Case study questions show the scenario beside the question.' : ''}` : '',
-        '<strong>You can select Submit exam at any time.</strong> Unanswered questions score zero, and you cannot change your answers afterwards. Your score and the explanations are then shown.'
+        `<strong>Time: ${h(timeText)}.</strong> The clock starts when you select Begin exam. When it reaches zero, your exam is submitted automatically.`,
+        nSections > 1 ? `<strong>${nSections} sections.</strong> ${brkText}; the clock pauses during a break. After you end a section, you cannot go back to it.` : '',
+        '<strong>Moving around:</strong> use Next and Previous. Select <strong>Flag for review</strong> to mark a question you want to check again.',
+        nSections > 1
+          ? '<strong>End of a section:</strong> after its last question the Review screen opens. Check any question, then select <strong>End section</strong> at the bottom right to continue.'
+          : '<strong>Finishing:</strong> after the last question the Review screen opens. Check any question, then select <strong>Submit exam</strong> at the bottom right.',
+        '<strong>Scoring:</strong> answers are saved as you go. Unanswered questions score zero.'
       ].filter(Boolean) : [
-        '<strong>Practice mode has no time limit.</strong>',
+        '<strong>No time limit</strong> in practice mode.',
         '<strong>Select your answer, then Check answer</strong> to see whether it is right and read the explanation.',
-        '<strong>Use Previous and Next</strong> to move between questions, and Flag for review to mark any you want to see again.',
-        '<strong>Select End exam when you finish</strong> to see your score.'
+        '<strong>Use Previous and Next</strong> to move, and Flag for review to mark questions to see again.',
+        '<strong>Select End exam</strong> when you finish to see your score.'
       ];
-      body = `<h1>How the exam works</h1>
+      const TYPE_INFO = {
+        single: ['Multiple choice', 'Select the one best answer.'],
+        multiple: ['Multiple response', 'Select the number of answers the question asks for, for example “Choose two”.'],
+        truefalse: ['True or false', 'Decide whether the statement is true or false.'],
+        match: ['Matching', 'Choose the matching option for each row from its drop-down.'],
+        hotspot: ['Drop-down (hotspot)', 'Choose a value from each drop-down list.'],
+        yesno: ['Yes / No', 'Answer Yes or No for each statement.'],
+        dragdrop: ['Drag and drop', 'Drag each item into the right box. You can also click an item, then click a box.'],
+        order: ['Ordering', 'Put the steps in the correct order.']
+      };
+      const seenTypes = [];
+      ex.questions.forEach((q) => { const t = q.subtype === 'truefalse' ? 'truefalse' : q.type; if (TYPE_INFO[t] && !seenTypes.includes(t)) seenTypes.push(t); });
+      const typeRows = seenTypes.map((t) => `<tr><td><strong>${h(TYPE_INFO[t][0])}</strong></td><td>${h(TYPE_INFO[t][1])}</td></tr>`).join('')
+        + ((ex.caseStudies || []).length ? '<tr><td><strong>Case study</strong></td><td>A scenario shown beside a group of questions. Read it before you answer them.</td></tr>' : '');
+      const dCount = {};
+      ex.questions.forEach((q) => { if (q.domain) dCount[q.domain] = (dCount[q.domain] || 0) + 1; });
+      const dKeys = Object.keys(dCount);
+      const blueprint = dKeys.length > 1 ? `<h2 class="intro__sub">Exam blueprint</h2>
+        <div class="table-wrap"><table class="table table--tutorial"><thead><tr><th>Domain</th><th class="num">Share</th><th class="num">Questions</th></tr></thead><tbody>
+        ${dKeys.map((k) => `<tr><td>${h((ex.domains && ex.domains[k]) || k)}</td><td class="num">${Math.round((dCount[k] / total) * 100)}%</td><td class="num">${dCount[k]}</td></tr>`).join('')}
+        </tbody></table></div>` : '';
+      body = `<h1>Tutorial</h1>
+        <h2 class="intro__sub">How the exam works</h2>
         <ol class="tips">${tips.map((t) => `<li>${t}</li>`).join('')}</ol>
-        ${ex.instructions.length ? `<h3>About this exam</h3><ul class="tips tips--plain">${ex.instructions.map((t) => `<li>${h(t)}</li>`).join('')}</ul>` : ''}`;
+        ${typeRows ? `<h2 class="intro__sub">Question types in this exam</h2>
+        <div class="table-wrap"><table class="table table--tutorial"><tbody>${typeRows}</tbody></table></div>` : ''}
+        ${blueprint}
+        ${ex.instructions.length ? `<h2 class="intro__sub">Good to know</h2><ul class="tips tips--plain">${ex.instructions.map((t) => `<li>${h(t)}</li>`).join('')}</ul>` : ''}`;
     }
     const isLast = intro.step === steps.length - 1;
     $app.innerHTML = `${topbar()}
@@ -1130,10 +1149,21 @@
   function renderReview() {
     const s = state, sec = curSection();
     const idx = range(sec.start, sec.end);
-    const count = (st) => idx.filter((i) => statusOf(i) === st).length;
+    const answered = idx.filter((i) => statusOf(i) === 'complete').length;
+    const open = idx.length - answered;
     const flagged = idx.filter((i) => s.flagged.includes(i)).length;
     const exam = s.mode === 'exam';
-    const tiles = exam ? '' : idx.map((i) => {
+    const last = isLastSection();
+    const multi = s.sections.length > 1;
+    const k = s.sectionIndex + 1;
+    const nextBreak = !last && s.breaks[s.sectionIndex] ? s.breaks[s.sectionIndex].minutes : 0;
+    const finishLabel = last ? (exam ? 'Submit exam' : 'End exam') : 'End section';
+    const finishAction = last && exam ? 'submit-exam' : 'end-section';
+    const say = last
+      ? `Select a question number to check it. When you are ready, select <strong>${finishLabel}</strong> at the bottom right.`
+      : `Select a question number to check it. When you are ready, select <strong>End section</strong> at the bottom right.
+         ${nextBreak ? `Your optional ${nextBreak}-minute break comes next.` : ''} You cannot return to Section ${k} after you end it.`;
+    const tiles = idx.map((i) => {
       const st = statusOf(i), f = s.flagged.includes(i);
       return `<button class="tile is-${st} ${f ? 'is-flagged' : ''}" data-action="goto" data-index="${i}" aria-label="Question ${i + 1}, ${STATUS_LABEL[st]}${f ? ', flagged' : ''}">
         <span class="tile__num">${i + 1}</span><span class="tile__st">${STATUS_LABEL[st]}</span>${f ? '<span class="tile__flag" aria-hidden="true">⚑</span>' : ''}</button>`;
@@ -1142,29 +1172,28 @@
       ${examHeader(false)}
       <main class="question-pane">
         <div class="review">
-          <h1>Review screen${s.sections.length > 1 ? ` — Section ${s.sectionIndex + 1}` : ''}</h1>
-          <p class="muted">${exam ? 'Use the buttons to go through a group of questions with Previous and Next.' : 'Select a question number to go to it, or use the buttons to review a group of questions in order.'}
-          ${s.sections.length > 1 && !isLastSection() ? `After you end this section you cannot return to it.${exam ? ' To finish now, select <strong>Submit exam</strong>.' : ''}` : exam ? 'When you are ready, select <strong>Submit exam</strong>.' : ''}</p>
-          <div class="review__stats">
-            <div><strong>${count('complete')}</strong><span>Answered</span></div>
-            <div><strong>${count('incomplete')}</strong><span>Unanswered</span></div>
-            <div><strong>${count('unseen')}</strong><span>Unseen</span></div>
-            ${s.practiceOnly ? '' : `<div><strong>${flagged}</strong><span>Flagged</span></div>`}
+          <h1>Review${multi ? `: Section ${k} of ${s.sections.length}` : ''}</h1>
+          <div class="review__next" role="note"><strong>${last ? 'Ready to finish?' : `Section ${k}: questions ${sec.start + 1}–${sec.end + 1}`}</strong><p>${say}</p></div>
+          <div class="review__stats review__stats--3">
+            <div><strong>${answered}</strong><span>Answered</span></div>
+            <div><strong>${open}</strong><span>Unanswered</span></div>
+            <div><strong>${s.practiceOnly ? '–' : flagged}</strong><span>Flagged</span></div>
           </div>
-          <div class="review__filters">
-            <button class="btn btn--secondary" data-action="review-filter" data-filter="all">Review all</button>
-            <button class="btn btn--secondary" data-action="review-filter" data-filter="incomplete">Review unanswered</button>
-            ${s.practiceOnly ? '' : '<button class="btn btn--secondary" data-action="review-filter" data-filter="flagged">Review flagged</button>'}
-          </div>
-          ${tiles ? `<div class="tiles">${tiles}</div>` : ''}
+          ${open || (flagged && !s.practiceOnly) ? `<div class="review__filters">
+            ${open ? `<button class="btn btn--secondary btn--small" data-action="review-filter" data-filter="incomplete">Go through unanswered (${open})</button>` : ''}
+            ${flagged && !s.practiceOnly ? `<button class="btn btn--secondary btn--small" data-action="review-filter" data-filter="flagged">Go through flagged (${flagged})</button>` : ''}
+          </div>` : ''}
+          <div class="tiles">${tiles}</div>
         </div>
       </main>
       <footer class="exam-bottom">
         <div class="exam-bottom__nav">
-          ${exam ? '<button class="btn btn--bar btn--bar-end" data-action="submit-exam">Submit exam</button>' : ''}
-          ${exam && isLastSection() ? '' : `<button class="btn btn--bar btn--bar-end" data-action="end-section">${isLastSection() ? 'End exam' : 'End section'}</button>`}
+          ${exam && !last ? '<button class="btn btn--bar btn--bar-end" data-action="submit-exam">Submit exam</button>' : ''}
         </div>
-        <div class="exam-bottom__nav"><button class="btn btn--bar btn--bar-primary" data-action="return-question">Return to question ${s.current + 1}</button></div>
+        <div class="exam-bottom__nav">
+          <button class="btn btn--bar" data-action="return-question">◀ Return to question ${s.current + 1}</button>
+          <button class="btn btn--bar btn--bar-primary" data-action="${finishAction}">${finishLabel} ▶</button>
+        </div>
       </footer>
     </div>`;
     save();
