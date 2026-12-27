@@ -1494,7 +1494,434 @@ MO210 = dict(
     ],
 )
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210]
+# ---------------- Artificial Intelligence: PMI-CPMAI, AI-901, AI-103, AI-300, AB-730, AWS AIF-C01, Google Generative AI Leader, Google PMLE
+RELATED += [
+    a(f'{STORE}/products/pmi-cpmai-exam-simulator', 'PMI-CPMAI™ Exam Simulator'),
+    a(f'{STORE}/products/ai-901-exam-simulator', 'AI-901 Exam Simulator'),
+    a(f'{STORE}/products/ai-103-exam-simulator', 'AI-103 Exam Simulator'),
+    a(f'{STORE}/products/ai-300-exam-simulator', 'AI-300 Exam Simulator'),
+    a(f'{STORE}/products/ab-730-exam-simulator', 'AB-730 Exam Simulator'),
+    a(f'{STORE}/products/aws-aif-c01-exam-simulator', 'AWS AI Practitioner (AIF-C01) Exam Simulator'),
+    a(f'{STORE}/products/google-generative-ai-leader-exam-simulator', 'Google Generative AI Leader Exam Simulator'),
+    a(f'{STORE}/products/google-pmle-exam-simulator', 'Google Professional ML Engineer Exam Simulator'),
+]
+R_CPMAI, R_AI901, R_AI103, R_AI300, R_AB730, R_AIF, R_GAIL, R_PMLE = RELATED[15:23]
+TA_AI = a(f'{STORE}/collections/data-ai-courses', 'Data & AI courses')
+NOTICE_MS_AI = NOTICE_MS.replace('Microsoft Dataverse, Copilot and Excel', 'Microsoft Dataverse, Microsoft Foundry, Copilot and Excel')
+NOTICE_PMI_AI = ('PMI® is a registered mark and PMI-CPMAI™ is a mark of the Project Management Institute, Inc. All questions in Team Academy exam simulators are original practice questions '
+                 'written by Team Academy from the official exam content outline; none are taken from a PMI exam. Team Academy simulators are independent practice products, not official PMI exams.')
+NOTICE_AWS = ('AWS, Amazon Bedrock, Amazon SageMaker, Amazon Q and related marks are trademarks of Amazon.com, Inc. or its affiliates. All questions in Team Academy exam simulators are original practice '
+              'questions written by Team Academy from the official exam guide; none are taken from an AWS exam. Team Academy simulators are independent practice products, not official AWS exams.')
+NOTICE_GOOGLE = ('Google Cloud, Gemini, Google Workspace, BigQuery and related marks are trademarks of Google LLC. All questions in Team Academy exam simulators are original practice questions '
+                 'written by Team Academy from the official exam guide; none are taken from a Google Cloud exam. Team Academy simulators are independent practice products, not official Google Cloud exams.')
+
+
+def sim_features(n_q, mins, types, extra=None):
+    items = [f'{n_q} questions in {mins} minutes, with a countdown clock.', f'Question types: {types}.']
+    if extra: items.append(extra)
+    items += ['Flag for review, a review screen with every question number, an on-screen calculator and text-size controls.',
+              'Automatic saving: stop at any time and continue later, even on another device.',
+              'An explanation for every question, a score report by domain and unlimited retakes during your 90-day access.']
+    return ul(items)
+
+
+def prep(q, mins, focus):
+    return ol([
+        '<b>Take a baseline exam</b> to see your starting point in each domain.',
+        f'<b>Focus on {focus}</b>, then revisit the explanations for every question you missed.',
+        '<b>Practise in the real tools</b> where the exam expects hands-on knowledge.',
+        f'<b>Rehearse the full {mins} minutes</b> to check your pacing (about {round(mins * 60 / q)} seconds per question).',
+    ]) + f'<p>Treat your first attempt as your honest readiness score: retakes use the same {q} questions. Aim to score above 70% consistently before you book.</p>'
+
+
+def skills_table(rows, label='Domain'):
+    return table([label, 'Weight', 'Questions in the simulator', 'What it covers'], rows)
+
+
+CPMAI_PAGE = 'https://www.pmi.org/certifications/ai-project-management-cpmai'
+CPMAI_ECO = 'https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/pmicpmai-exam-content-outline2025-updated.pdf'
+CPMAI = dict(
+    key='pmi-cpmai', short='PMI-CPMAI', handle='pmi-cpmai-exam-simulator', sku='PMI-CPMAI-SIM', title='PMI-CPMAI Exam Simulator',
+    seo_title='PMI-CPMAI Simulator – 120-Question Mock Exam | Team Academy',
+    seo_desc='Practise for the PMI-CPMAI exam: 120 original questions in 160 minutes across all five domains, from responsible AI to operationalizing AI. 90-day access.',
+    alt='PMI-CPMAI Exam Simulator by Team Academy: 120 questions, 160 minutes',
+    intro=[
+        'The <b>PMI-CPMAI™ Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>PMI Certified Professional in Managing AI (PMI-CPMAI)™</b> certification. '
+        'You answer <b>120 original questions in 160 minutes</b> in one section, as in the real exam, across the five domains of the PMI-CPMAI Examination Content Outline.',
+        'The questions are practical AI project scenarios: framing the business problem, judging data readiness, evaluating models, operationalizing solutions and keeping AI responsible and trustworthy. '
+        'Every question has an explanation, and your score report shows each domain. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='PMI-CPMAI™ Exam Simulator at a glance: how it compares with the real PMI-CPMAI exam',
+    glance=[
+        ['Questions', '120 questions (100 scored, 20 unscored pretest)', '120 original questions, all scored'],
+        ['Time', '160 minutes in one section, with no scheduled break', '160 minutes in one section, with a countdown clock'],
+        ['Domains', 'Responsible and Trustworthy AI 15% · Business Needs and Solutions 26% · Data Needs 26% · AI Model Development and Evaluation 16% · Operationalize AI Solution 17%', 'Same weighting: 18 · 31 · 31 · 19 · 21 questions'],
+        ['Where', 'Pearson VUE test centre or online proctored (OnVUE)', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the PMI-CPMAI™ certification',
+         '<p>PMI-CPMAI recognizes professionals who lead AI projects with a structured, iterative and data-centric approach, from matching AI to a real business need through to operating AI solutions responsibly. '
+         'The exam is pass/fail and PMI does not publish the passing score.</p>'
+         f'<p>PMI allows up to three attempts within the one-year eligibility period. See the {a(CPMAI_PAGE, "official PMI-CPMAI page")} for eligibility and exam details.</p>'),
+        ('PMI-CPMAI exam domains covered',
+         skills_table([
+             ['Support Responsible and Trustworthy AI Efforts', '15%', '18', 'Privacy, security, bias and fairness, transparency, explainability, regulatory compliance, accountability and audit trails'],
+             ['Identify Business Needs and Solutions', '26%', '31', 'Problem framing, the patterns of AI, AI versus non-AI solutions, ROI, go/no-go feasibility, scoping and iteration planning'],
+             ['Identify Data Needs', '26%', '31', 'Data sources and access, data quality, labeling, representativeness, preparation, governance, lineage and privacy'],
+             ['Manage AI Model Development and Evaluation', '16%', '19', 'Choosing learning approaches, overfitting and underfitting, evaluation metrics, business acceptance criteria and generative AI evaluation'],
+             ['Operationalize AI Solution', '17%', '21', 'Deployment options, monitoring, data and concept drift, retraining, MLOps, adoption, governance and planning the next iteration'],
+         ])
+         + f'<p>See the {a(CPMAI_ECO, "PMI-CPMAI Examination Content Outline (PDF)")} for every task.</p>'),
+        ('Question types you will practise',
+         ul(['<b>Scenario questions:</b> what should the AI project manager do first, next or best?',
+             '<b>Multiple response:</b> questions that ask you to choose two answers.',
+             '<b>Matching:</b> for example, matching use cases to the patterns of AI or data problems to quality dimensions.'])),
+        ('Simulator features', sim_features(120, 160, 'multiple choice, multiple response and matching')),
+        ('Who this PMI-CPMAI simulator is for',
+         ul(['Project and program managers leading AI and data projects.',
+             'Product owners, business analysts and consultants who shape AI initiatives.',
+             'Data and IT leaders who need a common method for AI delivery.',
+             'PMP® holders adding AI project management to their skills.'])),
+        ('How the simulator helps you prepare', prep(120, 160, 'business needs and data needs, which together make up more than half of the exam')),
+        ('How to get access after purchase', ACCESS_STEPS('PMI-CPMAI')),
+        ('Official PMI resources and related Team Academy programmes',
+         ul([f'PMI: {a(CPMAI_PAGE, "PMI-CPMAI certification page")} · {a(CPMAI_ECO, "Examination Content Outline (PDF)")}',
+             f'Team Academy: {a(f"{STORE}/products/gen-ai-for-project-management-in-doha-qatar", "Gen AI for Project Management")} · {a(f"{STORE}/products/agentic-ai", "Agentic AI – Practical Business Applications")} · {TA_AI}',
+             f'More simulators: {RELATED[0]} · {R_AB730} · {R_AIF}'])),
+    ],
+    notice=NOTICE_PMI_AI,
+    faqs=[
+        ('How many questions are on the PMI-CPMAI exam, and how long is it?',
+         'The PMI-CPMAI exam has 120 questions (100 scored and 20 unscored pretest questions) in 160 minutes, in one section with no scheduled break. The simulator uses the same format.'),
+        ('What are the PMI-CPMAI exam domains?',
+         'Support Responsible and Trustworthy AI Efforts (15%), Identify Business Needs and Solutions (26%), Identify Data Needs (26%), Manage AI Model Development and Evaluation (16%) and Operationalize AI Solution (17%).'),
+        ('Do I need to be a data scientist to pass PMI-CPMAI?',
+         'No. The exam focuses on managing AI projects: business fit, data readiness, evaluation against business goals, operation and responsible AI. You need to understand AI concepts, not write code.'),
+        ('How many times can I take the PMI-CPMAI exam?',
+         'PMI allows up to three attempts within the one-year eligibility period.'),
+        ('Are these real PMI-CPMAI exam questions?',
+         'No. All questions are original practice questions written by Team Academy from the domains of the PMI-CPMAI Examination Content Outline.'),
+        ('How many times can I take the practice exam?',
+         'As many times as you like during your 90-day access. Retakes use the same questions with the answer options shuffled.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The PMI-CPMAI Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+
+def ms_ai_page(key, short, sku, title, seo_title, seo_desc, alt, cert, intro2, glance, about, rows, guide, types, extra, who, focus, resources, faqs, n_q, mins):
+    return dict(key=key, short=short, handle=f'{key}-exam-simulator', sku=sku, title=title, seo_title=seo_title, seo_desc=seo_desc, alt=alt,
+                intro=[f'The <b>{short} Exam Simulator</b> by Team Academy is a timed practice exam for <b>{cert}</b>. ' + intro2[0], intro2[1]],
+                glance_title=f'{short} Exam Simulator at a glance: how it compares with the real {short} exam', glance=glance,
+                sections=[(f'About the {short} exam and certification', about),
+                          (f'{short} skills measured', skills_table(rows, 'Skill area') + f'<p>See the {a(guide, f"official {short} study guide")} for every task.</p>'),
+                          ('Simulator features', sim_features(n_q, mins, types, extra)),
+                          (f'Who this {short} simulator is for', ul(who)),
+                          ('How the simulator helps you prepare', prep(n_q, mins, focus)),
+                          ('How to get access after purchase', ACCESS_STEPS(short)),
+                          ('Official Microsoft resources and related Team Academy programmes', ul(resources))],
+                notice=NOTICE_MS_AI, faqs=faqs)
+
+
+MS_TYPES = 'multiple choice, multiple response, drag and drop, drop-down (hot area), ordering, matching and yes/no statements'
+ACCESS_FAQ = lambda s: ('How do I access the simulator after I buy it?', f'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The {s} Exam Simulator appears on your dashboard within a minute.')
+REAL_FAQ = lambda s: (f'Are these real {s} exam questions?', 'No. All questions are original practice questions written by Team Academy from the official skills measured.')
+MS_Q = 'Not published for each exam; Microsoft says most exams have 40–60 questions'
+MS_WHERE = ['Where', 'Pearson VUE test centre or online proctored (OnVUE)', 'Online in your browser, in English, for 90 days']
+
+AI901 = ms_ai_page(
+    'ai-901', 'AI-901', 'AI-901-SIM', 'AI-901 Exam Simulator',
+    'AI-901 Exam Simulator – 45-Question Mock Exam | Team Academy',
+    'Practise for the AI-901 Azure AI Fundamentals exam: 45 original questions on AI concepts and Microsoft Foundry, with explanations. 90-day online access.',
+    'AI-901 Exam Simulator by Team Academy: 45 questions, 45 minutes',
+    'Exam AI-901: Microsoft Azure AI Fundamentals',
+    ['AI-901 replaced AI-900 on 30 June 2026 and leads to the <b>Microsoft Certified: Azure AI Fundamentals</b> certification. The simulator follows the skills measured as of 15 April 2026.',
+     'You answer <b>45 original questions in 45 minutes</b> on responsible AI, models, AI workloads and building simple generative AI, agent, speech, vision and information-extraction solutions with <b>Microsoft Foundry</b>. Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', MS_Q, '45 original questions'], ['Time', '45 minutes', '45 minutes, with a countdown clock'],
+     ['Skill areas', 'Identify AI concepts and capabilities 40–45% · Implement AI solutions by using Microsoft Foundry 55–60%', '19 · 26 questions'],
+     ['Question types', 'Microsoft does not announce formats in advance; its exam sandbox shows multiple choice, drag and drop, hot area and other formats.', 'Multiple choice, multiple response, drag and drop, drop-down, ordering, matching and yes/no'], MS_WHERE],
+    '<p>AI-901 is the exam for <b>Microsoft Certified: Azure AI Fundamentals</b>. It replaced AI-900, which retired on 30 June 2026, and the certification name did not change. '
+    'Unlike AI-900, more than half of the exam is about building AI solutions with Microsoft Foundry, and basic Python reading skills are expected.</p>'
+    f'<p>Microsoft reports a scaled score, and 700 or more passes. Fundamentals certifications do not expire. {MS_RETAKE_TXT}</p>',
+    [['Identify AI concepts and capabilities', '40–45%', '19', 'Responsible AI principles, how generative models work, model choice and settings, and AI workloads such as text, speech, vision and information extraction'],
+     ['Implement AI solutions by using Microsoft Foundry', '55–60%', '26', 'Prompts, deploying and testing models, simple chat and agent clients, Azure Language, Azure Speech, multimodal vision and Content Understanding']],
+    'https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901', MS_TYPES, 'Short Python code snippets, like those in the exam.',
+    ['Students and career changers starting in AI.', 'Business and IT professionals who want to understand Azure AI services.', 'Former AI-900 candidates who need the new exam.', 'Anyone planning to take AI-103 later.'],
+    'building solutions with Microsoft Foundry, which carries more than half of the exam',
+    [f'Microsoft: {a("https://learn.microsoft.com/credentials/certifications/exams/ai-901/", "AI-901 exam page")} · {a("https://learn.microsoft.com/en-us/training/courses/ai-901t00", "course AI-901T00")} · {a("https://aka.ms/examdemo", "exam sandbox")}',
+     f'Team Academy: {TA_AI} · {a(f"{STORE}/products/data-science-and-machine-learning-dev-ops", "Certified Data Scientist – Machine Learning")}',
+     f'More simulators: {R_AI103} · {R_AB730} · {R_DP900}'],
+    [('How many questions are on the AI-901 exam, and how long is it?', 'Microsoft does not publish the exact number; it says most exams have 40–60 questions. AI-901 lasts 45 minutes. The simulator has 45 questions in 45 minutes.'),
+     ('Did AI-901 replace AI-900?', 'Yes. AI-900 retired on 30 June 2026. AI-901 leads to the same Microsoft Certified: Azure AI Fundamentals certification.'),
+     ('What is the passing score for AI-901?', 'Microsoft uses a scaled score, and 700 or more passes.'),
+     ('Do I need to know Python for AI-901?', 'Basic Python reading skills help: some questions show short code that calls models and services from Microsoft Foundry.'),
+     REAL_FAQ('AI-901'), ACCESS_FAQ('AI-901')], 45, 45)
+
+AI103 = ms_ai_page(
+    'ai-103', 'AI-103', 'AI-103-SIM', 'AI-103 Exam Simulator',
+    'AI-103 Exam Simulator – 50-Question Mock Exam | Team Academy',
+    'Practise for the AI-103 Azure AI Apps and Agents Developer exam: 50 original questions on Foundry, RAG and agents, with a case study. 90-day access.',
+    'AI-103 Exam Simulator by Team Academy: 50 questions, 100 minutes',
+    'Exam AI-103: Developing AI Apps and Agents on Azure',
+    ['AI-103 replaced AI-102 and leads to the <b>Microsoft Certified: Azure AI Apps and Agents Developer Associate</b> certification. The simulator follows the skills measured as of 16 April 2026.',
+     'You answer <b>50 original questions in 100 minutes</b> on planning and securing Foundry solutions, RAG, agents and multi-agent workflows, vision, text, speech and information extraction, including a case study. Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', MS_Q, '50 original questions, including a five-question case study'], ['Time', '100 minutes (120 minutes if the exam includes labs)', '100 minutes, with a countdown clock'],
+     ['Skill areas', 'Plan and manage 25–30% · Generative AI and agentic 30–35% · Computer vision 10–15% · Text analysis 10–15% · Information extraction 10–15%', '14 · 17 · 6 · 6 · 7 questions'],
+     ['Question types', MS_FORMATS_REAL, 'Multiple choice, multiple response, drag and drop, drop-down, ordering, matching, yes/no and a case study (no labs)'], MS_WHERE],
+    '<p>AI-103 is the exam for <b>Microsoft Certified: Azure AI Apps and Agents Developer Associate</b>. It replaced AI-102 (Azure AI Engineer Associate), which retired on 30 June 2026, '
+    'and focuses on building generative AI apps and agents with Microsoft Foundry.</p>'
+    f'<p>Microsoft reports a scaled score, and 700 or more passes. The certification is renewed every year with a free online assessment. {MS_RETAKE_TXT}</p>',
+    [['Plan and manage an Azure AI solution', '25–30%', '14', 'Choosing models and Foundry services, deployments and quotas, CI/CD, monitoring, keyless security, private networking and responsible AI guardrails'],
+     ['Implement generative AI and agentic solutions', '30–35%', '17', 'RAG, workflows, evaluation, Foundry SDKs, agent tools and memory, multi-agent orchestration, approvals, tracing and structured outputs'],
+     ['Implement computer vision solutions', '10–15%', '6', 'Image and video generation and editing, multimodal understanding, alt text, Content Understanding and visual prompt-injection risks'],
+     ['Implement text analysis solutions', '10–15%', '6', 'Entity extraction, content safety, translation, domain-specific outputs and speech for agents'],
+     ['Implement information extraction solutions', '10–15%', '7', 'Indexing with OCR and skills, keyword, vector and hybrid search, chunking and Content Understanding for documents']],
+    'https://learn.microsoft.com/credentials/certifications/resources/study-guides/ai-103', MS_TYPES, 'A five-question case study shown beside its questions.',
+    ['Developers who build generative AI apps and agents on Azure.', 'Former AI-102 candidates moving to the new exam.', 'Solution architects designing RAG and agent solutions.', 'AI-901 holders ready for the associate level.'],
+    'generative AI and agents, the largest skill area',
+    [f'Microsoft: {a("https://learn.microsoft.com/credentials/certifications/exams/ai-103/", "AI-103 exam page")} · {a("https://learn.microsoft.com/training/courses/ai-103t00", "course AI-103T00")} · {a("https://aka.ms/examdemo", "exam sandbox")}',
+     f'Team Academy: {a(f"{STORE}/products/agentic-ai", "Agentic AI – Practical Business Applications")} · {TA_AI}',
+     f'More simulators: {R_AI901} · {R_AI300} · {R_DP600}'],
+    [('How many questions are on the AI-103 exam, and how long is it?', 'Microsoft does not publish the exact number; it says most exams have 40–60 questions. AI-103 lasts 100 minutes, or 120 minutes if it includes labs. The simulator has 50 questions in 100 minutes.'),
+     ('Did AI-103 replace AI-102?', 'Yes. AI-102 (Azure AI Engineer Associate) retired on 30 June 2026. AI-103 leads to the Azure AI Apps and Agents Developer Associate certification.'),
+     ('What is the passing score for AI-103?', 'Microsoft uses a scaled score, and 700 or more passes.'),
+     ('What does AI-103 focus on?', 'Building generative AI apps and agents with Microsoft Foundry: planning and securing solutions, RAG, agents and multi-agent workflows, plus vision, text and information extraction.'),
+     REAL_FAQ('AI-103'), ACCESS_FAQ('AI-103')], 50, 100)
+
+AI300 = ms_ai_page(
+    'ai-300', 'AI-300', 'AI-300-SIM', 'AI-300 Exam Simulator',
+    'AI-300 Exam Simulator – 50-Question Mock Exam | Team Academy',
+    'Practise for the AI-300 MLOps Engineer exam: 50 original questions on Azure Machine Learning and GenAIOps in Foundry, with a case study. 90-day access.',
+    'AI-300 Exam Simulator by Team Academy: 50 questions, 100 minutes',
+    'Exam AI-300: Operationalizing Machine Learning and Generative AI Solutions',
+    ['AI-300 replaced DP-100 and leads to the <b>Microsoft Certified: Machine Learning Operations Engineer Associate</b> certification. The simulator follows the current skills measured.',
+     'You answer <b>50 original questions in 100 minutes</b> on MLOps with Azure Machine Learning and GenAIOps with Microsoft Foundry: infrastructure, training, deployment, monitoring, evaluation and optimization, including a case study. Access lasts <b>90 days</b>.'],
+    [['Questions', MS_Q, '50 original questions, including a five-question case study'], ['Time', '100 minutes (120 minutes if the exam includes labs)', '100 minutes, with a countdown clock'],
+     ['Skill areas', 'MLOps infrastructure 15–20% · ML model lifecycle 25–30% · GenAIOps infrastructure 20–25% · GenAI quality and observability 10–15% · Optimize GenAI 10–15%', '9 · 15 · 12 · 7 · 7 questions'],
+     ['Question types', MS_FORMATS_REAL, 'Multiple choice, drag and drop, drop-down, ordering, matching, yes/no and a case study (no labs)'], MS_WHERE],
+    '<p>AI-300 is the exam for <b>Microsoft Certified: Machine Learning Operations Engineer Associate</b>. It replaced DP-100 (Azure Data Scientist Associate), which retired on 1 June 2026, '
+    'and covers operationalizing both classic machine learning and generative AI.</p>'
+    f'<p>Microsoft reports a scaled score, and 700 or more passes. The certification is renewed every year with a free online assessment. {MS_RETAKE_TXT}</p>',
+    [['Design and implement an MLOps infrastructure', '15–20%', '9', 'Workspaces, datastores, compute, access control, assets, registries, Bicep, GitHub Actions and network isolation'],
+     ['Implement machine learning model lifecycle and operations', '25–30%', '15', 'MLflow tracking, AutoML, sweeps, command and distributed jobs, pipelines, model registration, Responsible AI dashboard, endpoints, rollout and drift'],
+     ['Design and implement a GenAIOps infrastructure', '20–25%', '12', 'Foundry resources and projects, managed identity, private networking, serverless and managed compute, model versions, provisioned throughput and prompt version control'],
+     ['Implement generative AI quality assurance and observability', '10–15%', '7', 'Evaluation data sets, quality and safety evaluators, custom evaluators, continuous monitoring, tracing and token costs'],
+     ['Optimize generative AI systems and model performance', '10–15%', '7', 'Retrieval tuning, embeddings, hybrid search, fine-tuning methods, synthetic data and A/B testing']],
+    'https://learn.microsoft.com/credentials/certifications/resources/study-guides/ai-300', 'multiple choice, drag and drop, drop-down (hot area), ordering, matching and yes/no statements', 'A five-question case study shown beside its questions.',
+    ['ML engineers and data scientists who deploy and operate models.', 'Former DP-100 candidates moving to the new exam.', 'Platform engineers supporting AI teams.', 'AI-103 holders who want to cover operations.'],
+    'the model lifecycle, the largest skill area',
+    [f'Microsoft: {a("https://learn.microsoft.com/credentials/certifications/exams/ai-300/", "AI-300 exam page")} · {a("https://learn.microsoft.com/training/courses/ai-300t00", "course AI-300T00")} · {a("https://aka.ms/examdemo", "exam sandbox")}',
+     f'Team Academy: {a(f"{STORE}/products/data-science-and-machine-learning-dev-ops", "Certified Data Scientist – Machine Learning")} · {TA_AI}',
+     f'More simulators: {R_AI103} · {R_PMLE} · {R_DP700}'],
+    [('How many questions are on the AI-300 exam, and how long is it?', 'Microsoft does not publish the exact number; it says most exams have 40–60 questions. AI-300 lasts 100 minutes, or 120 minutes if it includes labs. The simulator has 50 questions in 100 minutes.'),
+     ('Did AI-300 replace DP-100?', 'Yes. DP-100 (Azure Data Scientist Associate) retired on 1 June 2026. AI-300 leads to the Machine Learning Operations Engineer Associate certification.'),
+     ('What is the passing score for AI-300?', 'Microsoft uses a scaled score, and 700 or more passes.'),
+     ('Does AI-300 cover generative AI as well as classic ML?', 'Yes. About half covers MLOps with Azure Machine Learning, and the rest covers GenAIOps, evaluation and optimization with Microsoft Foundry.'),
+     REAL_FAQ('AI-300'), ACCESS_FAQ('AI-300')], 50, 100)
+
+AB730 = ms_ai_page(
+    'ab-730', 'AB-730', 'AB-730-SIM', 'AB-730 Exam Simulator',
+    'AB-730 Exam Simulator – 45-Question Mock Exam | Team Academy',
+    'Practise for the AB-730 AI Business Professional exam: 45 original questions on Copilot prompts, content, meetings, agents and Cowork. 90-day access.',
+    'AB-730 Exam Simulator by Team Academy: 45 questions, 45 minutes',
+    'Exam AB-730: AI Business Professional',
+    ['AB-730 leads to the <b>Microsoft Certified: AI Business Professional</b> certification. The simulator follows the skills measured as of 11 January 2027, when Microsoft renamed the product Microsoft Copilot and added Copilot Cowork.',
+     'You answer <b>45 original questions in 45 minutes</b> on generative AI fundamentals, prompts and chats, business content and meetings, prebuilt agents and Copilot Cowork. Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', 'Not published; Microsoft says most exams have 40–60 questions', '45 original questions'], ['Time', 'Not shown on the certification page; confirm when you register', '45 minutes, with a countdown clock'],
+     ['Skill areas', 'Generative AI fundamentals 25–30% · Prompts and chats 20–25% · Business content and collaboration 20–25% · Agents 20–25%', '13 · 11 · 11 · 10 questions'],
+     ['Question types', 'Microsoft does not announce formats in advance; its exam sandbox shows multiple choice, drag and drop, hot area and other formats.', 'Multiple choice, drag and drop, drop-down, ordering, matching and yes/no'], MS_WHERE],
+    '<p>AB-730 is the exam for <b>Microsoft Certified: AI Business Professional</b>, a beginner-level certification for business users who work with Microsoft Copilot every day. '
+    'From 11 January 2027 the English exam uses the name Microsoft Copilot and includes Copilot Cowork.</p>'
+    f'<p>Microsoft reports a scaled score, and 700 or more passes. {MS_RETAKE_TXT}</p>',
+    [['Understand generative AI fundamentals', '25–30%', '13', 'How Copilot protects data, Work IQ and other context, choosing Copilot Chat, agents or Cowork, and risks such as inaccuracy, prompt injection and over-reliance'],
+     ['Manage prompts and chats by using Microsoft Copilot', '20–25%', '11', 'Effective prompts, model choice, referencing sources, saving, scheduling and sharing prompts, memory, custom instructions, chat history and Notebooks'],
+     ['Manage business content and collaboration by using Microsoft Copilot', '20–25%', '11', 'Connectors, content across Word, Excel, PowerPoint and Outlook, images, validating output, meeting preparation, Facilitator, catch-up, intelligent recap and Copilot Pages'],
+     ['Drive business outcomes by using agents', '20–25%', '10', 'Researcher and Analyst, prebuilt versus custom agents, filtering chats by agent, and delegating work to Copilot Cowork with skills and approvals']],
+    'https://learn.microsoft.com/credentials/certifications/resources/study-guides/ab-730', 'multiple choice, drag and drop, drop-down (hot area), ordering, matching and yes/no statements', None,
+    ['Business users who use Microsoft Copilot at work.', 'Managers and team leads driving Copilot adoption.', 'Assistants, coordinators and analysts who want a recognized AI credential.', 'Team Academy Microsoft Copilot course participants.'],
+    'generative AI fundamentals and responsible use, the largest skill area',
+    [f'Microsoft: {a("https://learn.microsoft.com/credentials/certifications/ai-business-professional/", "AI Business Professional certification page")} · {a("https://learn.microsoft.com/credentials/certifications/resources/study-guides/ab-730", "AB-730 study guide")}',
+     f'Team Academy: {a(f"{STORE}/products/microsoft-copilot", "Microsoft Copilot – AI Business Practitioner training")} · {TA_AI}',
+     f'More simulators: {R_AI901} · {R_PL900} · {R_CPMAI}'],
+    [('How long is the AB-730 exam?', 'Microsoft does not show the duration on the certification page, so confirm it when you register. The simulator gives you 45 minutes for 45 questions.'),
+     ('What changed in AB-730 on 11 January 2027?', 'The English exam uses the new product name, Microsoft Copilot, and adds Copilot Cowork. The skill-area weights did not change.'),
+     ('What is the passing score for AB-730?', 'Microsoft uses a scaled score, and 700 or more passes.'),
+     ('Do I need technical skills for AB-730?', 'No. AB-730 is for business users and focuses on using Copilot, agents and Cowork safely and effectively in daily work.'),
+     REAL_FAQ('AB-730'), ACCESS_FAQ('AB-730')], 45, 45)
+
+AIF_PAGE = 'https://aws.amazon.com/certification/certified-ai-practitioner/'
+AIF_GUIDE = 'https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html'
+AIF = dict(
+    key='aws-aif-c01', short='AIF-C01', handle='aws-aif-c01-exam-simulator', sku='AIF-C01-SIM', title='AWS AI Practitioner (AIF-C01) Exam Simulator',
+    seo_title='AWS AI Practitioner (AIF-C01) Exam Simulator | Team Academy',
+    seo_desc='Practise for the AWS Certified AI Practitioner (AIF-C01) exam: 65 original questions in 90 minutes across all five domains. 90-day online access.',
+    alt='AWS AI Practitioner (AIF-C01) Exam Simulator by Team Academy: 65 questions, 90 minutes',
+    intro=[
+        'The <b>AWS AI Practitioner (AIF-C01) Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>AWS Certified AI Practitioner</b> certification. '
+        'You answer <b>65 original multiple-choice and multiple-response questions in 90 minutes</b>, as in the real exam, weighted by the five official content domains.',
+        'The questions cover AI and ML basics, generative AI, Amazon Bedrock, RAG, prompt engineering, responsible AI, security and governance on AWS. '
+        'Every question has an explanation, and your score report shows each domain. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='AWS AI Practitioner Exam Simulator at a glance: how it compares with the real AIF-C01 exam',
+    glance=[
+        ['Questions', '65 questions: 50 scored and 15 unscored', '65 original questions, all scored'],
+        ['Time', '90 minutes', '90 minutes, with a countdown clock'],
+        ['Domains', 'Fundamentals of AI and ML 20% · Fundamentals of GenAI 24% · Applications of Foundation Models 28% · Responsible AI 14% · Security, Compliance and Governance 14%', 'Same weighting: 13 · 16 · 18 · 9 · 9 questions'],
+        ['Question types', 'Multiple choice and multiple response', 'Multiple choice and multiple response'],
+        ['Where', 'Pearson VUE test centre or online proctored', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the AWS Certified AI Practitioner certification',
+         '<p>AWS Certified AI Practitioner (AIF-C01) validates a foundational understanding of AI, machine learning and generative AI concepts and of the AWS services that support them. It is for people in any role, not only engineers.</p>'
+         f'<p>AWS reports a scaled score from 100 to 1,000, and 700 or more passes. After a failed attempt you wait 14 days before retaking. See the {a(AIF_PAGE, "official AWS AI Practitioner page")}.</p>'),
+        ('AIF-C01 content domains covered',
+         skills_table([
+             ['Fundamentals of AI and ML', '20%', '13', 'AI, ML and deep learning, learning types, inference types, ML lifecycle, metrics and AWS AI services such as Transcribe, Comprehend, Translate and Polly'],
+             ['Fundamentals of Generative AI', '24%', '16', 'Tokens, embeddings, transformers, multimodal and diffusion models, capabilities and limits, business value, Amazon Bedrock, SageMaker JumpStart and Amazon Q'],
+             ['Applications of Foundation Models', '28%', '18', 'Model selection, inference parameters, RAG with Knowledge Bases, vector stores, agents, prompt engineering, fine-tuning and evaluation metrics'],
+             ['Guidelines for Responsible AI', '14%', '9', 'Fairness, Guardrails, legal risks, bias and variance, SageMaker Clarify, Amazon A2I, Model Cards and explainability'],
+             ['Security, Compliance, and Governance for AI Solutions', '14%', '9', 'IAM, encryption, Macie, PrivateLink, shared responsibility, lineage, CloudTrail, Audit Manager, Artifact and Config'],
+         ])
+         + f'<p>See the {a(AIF_GUIDE, "official AIF-C01 exam guide")} for the task statements in each domain.</p>'),
+        ('Simulator features', sim_features(65, 90, 'multiple choice and multiple response (choose two)')),
+        ('Who this AIF-C01 simulator is for',
+         ul(['Business, sales and project professionals who work with AI on AWS.', 'IT professionals starting with AWS AI and generative AI services.', 'AWS Cloud Practitioners adding AI to their skills.', 'Anyone preparing for associate-level AWS AI certifications.'])),
+        ('How the simulator helps you prepare', prep(65, 90, 'applications of foundation models, the largest domain')),
+        ('How to get access after purchase', ACCESS_STEPS('AWS AI Practitioner (AIF-C01)')),
+        ('Official AWS resources and related Team Academy programmes',
+         ul([f'AWS: {a(AIF_PAGE, "AWS Certified AI Practitioner page")} · {a(AIF_GUIDE, "AIF-C01 exam guide")}',
+             f'Team Academy: {a(f"{STORE}/products/generative-ai-for-cxos-business-leaders", "Generative AI for CXOs & Business Leaders")} · {TA_AI}',
+             f'More simulators: {R_GAIL} · {R_AI901} · {R_CPMAI}'])),
+    ],
+    notice=NOTICE_AWS,
+    faqs=[
+        ('How many questions are on the AWS AI Practitioner exam, and how long is it?',
+         'The AIF-C01 exam has 65 questions (50 scored and 15 unscored) in 90 minutes. The simulator uses the same number of questions and time, and every question is scored.'),
+        ('What is the passing score for AIF-C01?', 'AWS uses a scaled score from 100 to 1,000; 700 or more passes.'),
+        ('What question types are on the exam?', 'Multiple choice (one correct answer) and multiple response (two or more correct answers). Unanswered questions count as wrong, and there is no penalty for guessing.'),
+        ('What are the AIF-C01 domains?', 'Fundamentals of AI and ML (20%), Fundamentals of GenAI (24%), Applications of Foundation Models (28%), Guidelines for Responsible AI (14%) and Security, Compliance, and Governance for AI Solutions (14%).'),
+        ('How soon can I retake the exam if I fail?', 'AWS requires a 14-day wait after a failed attempt.'),
+        ('Are these real AWS exam questions?', 'No. All questions are original practice questions written by Team Academy from the official exam guide.'),
+        ('How do I access the simulator after I buy it?', 'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+GAIL_PAGE = 'https://cloud.google.com/learn/certification/generative-ai-leader'
+GAIL_GUIDE = 'https://services.google.com/fh/files/misc/generative_ai_leader_exam_guide_english.pdf'
+GAIL = dict(
+    key='google-generative-ai-leader', short='Generative AI Leader', handle='google-generative-ai-leader-exam-simulator', sku='GENAI-LEADER-SIM', title='Google Generative AI Leader Exam Simulator',
+    seo_title='Google Generative AI Leader Exam Simulator | Team Academy',
+    seo_desc='Practise for the Google Cloud Generative AI Leader exam: 50 original questions in 90 minutes on gen AI, Gemini and Google Cloud offerings. 90-day access.',
+    alt='Google Generative AI Leader Exam Simulator by Team Academy: 50 questions, 90 minutes',
+    intro=[
+        'The <b>Google Generative AI Leader Exam Simulator</b> by Team Academy is a timed practice exam for the <b>Google Cloud Certified Generative AI Leader</b> certification. '
+        'You answer <b>50 original multiple-choice questions in 90 minutes</b> across the four sections of the official exam guide.',
+        'The questions cover gen AI fundamentals, Google models such as Gemini, Gemma, Imagen and Veo, Gemini Enterprise and other Google Cloud offerings, prompting and grounding techniques, '
+        'and business strategy, security and responsible AI. Every question has an explanation. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='Generative AI Leader Exam Simulator at a glance: how it compares with the real exam',
+    glance=[
+        ['Questions', '50–60 multiple-choice questions', '50 original multiple-choice questions'],
+        ['Time', '90 minutes', '90 minutes, with a countdown clock'],
+        ['Sections', "Fundamentals of gen AI ~30% · Google Cloud's gen AI offerings ~35% · Techniques to improve output ~20% · Business strategies ~15%", '15 · 18 · 10 · 7 questions'],
+        ['Breaks', 'No breaks on online-proctored exams', 'No scheduled break'],
+        ['Where', 'Online proctored or at a test centre', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the Generative AI Leader certification',
+         '<p>The Google Cloud Certified Generative AI Leader certification is for professionals in any role, with or without hands-on technical experience, who shape how their organization uses generative AI. '
+         'The certification is valid for three years.</p>'
+         f'<p>Results are pass or fail. After a failed attempt you wait at least 14 days, with up to ten attempts in a year. See the {a(GAIL_PAGE, "official Generative AI Leader page")}.</p>'),
+        ('Exam sections covered',
+         skills_table([
+             ['Fundamentals of gen AI', '~30%', '15', 'Core concepts, ML approaches, data types and quality, the layers of the gen AI landscape and Google models: Gemini, Gemma, Imagen and Veo'],
+             ["Google Cloud's gen AI offerings", '~35%', '18', 'Google Cloud strengths, Gemini app, Gemini Enterprise, Gemini for Google Workspace, Agent Search, Customer Engagement Suite, Model Garden, AutoML, RAG APIs and agent tooling'],
+             ['Techniques to improve gen AI model output', '~20%', '10', 'Model limitations, human in the loop, prompting techniques, ReAct, grounding with first-party data and Google Search, and sampling settings'],
+             ['Business strategies for a successful gen AI solution', '~15%', '7', 'Choosing and measuring solutions, the Secure AI Framework (SAIF), Google Cloud security tools, privacy and responsible AI'],
+         ], 'Section')
+         + f'<p>See the {a(GAIL_GUIDE, "official exam guide (PDF)")} for every topic.</p>'),
+        ('Simulator features', sim_features(50, 90, 'multiple choice, using the product names in the current exam guide')),
+        ('Who this Generative AI Leader simulator is for',
+         ul(['Business leaders, managers and consultants guiding gen AI adoption.', 'Product, marketing and operations professionals working with gen AI.', 'Sales and customer-facing teams at Google Cloud partners.', 'Anyone who wants a non-technical gen AI credential.'])),
+        ('How the simulator helps you prepare', prep(50, 90, "Google Cloud's offerings, the largest section, where product names matter")),
+        ('How to get access after purchase', ACCESS_STEPS('Google Generative AI Leader')),
+        ('Official Google Cloud resources and related Team Academy programmes',
+         ul([f'Google Cloud: {a(GAIL_PAGE, "Generative AI Leader certification page")} · {a(GAIL_GUIDE, "exam guide (PDF)")}',
+             f'Team Academy: {a(f"{STORE}/products/generative-ai-for-cxos-business-leaders", "Generative AI for CXOs & Business Leaders")} · {TA_AI}',
+             f'More simulators: {R_AIF} · {R_AB730} · {R_PMLE}'])),
+    ],
+    notice=NOTICE_GOOGLE,
+    faqs=[
+        ('How many questions are on the Generative AI Leader exam, and how long is it?', 'The exam has 50 to 60 multiple-choice questions in 90 minutes. The simulator has 50 questions in 90 minutes.'),
+        ('Do I need technical experience for this certification?', 'No. It is designed for anyone in any job role, with or without hands-on technical experience.'),
+        ('What does the exam cover?', "Fundamentals of gen AI (~30%), Google Cloud's gen AI offerings (~35%), techniques to improve gen AI model output (~20%) and business strategies for a successful gen AI solution (~15%)."),
+        ('How long is the certification valid?', 'Three years.'),
+        ('Can I take a break during the exam?', 'Breaks are not allowed on online-proctored exams.'),
+        ('Are these real Google Cloud exam questions?', 'No. All questions are original practice questions written by Team Academy from the official exam guide.'),
+        ('How do I access the simulator after I buy it?', 'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+PMLE_PAGE = 'https://cloud.google.com/learn/certification/machine-learning-engineer'
+PMLE_GUIDE = 'https://services.google.com/fh/files/misc/professional_machine_learning_engineer_exam_guide_english_new.pdf'
+PMLE = dict(
+    key='google-pmle', short='Professional ML Engineer', handle='google-pmle-exam-simulator', sku='PMLE-SIM', title='Google Professional ML Engineer Exam Simulator',
+    seo_title='Google ML Engineer (PMLE) Exam Simulator | Team Academy',
+    seo_desc='Practise for the Google Cloud Professional ML Engineer exam: 50 original questions in 2 hours on the June 2026 guide and Agent Platform. 90-day access.',
+    alt='Google Professional ML Engineer Exam Simulator by Team Academy: 50 questions, 120 minutes',
+    intro=[
+        'The <b>Google Professional ML Engineer Exam Simulator</b> by Team Academy is a timed practice exam for the <b>Google Cloud Certified Professional Machine Learning Engineer</b> certification, '
+        'built on the exam guide as of 1 June 2026, which moved from Vertex AI to <b>Gemini Enterprise Agent Platform</b>.',
+        'You answer <b>50 original multiple-choice and multiple-select questions in 120 minutes</b> across all six sections: low-code AI, data and model collaboration, scaling, serving, pipelines and monitoring. '
+        'Every question has an explanation. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='Professional ML Engineer Exam Simulator at a glance: how it compares with the real exam',
+    glance=[
+        ['Questions', '50–60 multiple-choice and multiple-select questions', '50 original questions'],
+        ['Time', '2 hours', '120 minutes, with a countdown clock'],
+        ['Sections', 'Low-code AI ~13% · Collaborating on data and models ~16% · Scaling prototypes ~21% · Serving and scaling ~20% · Pipelines ~18% · Monitoring ~13%', '6 · 8 · 11 · 10 · 9 · 6 questions'],
+        ['Breaks', 'No breaks on online-proctored exams', 'No scheduled break'],
+        ['Where', 'Online proctored or at a test centre', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the Professional Machine Learning Engineer certification',
+         '<p>The Professional Machine Learning Engineer certification shows that you can build, evaluate, productionize and optimize AI solutions on Google Cloud. The exam guide dated 1 June 2026 '
+         'reflects the move from Vertex AI to Gemini Enterprise Agent Platform. The exam does not directly test coding, but you should be able to read short Python and SQL snippets.</p>'
+         f'<p>Results are pass or fail. Retakes: 14 days after a first failed attempt, 60 days after a second and 365 days after a third, with up to four attempts in two years. See the {a(PMLE_PAGE, "official certification page")}.</p>'),
+        ('Exam sections covered',
+         skills_table([
+             ['Architecting low-code AI solutions', '~13%', '6', 'BigQuery ML, Agent Platform AutoML, industry APIs such as Document AI, and optimizing Gemini apps'],
+             ['Collaborating within and across teams to manage data and models', '~16%', '8', 'Preprocessing tools, Feature Store, PII protection, Colab Enterprise and Workbench, Model Garden, experiments, lineage and LLM-as-a-judge'],
+             ['Scaling prototypes into ML models', '~21%', '11', 'Model and product choice, interpretability, training data, custom training, troubleshooting, hyperparameter tuning, fine-tuning and hardware'],
+             ['Serving and scaling models', '~20%', '10', 'Batch and online prediction, custom containers, Model Registry, traffic splits, Feature Store serving, private endpoints, edge, autoscaling and Cloud Run'],
+             ['Automating and orchestrating ML pipelines', '~18%', '9', 'Agent Platform Pipelines, Managed Service for Apache Airflow, Ray, data and model validation, training-serving consistency, retraining and Cloud Build'],
+             ['Monitoring AI solutions', '~13%', '6', 'Model Armor, bias monitoring, feature attributions, Model Monitoring, skew and drift, and gen AI evaluation'],
+         ], 'Section')
+         + f'<p>See the {a(PMLE_GUIDE, "official exam guide (PDF, June 2026)")} for every topic.</p>'),
+        ('Simulator features', sim_features(50, 120, 'multiple choice and multiple select (choose two)', 'Product names from the June 2026 exam guide (Gemini Enterprise Agent Platform).')),
+        ('Who this Professional ML Engineer simulator is for',
+         ul(['ML engineers and data scientists who build and deploy models on Google Cloud.', 'Engineers moving from Vertex AI-era study material to the new exam.', 'MLOps and platform engineers supporting AI teams.', 'Professionals with Google Cloud experience aiming for a professional-level AI certification.'])),
+        ('How the simulator helps you prepare', prep(50, 120, 'scaling and serving models, which together are about 40% of the exam')),
+        ('How to get access after purchase', ACCESS_STEPS('Google Professional ML Engineer')),
+        ('Official Google Cloud resources and related Team Academy programmes',
+         ul([f'Google Cloud: {a(PMLE_PAGE, "Professional Machine Learning Engineer certification page")} · {a(PMLE_GUIDE, "exam guide (PDF, June 2026)")}',
+             f'Team Academy: {a(f"{STORE}/products/data-science-and-machine-learning-dev-ops", "Certified Data Scientist – Machine Learning")} · {TA_AI}',
+             f'More simulators: {R_GAIL} · {R_AI300} · {R_AIF}'])),
+    ],
+    notice=NOTICE_GOOGLE,
+    faqs=[
+        ('How many questions are on the Professional ML Engineer exam, and how long is it?', 'The exam has 50 to 60 multiple-choice and multiple-select questions in 2 hours. The simulator has 50 questions in 120 minutes.'),
+        ('What changed in the June 2026 exam guide?', 'The exam now uses Gemini Enterprise Agent Platform (previously Vertex AI) product names, reflects updates to Google Cloud data and analytics products, and prioritizes Google Cloud native solutions.'),
+        ('Does the exam test coding?', 'Not directly. Minimum Python and SQL skills are enough to read the code snippets that appear in some questions.'),
+        ('What is the retake policy?', 'You can retake 14 days after a first failed attempt, 60 days after a second and 365 days after a third, with up to four attempts in two years.'),
+        ('Can I take a break during the exam?', 'Breaks are not allowed on online-proctored exams.'),
+        ('Are these real Google Cloud exam questions?', 'No. All questions are original practice questions written by Team Academy from the official exam guide.'),
+        ('How do I access the simulator after I buy it?', 'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}

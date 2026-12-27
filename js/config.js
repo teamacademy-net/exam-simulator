@@ -42,9 +42,17 @@ window.APP_CONFIG = {
     { examId: 'dp-700-exam-simulator', title: 'DP-700 Exam Simulator', url: 'https://teamacademy.qa/products/dp-700-exam-simulator' },
     { examId: 'dp-900-exam-simulator', title: 'DP-900 Exam Simulator', url: 'https://teamacademy.qa/products/dp-900-exam-simulator' },
     { examId: 'pl-900-exam-simulator', title: 'PL-900 Exam Simulator', url: 'https://teamacademy.qa/products/pl-900-exam-simulator' },
-    { examId: 'mo-210-exam-simulator', title: 'MO-210 Exam Simulator', url: 'https://teamacademy.qa/products/mo-210-exam-simulator' }
+    { examId: 'mo-210-exam-simulator', title: 'MO-210 Exam Simulator', url: 'https://teamacademy.qa/products/mo-210-exam-simulator' },
+    { examId: 'pmi-cpmai-exam-simulator', title: 'PMI-CPMAI™ Exam Simulator', url: 'https://teamacademy.qa/products/pmi-cpmai-exam-simulator' },
+    { examId: 'ai-901-exam-simulator', title: 'AI-901 Exam Simulator', url: 'https://teamacademy.qa/products/ai-901-exam-simulator' },
+    { examId: 'ai-103-exam-simulator', title: 'AI-103 Exam Simulator', url: 'https://teamacademy.qa/products/ai-103-exam-simulator' },
+    { examId: 'ai-300-exam-simulator', title: 'AI-300 Exam Simulator', url: 'https://teamacademy.qa/products/ai-300-exam-simulator' },
+    { examId: 'ab-730-exam-simulator', title: 'AB-730 Exam Simulator', url: 'https://teamacademy.qa/products/ab-730-exam-simulator' },
+    { examId: 'aws-aif-c01-exam-simulator', title: 'AWS AI Practitioner (AIF-C01) Exam Simulator', url: 'https://teamacademy.qa/products/aws-aif-c01-exam-simulator' },
+    { examId: 'google-generative-ai-leader-exam-simulator', title: 'Google Generative AI Leader Exam Simulator', url: 'https://teamacademy.qa/products/google-generative-ai-leader-exam-simulator' },
+    { examId: 'google-pmle-exam-simulator', title: 'Google Professional ML Engineer Exam Simulator', url: 'https://teamacademy.qa/products/google-pmle-exam-simulator' }
   ],
-  trademarkNote: 'PMP®, CAPM®, PMI-ACP®, PgMP®, PMI-RMP®, PMI-PBA® and PMI® are registered marks of the Project Management Institute, Inc. ITIL® is a registered trademark of the PeopleCert group. CBAP®, BABOK® and IIBA® are registered trademarks, and ECBA™ is a trademark, of the International Institute of Business Analysis. Microsoft, Power BI, Microsoft Fabric, Azure, Power Platform and Excel are trademarks of the Microsoft group of companies.',
+  trademarkNote: 'PMP®, CAPM®, PMI-ACP®, PgMP®, PMI-RMP®, PMI-PBA® and PMI® are registered marks of the Project Management Institute, Inc.; PMI-CPMAI™ is a mark of the Project Management Institute, Inc. ITIL® is a registered trademark of the PeopleCert group. CBAP®, BABOK® and IIBA® are registered trademarks, and ECBA™ is a trademark, of the International Institute of Business Analysis. Microsoft, Power BI, Microsoft Fabric, Azure, Power Platform, Microsoft Foundry, Copilot and Excel are trademarks of the Microsoft group of companies. AWS and Amazon Bedrock are trademarks of Amazon.com, Inc. or its affiliates. Google Cloud and Gemini are trademarks of Google LLC.',
 
   // Show the two sample exams (PMP-style and Agile) from the /exams folder?
   // Set to false once your own exams are uploaded on the Admin page.
