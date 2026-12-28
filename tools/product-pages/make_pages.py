@@ -2324,7 +2324,91 @@ CISSP = gen_page(
      ACCESS_FAQ2('CISSP Exam Simulator')])
 
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP]
+# ---------------- Healthcare Quality: CPHQ, CPPS
+RELATED += [a(f'{STORE}/products/cphq-exam-simulator', 'CPHQ Exam Simulator'), a(f'{STORE}/products/cpps-exam-simulator', 'CPPS Exam Simulator')]
+R_CPHQ, R_CPPS = RELATED[31:33]
+CPHQ_PAGE = 'https://www.nahq.org/credentials/cphq-certified-professional-in-healthcare-quality/'
+CPHQ_HB = 'https://cdn.nahq.org/wp-content/uploads/2024/11/2026-Intl-handbook_V.2026.9.pdf'
+CPPS_PAGE = 'https://www.ihi.org/learn/certifications/cpps/examination'
+CPPS_HB = 'https://forms.ihi.org/hubfs/CPPS%20Candidate%20Handbook%202024.pdf'
+TA_CPPS = a(f'{STORE}/products/certified-professional-in-patient-safety', 'CPPS Exam Preparation programme')
+
+CPHQ = gen_page(
+    'cphq', 'CPHQ', 'cphq-exam-simulator', 'CPHQ-SIM', 'CPHQ Exam Simulator',
+    'CPHQ Exam Simulator – 140 Questions | Team Academy',
+    'Practise for the NAHQ CPHQ exam: 140 original questions in 3 hours, weighted like the official content outline, with explanations. 90-day online access.',
+    'CPHQ Exam Simulator by Team Academy: 140 questions, 3 hours',
+    ['The <b>CPHQ Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>Certified Professional in Healthcare Quality (CPHQ)</b> certification from NAHQ. '
+     'You answer <b>140 original multiple-choice questions in 3 hours</b>, as in the real exam, weighted like the official content outline.',
+     'Questions cover quality leadership, performance and process improvement, population health and care transitions, health data analytics, patient safety, '
+     'quality review and accountability, and regulatory and accreditation work. Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', '140 multiple-choice questions: 125 scored and 15 unscored', '140 original questions, all scored'], ['Time', '3 hours', '3 hours, with a countdown clock'],
+     ['Content areas', 'Leadership 19 · Process improvement 27 · Population health 11 · Data analytics 26 · Patient safety 18 · Quality review 16 · Regulatory 8 (scored items)', 'Same balance, scaled to 140 questions'],
+     ['Passing score', 'Scaled 200 to 800; 600 to pass', 'Explanations and a score report by area'], ['Where', 'PSI test centre or PSI remote proctoring', WHERE_TA]],
+    'About the CPHQ certification',
+    '<p>CPHQ is the international certification for healthcare quality professionals, awarded by the National Association for Healthcare Quality (NAHQ). '
+    'It covers the competencies quality leaders use every day, from improvement methods and data analysis to patient safety and accreditation.</p>'
+    f'<p>NAHQ reports a scaled score from 200 to 800, and 600 passes. At a test centre you may take breaks, but the time is not added back. Candidates may test up to three times in 365 days. '
+    f'See the {a(CPHQ_PAGE, "official NAHQ CPHQ page")} and the {a(CPHQ_HB, "international candidate handbook (PDF)")}.</p>',
+    [['Quality Leadership and Integration', '15%', '21', 'Strategy, governance, culture, change management, stakeholders, quality plans and the IOM aims'],
+     ['Performance and Process Improvement', '22%', '30', 'PDSA, Lean, Six Sigma, improvement tools, teams, project charters and sustaining gains'],
+     ['Population Health and Care Transitions', '9%', '13', 'Social determinants, care coordination, transitions, readmissions, equity and prevention'],
+     ['Health Data Analytics', '21%', '29', 'Measure design, statistics, control and run charts, risk adjustment, sampling and dashboards'],
+     ['Patient Safety', '14%', '20', 'Just culture, RCA, FMEA, high reliability, communication tools and safety practices'],
+     ['Quality Review and Accountability', '13%', '18', 'Credentialing, peer review, utilization management, value-based payment and public reporting'],
+     ['Regulatory and Accreditation', '6%', '9', 'Accreditation, survey readiness, tracers, corrective action plans and licensing']],
+    '<p>Percentages are based on the scored items in the CPHQ content outline.</p>',
+    'multiple choice (A to D)', None, 'Who this CPHQ simulator is for',
+    ['Quality, patient safety and accreditation professionals.', 'Nurses, physicians and allied health staff moving into quality roles.', 'Hospital managers responsible for performance improvement.', 'Healthcare professionals in the Gulf region preparing for CPHQ.'],
+    'process improvement and health data analytics, which together make up about 40% of the exam', 140, 180, 'CPHQ',
+    'Official NAHQ resources and related Team Academy simulators',
+    [f'NAHQ: {a(CPHQ_PAGE, "CPHQ certification page")} · {a(CPHQ_HB, "international candidate handbook (PDF)")}', f'More simulators: {R_CPPS} · {RELATED[5]} · {RELATED[0]}'],
+    ('CPHQ® and Certified Professional in Healthcare Quality® are registered marks of the National Association for Healthcare Quality (NAHQ). All questions in Team Academy exam simulators are original practice questions '
+     'written by Team Academy from the published content outline; none are taken from an NAHQ exam. Team Academy simulators are independent practice products, not official NAHQ exams.'),
+    [('How many questions are on the CPHQ exam, and how long is it?', 'The CPHQ exam has 140 multiple-choice questions, 125 scored and 15 unscored, in 3 hours. The simulator uses the same number of questions and time.'),
+     ('What is the passing score for CPHQ?', 'NAHQ uses a scaled score from 200 to 800, and 600 passes.'),
+     ('Can I take breaks during the exam?', 'At a test centre you may take breaks, but the time is not added back. Online candidates may not take breaks without an approved accommodation.'),
+     ('How many times can I take the CPHQ exam?', 'Up to three attempts in 365 days. After a third unsuccessful attempt, you wait 365 days.'),
+     ('Are these real NAHQ exam questions?', 'No. All questions are original practice questions written by Team Academy from the published content outline.'),
+     ACCESS_FAQ2('CPHQ Exam Simulator')])
+
+CPPS = gen_page(
+    'cpps', 'CPPS', 'cpps-exam-simulator', 'CPPS-SIM', 'CPPS Exam Simulator',
+    'CPPS Exam Simulator – 120 Questions | Team Academy',
+    'Practise for the CPPS patient safety exam: 120 original questions in 2.5 hours across the four domains of the current outline, with explanations. 90-day access.',
+    'CPPS Exam Simulator by Team Academy: 120 questions, 150 minutes',
+    ['The <b>CPPS Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>Certified Professional in Patient Safety (CPPS)</b> certification from IHI. '
+     'You answer <b>120 original multiple-choice questions in 150 minutes</b>, as in the real exam, across the four domains of the current content outline.',
+     'Most questions are application and analysis scenarios on safety culture, systems thinking and human factors, safety risks and responses, and measuring and improving safety. '
+     'Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', '120 multiple-choice questions: 100 scored and 20 unscored', '120 original questions, all scored'], ['Time', '2.5 hours (150 minutes), no breaks', '150 minutes, with a countdown clock'],
+     ['Domains', 'Culture · Systems Thinking, Human Factors Engineering and Design · Safety Risks and Responses · Performance Measurement, Analysis, Improvement and Monitoring', '30 questions in each domain'],
+     ['Passing score', 'Pass/fail, set by the Angoff method; numeric pass mark not published', 'Explanations and a score report by domain'], ['Where', 'PSI test centre or live remote online proctoring', WHERE_TA]],
+    'About the CPPS certification',
+    '<p>CPPS shows that a professional has the knowledge and skills to lead patient safety work in any care setting. It is offered through IHI, and the current content outline applies to exams from 12 November 2024. '
+    'Most questions test application and analysis rather than recall.</p>'
+    f'<p>Results are pass or fail. If you do not pass, you wait 30 days to reapply, with up to three attempts in a year. See the {a(CPPS_PAGE, "official CPPS examination page")} and the {a(CPPS_HB, "candidate handbook (PDF)")}.</p>',
+    [['Culture', '25%', '30', 'Just culture, psychological safety, leadership, speaking up, disclosure, support for clinicians and patient engagement'],
+     ['Systems Thinking, Human Factors Engineering and Design', '25%', '30', 'Error types, design and forcing functions, usability, alarms and alerts, cognitive bias and Safety-II'],
+     ['Safety Risks and Responses', '25%', '30', 'High-alert medications, falls, infections, deterioration, safety alerts, investigations and responding to harm'],
+     ['Performance Measurement, Analysis, Improvement and Monitoring', '25%', '30', 'Safety measures, trigger tools, control charts, improvement methods and sustaining results']],
+    '<p>IHI does not publish domain weights, so the simulator gives each domain an equal share.</p>',
+    'multiple choice (A to D), mostly scenario-based', None, 'Who this CPPS simulator is for',
+    ['Patient safety officers and risk managers.', 'Nurses, physicians and pharmacists leading safety work.', 'Quality and accreditation staff.', 'Participants in the Team Academy CPPS preparation programme.'],
+    'applying safety principles to scenarios, because most CPPS questions test application and analysis', 120, 150, 'CPPS',
+    'Official IHI resources and related Team Academy programmes',
+    [f'IHI: {a(CPPS_PAGE, "CPPS examination page")} · {a(CPPS_HB, "candidate handbook (PDF)")}', f'Team Academy: {TA_CPPS}', f'More simulators: {R_CPHQ} · {RELATED[5]} · {R_ITIL4}'],
+    ('CPPS™ and Certified Professional in Patient Safety™ are marks of the Institute for Healthcare Improvement (IHI). All questions in Team Academy exam simulators are original practice questions '
+     'written by Team Academy from the published content outline; none are taken from an IHI exam. Team Academy simulators are independent practice products, not official IHI exams.'),
+    [('How many questions are on the CPPS exam, and how long is it?', 'The CPPS exam has 120 multiple-choice questions, 100 scored and 20 unscored, in 2.5 hours, with no breaks. The simulator uses the same number of questions and time.'),
+     ('What is the passing score for CPPS?', 'The exam is pass/fail. The passing score is set by the Angoff method and is not published as a number.'),
+     ('What are the CPPS domains?', 'Culture; Systems Thinking, Human Factors Engineering and Design; Safety Risks and Responses; and Performance Measurement, Analysis, Improvement and Monitoring.'),
+     ('What happens if I do not pass?', 'You wait 30 days and reapply, with up to three attempts in one year.'),
+     ('Are these real IHI exam questions?', 'No. All questions are original practice questions written by Team Academy from the published content outline.'),
+     ACCESS_FAQ2('CPPS Exam Simulator')])
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP, CPHQ, CPPS]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
