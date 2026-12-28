@@ -2646,7 +2646,58 @@ ISO31000LRM = pecb_page(
     ('Does it repeat questions from the Risk Manager simulator?', 'No. The two simulators use separate question banks, so you can use both.'))
 
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP, CPHQ, CPPS, CFM, ISO9001LA, ISO45001LA, ISO14001LA, ISO27001LI, ISO42001LI, ISO31000RM, ISO31000LRM]
+# ---------------- Project Scheduling: Oracle Primavera P6 EPPM (1Z0-1129)
+RELATED += [a(f'{STORE}/products/primavera-p6-1z0-1129-exam-simulator', 'Primavera P6 1Z0-1129 Exam Simulator')]
+R_P6 = RELATED[41]
+P6_EXAM = 'https://mylearn.oracle.com/ou/exam/primavera-p6-enterprise-project-portfolio-management-professional-1z0-1129/107076/143256/232803'
+P6_PATH = 'https://learn.oracle.com/ols/learning-path/p6-certification/37398/77601'
+P6_RULES = 'https://www.oracle.com/education/certification/guidelines/'
+TA_P6 = a(f'{STORE}/products/primavera-p6-course', 'Primavera P6 Project Planning & Controls course')
+
+P6 = gen_page(
+    'p6', 'Primavera P6', 'primavera-p6-1z0-1129-exam-simulator', 'P6-1Z0-1129-SIM', 'Primavera P6 1Z0-1129 Exam Simulator',
+    'Primavera P6 1Z0-1129 Exam Simulator | Team Academy',
+    'Practise for Oracle exam 1Z0-1129 (Primavera P6 EPPM Professional): 50 original questions in 90 minutes across all 19 topics, with explanations.',
+    'Primavera P6 1Z0-1129 Exam Simulator by Team Academy: 50 questions, 90 minutes',
+    ['The <b>Primavera P6 1Z0-1129 Exam Simulator</b> by Team Academy is a full-length, timed practice exam for Oracle\'s <b>Primavera P6 Enterprise Project Portfolio Management Professional</b> certification. '
+     'You answer <b>50 original multiple-choice questions in 90 minutes</b>, as in the real exam, across all 19 exam topics.',
+     'Questions cover the EPS and OBS, WBS, scheduling logic and float, constraints, calendars, resources and roles, leveling, baselines, updating and analysis, earned value, '
+     'duration types, percent complete, portfolios, risks and issues. Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', '50 multiple-choice questions, including some "choose two" items', '50 original questions, including "choose two" items'], ['Time', '90 minutes', '90 minutes, with a countdown clock'],
+     ['Topics', '19 topics, from navigation and scheduling to resources, baselines and portfolios', 'Every topic covered, 2 to 4 questions each'],
+     ['Passing score', 'Commonly published as 68%; check Oracle MyLearn before booking', 'Explanations and a score report by topic'], ['Where', 'Online with a proctor, booked through Oracle MyLearn', WHERE_TA]],
+    'About the Primavera P6 EPPM Professional certification',
+    '<p>Exam 1Z0-1129 leads to the Primavera P6 Enterprise Project Portfolio Management Certified Professional credential. It is for planners, schedulers and project controls staff who plan, '
+    'schedule and control projects in P6 EPPM.</p>'
+    f'<p>The exam is taken online and booked through Oracle MyLearn using an exam attempt. If you do not pass, Oracle\'s certification rules set a waiting period before a retake, and a passed exam cannot be retaken. '
+    f'See the {a(P6_EXAM, "Oracle MyLearn exam page")}, the {a(P6_PATH, "P6 certification learning path")} and the {a(P6_RULES, "Oracle certification program guidelines")}.</p>',
+    [['Overview and navigation', '–', '2', 'EPS, OBS and the P6 EPPM interface'], ['Developing a project', '–', '3', 'Activity types, data date and expenses'],
+     ['Creating a Work Breakdown Structure', '–', '3', 'WBS purpose, WBS Summary activities and planning structure'], ['Scheduling the project', '–', '4', 'Relationships, lags, forward and backward pass, total float and critical activities'],
+     ['Constraint types and applications', '–', '3', 'Start On or After, Finish On or Before and mandatory constraints'], ['Customizing activity views', '–', '2', 'Layouts and filters'],
+     ['Assigning roles and resources', '–', '3', 'Labor, nonlabor and material resources, roles and resource calendars'], ['Optimizing the project plan', '–', '3', 'Fast tracking, crashing and the critical path'],
+     ['Baselining the project plan', '–', '3', 'Project and user baselines and when to set them'], ['Analyzing the updated project', '–', '3', 'Variance, earned value and critical path review'],
+     ['Managing calendars', '–', '3', 'Global, project and resource calendars'], ['Updating the project using timesheets', '–', '2', 'Timesheet approval and Progress Spotlight'],
+     ['Managing allocation', '–', '2', 'Resource usage and overallocation'], ['Resource leveling', '–', '3', 'Leveling within float and leveling priorities'],
+     ['Managing dashboards and portfolios', '–', '2', 'Portfolios and dashboard portlets'], ['Managing multiple projects', '–', '3', 'External relationships, codes and reflection projects'],
+     ['Managing project risks and issues', '–', '2', 'Risk register and thresholds'], ['Using duration types', '–', '2', 'Fixed Units, Fixed Duration and Units/Time and others'],
+     ['Calculating percent complete', '–', '2', 'Duration, units and physical percent complete']],
+    '<p>Oracle does not publish topic weights, so the simulator spreads questions across all 19 topics.</p>',
+    'multiple choice (A to D), including "choose two"', None, 'Who this Primavera P6 simulator is for',
+    ['Planners and schedulers who use Primavera P6 EPPM.', 'Project controls engineers in construction, oil and gas and infrastructure.', 'Project managers who review P6 schedules.', 'Participants in Team Academy\'s Primavera P6 course.'],
+    'scheduling logic, float and constraints, because they underpin most other topics', 50, 90, 'Primavera P6 1Z0-1129',
+    'Official Oracle resources and related Team Academy programmes',
+    [f'Oracle: {a(P6_EXAM, "1Z0-1129 exam page")} · {a(P6_PATH, "P6 certification learning path")} · {a(P6_RULES, "certification program guidelines")}', f'Team Academy: {TA_P6}', f'More simulators: {RELATED[0]} · {RELATED[5]} · {R_RM}'],
+    ('Oracle and Primavera are registered trademarks of Oracle and/or its affiliates. All questions in Team Academy exam simulators are original practice questions written by Team Academy from the published exam topics; '
+     'none are taken from an Oracle exam. Team Academy simulators are independent practice products, not official Oracle exams.'),
+    [('How many questions are on the 1Z0-1129 exam, and how long is it?', 'The exam has 50 multiple-choice questions in 90 minutes. The simulator uses the same number of questions and time.'),
+     ('What is the passing score for 1Z0-1129?', 'The passing score is commonly published as 68%. Check the Oracle MyLearn exam page for the current figure before you book.'),
+     ('How is the exam taken?', 'Online with a proctor, booked through Oracle MyLearn using an exam attempt.'),
+     ('Does the simulator need Primavera P6 installed?', 'No. The simulator runs in your browser. Hands-on practice in P6 is still the best way to prepare for scenario questions.'),
+     ('Are these real Oracle exam questions?', 'No. All questions are original practice questions written by Team Academy from the published exam topics.'),
+     ACCESS_FAQ2('Primavera P6 1Z0-1129 Exam Simulator')])
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP, CPHQ, CPPS, CFM, ISO9001LA, ISO45001LA, ISO14001LA, ISO27001LI, ISO42001LI, ISO31000RM, ISO31000LRM, P6]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
