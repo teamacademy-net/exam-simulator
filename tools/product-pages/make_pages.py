@@ -2114,7 +2114,217 @@ ITIL4 = gen_page(
      ACCESS_FAQ2('ITIL 4 Foundation Exam Simulator')])
 
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4]
+# ---------------- Cybersecurity & IT: Security+ V8, Security+ V7, CEH v13, CCNA v2.0, CISSP
+RELATED += [a(f'{STORE}/products/comptia-security-v8-sy0-801-exam-simulator', 'CompTIA Security+ V8 (SY0-801) Exam Simulator'),
+            a(f'{STORE}/products/comptia-security-v7-sy0-701-exam-simulator', 'CompTIA Security+ V7 (SY0-701) Exam Simulator'),
+            a(f'{STORE}/products/ceh-v13-exam-simulator', 'CEH v13 Exam Simulator'),
+            a(f'{STORE}/products/ccna-200-301-v2-0-exam-simulator', 'CCNA 200-301 v2.0 Exam Simulator'),
+            a(f'{STORE}/products/cissp-exam-simulator', 'CISSP Exam Simulator')]
+R_SEC8, R_SEC7, R_CEH, R_CCNA, R_CISSP = RELATED[26:31]
+SEC_PAGE = 'https://www.comptia.org/en-us/certifications/security/'
+SEC8_PAGE = 'https://www.comptia.org/en-us/certifications/security/v8/'
+SEC7_PAGE = 'https://www.comptia.org/en-us/certifications/security/v7/'
+CEH_PAGE = 'https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/'
+CEH_BP = 'https://cert.eccouncil.org/wp-content/uploads/2024/04/CEH-Exam-Blueprint-v5.pdf'
+CCNA_PAGE = 'https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html'
+CCNA_TOPICS = 'https://learningnetwork.cisco.com/s/ccna-exam-topics'
+CISSP_PAGE = 'https://www.isc2.org/certifications/cissp'
+CISSP_OUTLINE = 'https://www.isc2.org/certifications/cissp/cissp-certification-exam-outline'
+NOTICE_SEC = ('CompTIA® and CompTIA Security+ are trademarks or registered trademarks of CompTIA, Inc. All questions in Team Academy exam simulators are original practice questions '
+              'written by Team Academy from the published exam objectives; none are taken from a CompTIA exam. Team Academy simulators are independent practice products, not official CompTIA exams or CertMaster products.')
+SEC_TYPES = 'multiple choice, multiple response (choose two), drag and drop, matching, ordering and drop-down'
+
+
+def sec_rows(v8):
+    return [['General Security Concepts', '16%' if v8 else '12%', '14' if v8 else '11', 'Control types, CIA, Zero Trust, change management and cryptography, including PKI, hashing and salting'],
+            ['Threats, Vulnerabilities, and ' + ('Attacks' if v8 else 'Mitigations'), '24%' if v8 else '22%', '22' if v8 else '20',
+             'Threat actors and vectors, vulnerability types, indicators of attack, social engineering' + (', and AI threats such as prompt injection and data poisoning' if v8 else ', and mitigation techniques')],
+            ['Security Architecture', '19%' if v8 else '18%', '17' if v8 else '16', 'Cloud and on-premises models, secure network design, data protection, resilience and recovery'],
+            ['Security Operations', '27%' if v8 else '28%', '24' if v8 else '25', 'Hardening, monitoring, SIEM, vulnerability management, identity and access, automation and incident response'],
+            ['Security Program Management and Oversight', '14%' if v8 else '20%', '13' if v8 else '18', 'Governance documents, risk management, third-party risk, compliance, audits and awareness']]
+
+
+SEC8 = gen_page(
+    'comptia-security-plus-sy0-801', 'Security+ V8', 'comptia-security-v8-sy0-801-exam-simulator', 'SY0-801-SIM', 'CompTIA Security+ V8 (SY0-801) Exam Simulator',
+    'CompTIA Security+ V8 (SY0-801) Simulator | Team Academy',
+    'Practise for CompTIA Security+ V8 (SY0-801): 90 original questions in 90 minutes, with the new AI threats objective and performance-based tasks.',
+    'CompTIA Security+ V8 (SY0-801) Exam Simulator by Team Academy: 90 questions, 90 minutes',
+    ['The <b>CompTIA Security+ V8 (SY0-801) Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the newest version of CompTIA Security+, launched on 17 November 2026. '
+     'You answer <b>90 original questions in 90 minutes</b>, the most the real exam can include, weighted by its five domains.',
+     'Questions cover security concepts, threats and attacks, including the new AI threats objective, security architecture, security operations, and program management. '
+     'They include drag-and-drop, matching, ordering and drop-down tasks like performance-based questions. Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', 'Up to 90 multiple-choice and performance-based questions', '90 original questions'], ['Time', '90 minutes', '90 minutes, with a countdown clock'],
+     ['Domains', 'General Security Concepts 16% · Threats, Vulnerabilities, and Attacks 24% · Security Architecture 19% · Security Operations 27% · Program Management and Oversight 14%', '14 · 22 · 17 · 24 · 13 questions'],
+     ['Passing score', '750 on a scale of 100 to 900', 'Explanations and a domain score report'], ['Where', 'Pearson VUE test centre or online', WHERE_TA]],
+    'About the CompTIA Security+ V8 certification',
+    '<p>CompTIA Security+ validates the core skills for a first security role. Version 8 (SY0-801) adds an objective on AI threats and vulnerabilities and expands Zero Trust, cloud security and automation. '
+    'The previous version, SY0-701, stays available until 11 June 2027 in English.</p>'
+    f'<p>CompTIA reports a scaled score from 100 to 900, and 750 or more passes. You can retake straight after a first failed attempt, then wait 14 days before any later attempt. '
+    f'The certification is valid for three years and is renewed through CompTIA\'s Continuing Education program. See the {a(SEC8_PAGE, "official Security+ V8 page")}.</p>',
+    sec_rows(True), f'<p>See the {a(SEC8_PAGE, "official Security+ V8 page")} for the full exam objectives.</p>',
+    SEC_TYPES, None, 'Who this Security+ V8 simulator is for',
+    ['IT support and network staff moving into security.', 'Junior security analysts and SOC staff.', 'Candidates starting Security+ now, who will test on the newest version.', 'Professionals who need a recognized baseline security credential.'],
+    'Security Operations and Threats, Vulnerabilities, and Attacks, which together make up just over half of the exam', 90, 90, 'Security+ V8',
+    'Official CompTIA resources and related Team Academy simulators',
+    [f'CompTIA: {a(SEC8_PAGE, "Security+ V8 certification page")} · {a(SEC_PAGE, "Security+ overview (V7 and V8)")}', f'More simulators: {R_SEC7} · {R_CEH} · {R_CISSP}'],
+    NOTICE_SEC,
+    [('How many questions are on Security+ V8, and how long is it?', 'SY0-801 has a maximum of 90 multiple-choice and performance-based questions in 90 minutes. The simulator has 90 questions in 90 minutes.'),
+     ('What is the passing score for Security+?', '750 on a scale of 100 to 900.'),
+     ('What is new in Security+ V8?', 'V8 adds an objective on AI threats and vulnerabilities, such as prompt injection, data poisoning and hallucinations, and updates content on Zero Trust, cloud, automation and risk management.'),
+     ('Should I take Security+ V7 or V8?', 'Both lead to the same certification. V7 (SY0-701) is available in English until 11 June 2027. If you are starting now, V8 is CompTIA\'s current version.'),
+     ('Are these real CompTIA exam questions?', 'No. All questions are original practice questions written by Team Academy from the published exam objectives.'),
+     ACCESS_FAQ2('CompTIA Security+ V8 Exam Simulator')])
+
+SEC7 = gen_page(
+    'comptia-security-plus-sy0-701', 'Security+ V7', 'comptia-security-v7-sy0-701-exam-simulator', 'SY0-701-SIM', 'CompTIA Security+ V7 (SY0-701) Exam Simulator',
+    'CompTIA Security+ V7 (SY0-701) Simulator | Team Academy',
+    'Practise for CompTIA Security+ V7 (SY0-701) before it retires: 90 original questions in 90 minutes across all five domains. 90-day access.',
+    'CompTIA Security+ V7 (SY0-701) Exam Simulator by Team Academy: 90 questions, 90 minutes',
+    ['The <b>CompTIA Security+ V7 (SY0-701) Exam Simulator</b> by Team Academy is a full-length, timed practice exam for candidates who will test on SY0-701 before it retires. '
+     'You answer <b>90 original questions in 90 minutes</b>, weighted by the five SY0-701 domains.',
+     'Questions cover security concepts, threats, vulnerabilities and mitigations, security architecture, security operations, and program management and oversight, '
+     'with drag-and-drop, matching, ordering and drop-down tasks like performance-based questions. Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', 'Up to 90 multiple-choice and performance-based questions', '90 original questions'], ['Time', '90 minutes', '90 minutes, with a countdown clock'],
+     ['Domains', 'General Security Concepts 12% · Threats, Vulnerabilities, and Mitigations 22% · Security Architecture 18% · Security Operations 28% · Program Management and Oversight 20%', '11 · 20 · 16 · 25 · 18 questions'],
+     ['Passing score', '750 on a scale of 100 to 900', 'Explanations and a domain score report'], ['Where', 'Pearson VUE test centre or online', WHERE_TA]],
+    'About the CompTIA Security+ V7 exam',
+    '<p>SY0-701 is the version of CompTIA Security+ launched in November 2023. It retires on 11 June 2027 in English and 13 August 2027 for translated versions, and both versions lead to the same certification.</p>'
+    f'<p>CompTIA reports a scaled score from 100 to 900, and 750 or more passes. You can retake straight after a first failed attempt, then wait 14 days before any later attempt. See the {a(SEC7_PAGE, "official Security+ V7 page")}.</p>',
+    sec_rows(False), f'<p>See the {a(SEC7_PAGE, "official Security+ V7 page")} for the full exam objectives.</p>',
+    SEC_TYPES, None, 'Who this Security+ V7 simulator is for',
+    ['Candidates who studied SY0-701 material and plan to test before June 2027.', 'IT support and network staff moving into security.', 'Junior security analysts and SOC staff.', 'Employers whose training was built on SY0-701.'],
+    'Security Operations, the largest domain at 28%', 90, 90, 'Security+ V7',
+    'Official CompTIA resources and related Team Academy simulators',
+    [f'CompTIA: {a(SEC7_PAGE, "Security+ V7 certification page")} · {a(SEC_PAGE, "Security+ overview (V7 and V8)")}', f'More simulators: {R_SEC8} · {R_CEH} · {R_CCNA}'],
+    NOTICE_SEC,
+    [('When does Security+ SY0-701 retire?', '11 June 2027 for the English exam and 13 August 2027 for translated versions.'),
+     ('How many questions are on SY0-701, and how long is it?', 'A maximum of 90 multiple-choice and performance-based questions in 90 minutes. The simulator has 90 questions in 90 minutes.'),
+     ('What is the passing score?', '750 on a scale of 100 to 900.'),
+     ('Is the V7 simulator different from the V8 simulator?', 'Yes. It follows the SY0-701 domains and weights and leaves out V8-only content, such as the AI threats objective. Because the two versions overlap heavily, many questions are shared between the two simulators.'),
+     ('Are these real CompTIA exam questions?', 'No. All questions are original practice questions written by Team Academy from the published exam objectives.'),
+     ACCESS_FAQ2('CompTIA Security+ V7 Exam Simulator')])
+
+CEH = gen_page(
+    'ceh-v13', 'CEH v13', 'ceh-v13-exam-simulator', 'CEH-SIM', 'CEH v13 Exam Simulator',
+    'CEH v13 Exam Simulator – 125 Questions | Team Academy',
+    'Practise for the CEH v13 (312-50) exam: 125 original questions in 4 hours, with the same question counts per area as Blueprint v5.0. 90-day access.',
+    'CEH v13 Exam Simulator by Team Academy: 125 questions, 4 hours',
+    ['The <b>CEH v13 Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>Certified Ethical Hacker (CEH) v13</b> knowledge exam, 312-50. '
+     'You answer <b>125 original multiple-choice questions in 4 hours</b>, as in the real exam, with the same number of questions per area as EC-Council\'s Exam Blueprint v5.0.',
+     'Questions cover reconnaissance, scanning and enumeration, system hacking and malware, sniffing, social engineering, DoS and session hijacking, IDS and firewall evasion, '
+     'web servers and applications, SQL injection, wireless, mobile, IoT and OT, cloud and cryptography. Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', '125 multiple-choice questions', '125 original questions'], ['Time', '4 hours', '4 hours, with a countdown clock'],
+     ['Blueprint', 'Nine domains from Exam Blueprint v5.0', 'Same question count per area as the blueprint'],
+     ['Passing score', 'Set per exam form, between 60% and 85%', 'Explanations and a domain score report'], ['Where', 'ECC Exam Centre (including remote proctoring) or Pearson VUE', WHERE_TA]],
+    'About the CEH v13 certification',
+    '<p>The Certified Ethical Hacker credential from EC-Council shows that you understand how attackers work and how to test systems legally, with permission. '
+    'CEH v13 integrates AI into the ethical hacking phases. The optional CEH Practical exam, with 20 challenges in 6 hours, leads to CEH Master.</p>'
+    f'<p>The pass mark varies by exam form, from 60% to 85%. Candidates qualify through official training or EC-Council\'s eligibility process. See the {a(CEH_PAGE, "official CEH page")} and the {a(CEH_BP, "Exam Blueprint v5.0 (PDF)")}.</p>',
+    [['Information Security and Ethical Hacking Overview', '6%', '7', 'Ethical hacking concepts, methodologies, controls, laws and standards'],
+     ['Reconnaissance Techniques', '17%', '21', 'Footprinting, scanning networks and enumeration'],
+     ['System Hacking Phases and Attack Techniques', '15%', '19', 'Vulnerability analysis, system hacking and malware threats'],
+     ['Network and Perimeter Hacking', '24%', '30', 'Sniffing, social engineering, denial of service, session hijacking, and evading IDS, firewalls and honeypots'],
+     ['Web Application Hacking', '14%', '18', 'Hacking web servers and applications, and SQL injection'],
+     ['Wireless Network Hacking', '5%', '6', 'Wireless encryption, threats, tools and Bluetooth attacks'],
+     ['Mobile Platform, IoT, and OT Hacking', '10%', '12', 'Android and iOS attacks, mobile device management, and IoT and OT attacks'],
+     ['Cloud Computing', '5%', '6', 'Cloud concepts, containers, serverless computing and cloud threats'],
+     ['Cryptography', '5%', '6', 'Encryption algorithms, PKI, email and disk encryption, and cryptanalysis']],
+    f'<p>See the {a(CEH_BP, "official CEH Exam Blueprint v5.0 (PDF)")} for every sub-domain.</p>',
+    'multiple choice', 'Questions use the tools and terms in the official blueprint, for authorized testing only.',
+    'Who this CEH v13 simulator is for',
+    ['Security analysts and penetration testers.', 'Network and system administrators who defend against attacks.', 'SOC staff who need to understand attacker techniques.', 'Candidates preparing for the CEH knowledge exam after training.'],
+    'network and perimeter hacking, the largest domain at 30 questions', 125, 240, 'CEH v13',
+    'Official EC-Council resources and related Team Academy simulators',
+    [f'EC-Council: {a(CEH_PAGE, "CEH certification page")} · {a(CEH_BP, "Exam Blueprint v5.0 (PDF)")}', f'More simulators: {R_SEC8} · {R_CISSP} · {R_CCNA}'],
+    ('CEH® and Certified Ethical Hacker are registered trademarks of EC-Council. All questions in Team Academy exam simulators are original practice questions written by Team Academy from the published blueprint; '
+     'none are taken from an EC-Council exam. Team Academy simulators are independent practice products, not official EC-Council exams.'),
+    [('How many questions are on the CEH exam, and how long is it?', 'The CEH 312-50 knowledge exam has 125 multiple-choice questions in 4 hours. The simulator uses the same format.'),
+     ('What is the passing score for CEH?', 'EC-Council sets a cut score for each exam form, between 60% and 85%.'),
+     ('Which blueprint does the simulator follow?', 'EC-Council\'s CEH Exam Blueprint v5.0, with the same number of questions in each area.'),
+     ('What is CEH Master?', 'Candidates who pass both the CEH knowledge exam and the optional 6-hour CEH Practical earn CEH Master.'),
+     ('Are these real EC-Council exam questions?', 'No. All questions are original practice questions written by Team Academy from the published blueprint.'),
+     ACCESS_FAQ2('CEH v13 Exam Simulator')])
+
+CCNA = gen_page(
+    'ccna-200-301', 'CCNA v2.0', 'ccna-200-301-v2-0-exam-simulator', 'CCNA-SIM', 'CCNA 200-301 v2.0 Exam Simulator',
+    'CCNA 200-301 v2.0 Exam Simulator | Team Academy',
+    'Practise for CCNA 200-301 v2.0, tested from 3 February 2027: 100 original questions in 120 minutes, with device output. 90-day access.',
+    'CCNA 200-301 v2.0 Exam Simulator by Team Academy: 100 questions, 120 minutes',
+    ['The <b>CCNA 200-301 v2.0 Exam Simulator</b> by Team Academy is a timed practice exam for the new version of the <b>Cisco Certified Network Associate</b> exam, which Cisco tests from 3 February 2027. '
+     'You answer <b>100 original questions in 120 minutes</b>, weighted by the five v2.0 domains.',
+     'Questions cover cabling, virtualization, IPv4 and IPv6 addressing, wireless, DHCP, VLANs, trunks, EtherChannel, Rapid PVST+, routing tables, static routes, OSPF, first-hop redundancy, '
+     'AAA, NAT, DNS, VPNs, ACLs, Layer 2 security, AI in network operations, SNMP, Ansible and syslog. Many show device output or configuration. Access lasts <b>90 days</b>.'],
+    [['Questions', 'Not published', '100 original questions'], ['Time', '120 minutes', '120 minutes, with a countdown clock'],
+     ['Domains', 'Infrastructure and Connectivity 25% · Switching and Network Access 25% · IP Routing 20% · Network Services and Security 20% · AI, and Network Operations and Management 10%', '25 · 25 · 20 · 20 · 10 questions'],
+     ['Question types', 'Performance-based, multiple choice and drag-and-drop', 'Multiple choice, multiple response, drag and drop, matching and drop-down, with device output'],
+     ['Where', 'Pearson VUE test centre or online', WHERE_TA]],
+    'About the CCNA 200-301 v2.0 exam',
+    '<p>CCNA v2.0 is the biggest update to the CCNA since 2020. It keeps the exam number 200-301 and the 120-minute length, but has five domains, more troubleshooting, '
+    'and new content on AI in network operations. The last day to take v1.1 is 2 February 2027, and v2.0 starts on 3 February 2027.</p>'
+    f'<p>Results are pass or fail, and Cisco does not publish the passing score. See the {a(CCNA_PAGE, "official CCNA exam page")} and the {a(CCNA_TOPICS, "CCNA exam topics")}.</p>',
+    [['Network Infrastructure and Connectivity', '25%', '25', 'Cabling and interface problems, hypervisors and containers, IPv4 and IPv6 addressing, wireless and DHCP'],
+     ['Switching and Network Access', '25%', '25', 'Trunks, EtherChannel, SVIs, edge ports, CDP and LLDP, troubleshooting tools and Rapid PVST+'],
+     ['IP Routing', '20%', '20', 'Routing tables, static routes, single-area OSPFv2 and OSPFv3, HSRP and VRRP'],
+     ['Network Services and Security', '20%', '20', 'AAA, SFTP and SCP, NAT and PAT, DNS records, IPsec VPNs, ACLs and Layer 2 security'],
+     ['AI, and Network Operations and Management', '10%', '10', 'Agentic and generative AI, management approaches, SNMP, Ansible and syslog']],
+    f'<p>See the {a(CCNA_TOPICS, "official CCNA exam topics")} for every topic.</p>',
+    'multiple choice, multiple response (choose two), drag and drop, matching and drop-down', 'Show-command output, configuration and Ansible playbooks to read, as on the job.',
+    'Who this CCNA v2.0 simulator is for',
+    ['Network engineers and technicians starting their Cisco certification path.', 'Candidates who will test on or after 3 February 2027.', 'IT support staff moving into networking.', 'Students in networking programmes.'],
+    'switching and network access, and infrastructure and connectivity, which together make up half of the exam', 100, 120, 'CCNA v2.0',
+    'Official Cisco resources and related Team Academy simulators',
+    [f'Cisco: {a(CCNA_PAGE, "CCNA exam page")} · {a(CCNA_TOPICS, "CCNA exam topics")}', f'More simulators: {R_SEC8} · {R_CLF} · {R_CEH}'],
+    ('Cisco, Cisco Certified Network Associate and CCNA are trademarks or registered trademarks of Cisco Systems, Inc. All questions in Team Academy exam simulators are original practice questions '
+     'written by Team Academy from the published exam topics; none are taken from a Cisco exam. Team Academy simulators are independent practice products, not official Cisco exams.'),
+    [('When does CCNA v2.0 start?', 'Cisco tests CCNA v2.0 from 3 February 2027. The last day to take v1.1 is 2 February 2027.'),
+     ('How long is the CCNA exam?', '120 minutes for both v1.1 and v2.0. Cisco does not publish the number of questions.'),
+     ('What changed in v2.0?', 'The exam has five domains instead of six, much more troubleshooting, and new topics on agentic and generative AI in network operations.'),
+     ('I am testing before 3 February 2027. Is this simulator right for me?', 'This simulator follows v2.0. Much of the networking content is shared, but v1.1 has some topics v2.0 does not, so check the v1.1 topic list as well.'),
+     ('Are these real Cisco exam questions?', 'No. All questions are original practice questions written by Team Academy from the published exam topics.'),
+     ACCESS_FAQ2('CCNA 200-301 v2.0 Exam Simulator')])
+
+CISSP = gen_page(
+    'cissp', 'CISSP', 'cissp-exam-simulator', 'CISSP-SIM', 'CISSP Exam Simulator',
+    'CISSP Exam Simulator – 125 Questions | Team Academy',
+    'Practise for the ISC2 CISSP exam: 125 original questions in 3 hours across all eight domains, weighted like the current exam outline. 90-day online access.',
+    'CISSP Exam Simulator by Team Academy: 125 questions, 3 hours',
+    ['The <b>CISSP Exam Simulator</b> by Team Academy is a timed practice exam for the ISC2 <b>Certified Information Systems Security Professional</b> certification. '
+     'You answer <b>125 original questions in 3 hours</b>, the middle of the real exam\'s 100 to 150 adaptive items, weighted by the eight domains of the current exam outline.',
+     'Questions are written from a security manager\'s point of view, with BEST and FIRST questions on risk, assets, architecture, networks, identity, testing, operations and software security. '
+     'Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', '100 to 150 items (computerized adaptive testing)', '125 original questions, fixed order'], ['Time', 'Up to 3 hours', '3 hours, with a countdown clock'],
+     ['Domains', 'Risk 16% · Asset 10% · Architecture 13% · Network 13% · IAM 13% · Testing 12% · Operations 13% · Software 10%', '20 · 13 · 16 · 16 · 16 · 15 · 16 · 13 questions'],
+     ['Passing score', '700 out of 1,000', 'Explanations and a domain score report'], ['Where', 'ISC2-authorised Pearson VUE test centres', WHERE_TA]],
+    'About the CISSP certification',
+    '<p>CISSP is ISC2\'s flagship certification for experienced security leaders and practitioners. The exam uses computerized adaptive testing for every candidate: '
+    'it presents 100 to 150 items in up to 3 hours, and you cannot return to earlier questions. ISC2 has announced a new exam outline effective 15 April 2027.</p>'
+    f'<p>You need 700 out of 1,000 to pass. See the {a(CISSP_PAGE, "official ISC2 CISSP page")} and the {a(CISSP_OUTLINE, "CISSP exam outline")}.</p>',
+    [['Security and Risk Management', '16%', '20', 'Governance, ethics, risk analysis, BCP and BIA, legal and regulatory issues, personnel security and threat modelling'],
+     ['Asset Security', '10%', '13', 'Classification, ownership, privacy roles, data states, retention and sanitization'],
+     ['Security Architecture and Engineering', '13%', '16', 'Security models, secure design principles, cryptography, PKI, cloud, OT and physical security'],
+     ['Communication and Network Security', '13%', '16', 'OSI layers, secure protocols, IPsec, wireless, segmentation, NAC, SDN and SASE'],
+     ['Identity and Access Management (IAM)', '13%', '16', 'Authentication factors, access control models, federation, Kerberos, PAM and the identity lifecycle'],
+     ['Security Assessment and Testing', '12%', '15', 'Vulnerability assessment, penetration testing, code testing, audits, SOC reports and BC/DR testing'],
+     ['Security Operations', '13%', '16', 'Incident response, forensics, backups and recovery sites, change and configuration management, and threat intelligence'],
+     ['Software Development Security', '10%', '13', 'Secure SDLC, DevSecOps, common flaws, SBOM, secrets management and acquired software']],
+    f'<p>See the {a(CISSP_OUTLINE, "official CISSP exam outline")} for every objective.</p>',
+    'multiple choice, drag and drop, matching, ordering and drop-down', None,
+    'Who this CISSP simulator is for',
+    ['Security managers, architects and consultants.', 'IT and security professionals with several years of experience.', 'Auditors and risk managers moving into security leadership.', 'Candidates who want to practise the manager\'s mindset that CISSP tests.'],
+    'Security and Risk Management, the largest domain', 125, 180, 'CISSP',
+    'Official ISC2 resources and related Team Academy simulators',
+    [f'ISC2: {a(CISSP_PAGE, "CISSP certification page")} · {a(CISSP_OUTLINE, "CISSP exam outline")}', f'More simulators: {R_SEC8} · {R_CEH} · {RELATED[5]}'],
+    ('CISSP® and ISC2® are registered marks of ISC2, Inc. All questions in Team Academy exam simulators are original practice questions written by Team Academy from the published exam outline; '
+     'none are taken from an ISC2 exam. Team Academy simulators are independent practice products, not official ISC2 exams.'),
+    [('How many questions are on the CISSP exam?', 'The exam is adaptive and presents 100 to 150 items in up to 3 hours. The simulator uses a fixed set of 125 questions in 3 hours.'),
+     ('What is the passing score for CISSP?', '700 out of 1,000.'),
+     ('Is the simulator adaptive like the real exam?', 'No. It uses a fixed set of 125 questions so you can practise timing and review your results by domain.'),
+     ('Is the CISSP exam outline changing?', 'ISC2 has announced a new CISSP exam outline effective 15 April 2027. This simulator follows the current outline.'),
+     ('Are these real ISC2 exam questions?', 'No. All questions are original practice questions written by Team Academy from the published exam outline.'),
+     ACCESS_FAQ2('CISSP Exam Simulator')])
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
