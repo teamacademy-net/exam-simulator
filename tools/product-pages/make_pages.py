@@ -2697,7 +2697,105 @@ P6 = gen_page(
      ACCESS_FAQ2('Primavera P6 1Z0-1129 Exam Simulator')])
 
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP, CPHQ, CPPS, CFM, ISO9001LA, ISO45001LA, ISO14001LA, ISO27001LI, ISO42001LI, ISO31000RM, ISO31000LRM, P6]
+# ---------------- Python (Python Institute): PCEP-30-03, PCAP-31-04, PCPP1-32-102
+PY_KEYS = [('pcep-30-03-python-exam-simulator', 'PCEP-30-03 Python Exam Simulator'), ('pcap-31-04-python-exam-simulator', 'PCAP-31-04 Python Exam Simulator'),
+           ('pcpp1-32-102-python-exam-simulator', 'PCPP1-32-102 Python Exam Simulator')]
+RELATED += [a(f'{STORE}/products/{h}', t) for h, t in PY_KEYS]
+R_PCEP, R_PCAP, R_PCPP1 = RELATED[42:45]
+TA_PY = a(f'{STORE}/products/certified-python-specialist', 'Certified Python Specialist course')
+PY_NOTICE = ('PCEP™, PCAP™ and PCPP1™ are marks of the OpenEDG Python Institute. Python is a registered trademark of the Python Software Foundation. All questions in Team Academy exam simulators are original practice questions '
+             'written by Team Academy from the published syllabus; none are taken from a Python Institute exam. Team Academy simulators are independent practice products, not official Python Institute exams.')
+
+
+def py_page(key, short, handle, sku, title, seo_desc, n, mins, passmark, level_name, intro2, rows, about1, about2, retake, page, syllabus, who, focus, related, faq_extra):
+    return gen_page(
+        key, short, handle, sku, title, f'{title} | Team Academy', seo_desc, f'{title} by Team Academy: {n} questions, {mins} minutes',
+        [f'The <b>{title}</b> by Team Academy is a full-length, timed practice exam for the <b>{level_name}</b> certification from the OpenEDG Python Institute. '
+         f'You answer <b>{n} original questions in {mins} minutes</b>, weighted like the official syllabus, with real Python code to read and trace.', intro2],
+        [['Questions', f'{n} questions: single-select, multiple-select, interactive and scenario-based', f'{n} original questions, single- and multiple-select, many with code'],
+         ['Time', f'{mins} minutes' if key != 'pcpp1' else 'Not yet fixed by Python Institute', f'{mins} minutes, with a countdown clock'],
+         ['Sections', f'{len(rows)} weighted sections', 'Same weighting'],
+         ['Passing score', f'{passmark}%', 'Explanations and a score report by section'],
+         ['Where', 'Online with OpenEDG TestNow proctoring, or at an OpenEDG testing partner', WHERE_TA]],
+        f'About the {short} certification',
+        f'<p>{about1}</p><p>{about2}</p><p>{retake} The credential is valid for 5 years. See the {a(page, "official certification page")} and the {a(syllabus, "exam syllabus")}.</p>',
+        rows, '<p>Section weights and question counts are taken from the official Python Institute syllabus.</p>',
+        'single- and multiple-select, with Python code', None, f'Who this {short} simulator is for', who,
+        focus, n, mins, title,
+        'Official Python Institute resources and related Team Academy programmes',
+        [f'Python Institute: {a(page, short + " certification page")} · {a(syllabus, "exam syllabus")}', f'Team Academy: {TA_PY}'] + related,
+        PY_NOTICE,
+        [(f'How many questions are on the {short} exam, and how long is it?', faq_extra[0]),
+         (f'What is the passing score for {short}?', f'The passing score is {passmark}%.'),
+         ('Does the simulator include code questions?', 'Yes. Many questions show Python code and ask what it prints or what happens when it runs. Every answer was checked by running the code.'),
+         ('What happens if I do not pass?', retake),
+         faq_extra[1],
+         ('Are these real Python Institute exam questions?', 'No. All questions are original practice questions written by Team Academy from the published syllabus.'),
+         ACCESS_FAQ2(title)])
+
+
+PCEP = py_page(
+    'pcep', 'PCEP', 'pcep-30-03-python-exam-simulator', 'PCEP-30-03-SIM', 'PCEP-30-03 Python Exam Simulator',
+    'Practise for the PCEP-30-03 Python exam: 35 original questions in 50 minutes, with code to trace and explanations, weighted like the syllabus.',
+    35, 50, 70, 'PCEP™ – Certified Entry-Level Python Programmer',
+    'Questions cover Python fundamentals, control flow, lists, tuples, sets, dictionaries and strings, functions and exceptions, and file handling and imports. Every question has an explanation. Access lasts <b>90 days</b>.',
+    [['Computer Programming and Python Fundamentals', '17%', '6', 'Interpreters, names, literals, operators and precedence, input and type conversion'],
+     ['Control Flow: Conditional Blocks and Loops', '23%', '8', 'if-elif-else, while and for loops, range(), the walrus operator, break, continue and pass'],
+     ['Data Collections', '26%', '9', 'Lists, slicing and copying, 2D lists, tuples, sets, dictionaries, string methods and f-strings'],
+     ['Functions and Exceptions', '20%', '7', 'Parameters and defaults, *args and **kwargs, return values, scope and try-except'],
+     ['File Handling and Module Imports', '14%', '5', 'Text and CSV files, the with statement, and the math and random modules']],
+    'PCEP is the Python Institute\'s entry-level certification. It shows that you can read, trace and write simple Python programs using the core language.',
+    'PCEP-30-03 was released on 31 October 2026. The previous version, PCEP-30-02, stays available until 30 November 2027.',
+    'If you do not pass, you wait 7 days before retaking, with no limit on attempts; a new voucher may be needed.',
+    'https://pythoninstitute.org/pcep', 'https://pythoninstitute.org/pcep-exam-syllabus',
+    ['Beginners who have finished a first Python course.', 'Students and career changers moving into programming or data.', 'Analysts who use Python for automation.', 'Participants in Team Academy\'s Python course.'],
+    'data collections and control flow, which make up about half of the exam', [f'More simulators: {R_PCAP} · {R_PCPP1}'],
+    ('The PCEP-30-03 exam has 35 questions in 50 minutes. The simulator uses the same number of questions and time.',
+     ('Which version does the simulator follow?', 'PCEP-30-03, the current version released in October 2026.')))
+
+PCAP = py_page(
+    'pcap', 'PCAP', 'pcap-31-04-python-exam-simulator', 'PCAP-31-04-SIM', 'PCAP-31-04 Python Exam Simulator',
+    'Practise for the PCAP-31-04 Python exam: 42 original questions in 65 minutes on OOP, exceptions, modules and more, with code and explanations.',
+    42, 65, 72, 'PCAP™ – Certified Associate Python Programmer',
+    'Questions cover modules and packages, exceptions, strings, object-oriented programming, comprehensions, pattern matching, closures and file I/O, plus testing, Git and responsible use of AI tools. Every question has an explanation. Access lasts <b>90 days</b>.',
+    [['Modules and Packages', '12%', '5', 'Imports and aliases, sys.path and dir(), __name__, packages and virtual environments'],
+     ['Exceptions', '12%', '5', 'try-except-else-finally, the exception hierarchy, raising and custom exceptions'],
+     ['Strings', '9.5%', '4', 'Unicode code points, comparison, is...() methods, find, rfind and count'],
+     ['Object-Oriented Programming', '28.5%', '12', 'Class and instance variables, name mangling, inheritance, super(), MRO, introspection and safe initialization'],
+     ['Advanced Python Constructs and I/O', '24%', '10', 'Comprehensions, match-case, loop else, lambda, map and filter, closures, binary files and pathlib'],
+     ['Testing, Debugging, Collaboration and AI Assistance', '14%', '6', 'Unit tests, debugging, branches, continuous integration and validating AI-generated code']],
+    'PCAP is the Python Institute\'s associate-level certification. It shows that you can organize, write, test and debug intermediate Python programs, with a strong focus on object-oriented programming.',
+    'PCAP-31-04 was released on 31 October 2026 and adds testing, collaboration and AI assistance. The previous version, PCAP-31-03, stays available until 30 November 2027.',
+    'If you do not pass, you wait 15 days before retaking, with no limit on attempts; a new voucher may be needed.',
+    'https://pythoninstitute.org/pcap', 'https://pythoninstitute.org/pcap-exam-syllabus',
+    ['Developers with PCEP-level Python who want the next certification.', 'Data analysts and engineers who write reusable Python code.', 'Students preparing for programming roles.', 'Participants in Team Academy\'s Python course.'],
+    'object-oriented programming, the largest section at 28.5%', [f'More simulators: {R_PCEP} · {R_PCPP1}'],
+    ('The PCAP-31-04 exam has 42 questions in 65 minutes. The simulator uses the same number of questions and time.',
+     ('Does the simulator cover the new AI assistance topics?', 'Yes. Section 6 includes questions on testing, version control and validating AI-generated code, as in the PCAP-31-04 syllabus.')))
+
+PCPP1 = py_page(
+    'pcpp1', 'PCPP1', 'pcpp1-32-102-python-exam-simulator', 'PCPP1-32-102-SIM', 'PCPP1-32-102 Python Exam Simulator',
+    'Practise for the PCPP1-32-102 Python exam: 45 original questions on advanced OOP, metaclasses, data modelling, REST, logging and more.',
+    45, 70, 72, 'PCPP1™ – Certified Professional Python Programmer',
+    'Questions cover special methods, decorators, descriptors, abstract classes and metaclasses, exception groups, copying and serialization, dataclasses, regular expressions, PEP 8, REST and HTTP, sqlite3, logging, Git workflows and AI governance. Every question has an explanation. Access lasts <b>90 days</b>.',
+    [['Advanced OOP and Core Syntax', '15%', '7', 'Special methods, decorators, class methods, properties and descriptors, subclassing built-ins'],
+     ['Abstract Classes, Metaclasses and Exception Groups', '12%', '5', 'ABCs, type and metaclasses, exception chaining, ExceptionGroup and except*'],
+     ['Data Modeling, Object Mechanics and Type Systems', '19%', '9', 'Shallow and deep copy, pickle, JSON, CSV and XML, type hints, dataclasses and context managers'],
+     ['Text Processing, String Formatting and Security', '12%', '5', 'Immutability, regular expressions, f-strings and secure templating'],
+     ['Code Development and Maintenance', '15%', '7', 'PEP 8, PEP 20, PEP 257, linters and formatters, and coverage'],
+     ['Communication with Services and Logging', '15%', '7', 'HTTP and REST, requests, sqlite3 and parameterized queries, and logging'],
+     ['Collaborative Engineering and AI-Assisted Development', '12%', '5', 'Trunk-based development, cherry-pick, decision records and AI governance']],
+    'PCPP1 is the Python Institute\'s first professional-level certification. It shows that you can design and maintain larger Python applications using advanced language features and engineering practices.',
+    'The PCPP1-32-102 blueprint (version 1.3, November 2026) replaces PCPP1-32-101. Python Institute has not yet fixed its exam time, so this simulator allows 70 minutes.',
+    'Retakes follow the Python Institute testing policy for the voucher you buy.',
+    'https://pythoninstitute.org/pcpp1', 'https://pythoninstitute.org/pcpp1-exam-syllabus',
+    ['Experienced Python developers who want a professional-level credential.', 'Back-end and data engineers who build services in Python.', 'Technical leads who review Python code.', 'PCAP holders taking the next step.'],
+    'data modelling and type systems, the largest section at 19%', [f'More simulators: {R_PCAP} · {R_PCEP}'],
+    ('The PCPP1-32-102 exam has 45 questions. Python Institute has not yet fixed the final exam time; the simulator allows 70 minutes.',
+     ('Which version does the simulator follow?', 'The new PCPP1-32-102 blueprint, version 1.3 of November 2026. Some training courses still prepare for PCPP1-32-101, so check which exam your voucher is for.')))
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP, CPHQ, CPPS, CFM, ISO9001LA, ISO45001LA, ISO14001LA, ISO27001LI, ISO42001LI, ISO31000RM, ISO31000LRM, P6, PCEP, PCAP, PCPP1]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
