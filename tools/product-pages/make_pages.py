@@ -2461,7 +2461,192 @@ CFM = gen_page(
      ACCESS_FAQ2('IFMA CFM Exam Simulator')])
 
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP, CPHQ, CPPS, CFM]
+# ---------------- ISO Management Systems (PECB): 9001 LA, 45001 LA, 14001 LA, 27001 LI, 42001 LI, 31000 RM, 31000 LRM
+PECB_KEYS = [('pecb-iso-9001-lead-auditor-exam-simulator', 'PECB ISO 9001 Lead Auditor Exam Simulator'),
+             ('pecb-iso-45001-lead-auditor-exam-simulator', 'PECB ISO 45001 Lead Auditor Exam Simulator'),
+             ('pecb-iso-14001-lead-auditor-exam-simulator', 'PECB ISO 14001 Lead Auditor Exam Simulator'),
+             ('pecb-iso-iec-27001-lead-implementer-exam-simulator', 'PECB ISO/IEC 27001 Lead Implementer Exam Simulator'),
+             ('pecb-iso-iec-42001-lead-implementer-exam-simulator', 'PECB ISO/IEC 42001 Lead Implementer Exam Simulator'),
+             ('pecb-iso-31000-risk-manager-exam-simulator', 'PECB ISO 31000 Risk Manager Exam Simulator'),
+             ('pecb-iso-31000-lead-risk-manager-exam-simulator', 'PECB ISO 31000 Lead Risk Manager Exam Simulator')]
+RELATED += [a(f'{STORE}/products/{h}', t) for h, t in PECB_KEYS]
+R_9001, R_45001, R_14001, R_27001, R_42001, R_RM, R_LRM = RELATED[34:41]
+TA_ERM = a(f'{STORE}/products/enterprise-risk-management-iso-31000', 'ISO 31000 Enterprise Risk Management course')
+PECB_RETAKE = a('https://support.pecb.com/what-is-the-retake-policy', 'PECB retake policy')
+PECB_NOTICE = ('PECB and the PECB certification names are marks of PECB. ISO is a registered trademark of the International Organization for Standardization, and IEC is a registered trademark of the '
+               'International Electrotechnical Commission. All questions in Team Academy exam simulators are original practice questions written by Team Academy from the published competency domains; '
+               'none are taken from a PECB exam. Team Academy simulators are independent practice products, not official PECB exams, and are not endorsed by PECB, ISO or IEC.')
+
+
+def pecb_page(key, short, handle, sku, title, seo_title, seo_desc, n, hours, extra_min, lead, intro2, domains_txt, about1, edition, rows, who, focus, page, hb, related, faq_extra):
+    mins = hours * 60
+    return gen_page(
+        key, short, handle, sku, title, seo_title, seo_desc, f'{title} by Team Academy: {n} questions, {hours} hours',
+        [f'The <b>{title}</b> by Team Academy is a full-length, timed practice exam for the <b>{lead}</b> certification. '
+         f'You answer <b>{n} original three-option multiple-choice questions in {hours} hours</b>, as in the real exam, weighted like PECB\'s competency domains.', intro2],
+        [['Questions', f'{n} three-option multiple-choice questions, stand-alone and scenario-based', f'{n} original questions, including one scenario with 5 questions'],
+         ['Time', f'{hours} hours ({extra_min} extra minutes on request in a non-native language)', f'{hours} hours, with a countdown clock'],
+         ['Domains', domains_txt, 'Same weighting'],
+         ['Passing score', '70%', 'Explanations and a score report by domain'],
+         ['Where', 'Online in the PECB Exams app with a remote invigilator, or on paper at a PECB partner', WHERE_TA]],
+        f'About the {lead} certification',
+        f'<p>{about1}</p><p>{edition}</p>'
+        f'<p>The exam is open book: you may use a hard copy of the standard, the course materials and your personal notes. The pass mark is 70%, and online results are instant. '
+        f'There is no limit on attempts, but you wait 15 days after a first attempt, 3 months after a second, 6 months after a third and 12 months after a fourth. '
+        f'See the {a(page, "official PECB page")}, the {a(hb, "candidate handbook (PDF)")} and the {PECB_RETAKE}.</p>',
+        rows, '<p>Domain weights are taken from the PECB candidate handbook and scaled to the simulator\'s question count.</p>',
+        'three-option multiple choice (A to C), with a scenario set', None, f'Who this {short} simulator is for', who,
+        focus, n, mins, title,
+        'Official PECB resources and related Team Academy simulators',
+        [f'PECB: {a(page, title.replace(" Exam Simulator", "") + " page")} · {a(hb, "candidate handbook (PDF)")} · {PECB_RETAKE}'] + related,
+        PECB_NOTICE,
+        [(f'How many questions are on the {short} exam, and how long is it?', f'The exam has {n} three-option multiple-choice questions in {hours} hours. Candidates taking it in a non-native language may ask for {extra_min} extra minutes. The simulator uses the same number of questions and time.'),
+         (f'What is the passing score for the {short} exam?', 'PECB sets the pass mark at 70%. Online candidates see their result immediately.'),
+         ('Is the exam open book?', 'Yes. You may use a hard copy of the standard, the official course materials and your personal notes.'),
+         ('What happens if I do not pass?', 'There is no limit on attempts. You wait 15 days after a first attempt, 3 months after a second, 6 months after a third and 12 months after a fourth. Candidates trained by a PECB partner get one free retake within 12 months.'),
+         faq_extra,
+         (f'Are these real PECB exam questions?', 'No. All questions are original practice questions written by Team Academy from the published competency domains.'),
+         ACCESS_FAQ2(title)])
+
+
+LA_ROWS = lambda ms, std, w: [
+    [f'Fundamental principles and concepts of {ms}', w[0][0], w[0][1], w[0][2]],
+    [f'{ms[0].upper() + ms[1:]} requirements', w[1][0], w[1][1], w[1][2]],
+    ['Fundamental audit concepts and principles', w[2][0], w[2][1], 'Audit types, audit principles, evidence, criteria, findings, sampling and grading nonconformities'],
+    [f'Preparing an ISO {std} audit', w[3][0], w[3][1], 'Objectives, scope and criteria, feasibility, Stage 1, audit plan, work documents and team tasks'],
+    [f'Conducting an ISO {std} audit', w[4][0], w[4][1], 'Opening meeting, interviews, observation, verifying evidence, writing nonconformities and handling obstacles'],
+    [f'Closing an ISO {std} audit', w[5][0], w[5][1], 'Conclusions, closing meeting, audit report, corrective action plans, follow-up and certification recommendation'],
+    [f'Managing an ISO {std} audit programme', w[6][0], w[6][1], 'Programme objectives and risks, certification cycle, auditor competence, multi-site and combined audits'],
+]
+LA_WHO = lambda role: [f'{role} who want to lead {"" if role.startswith("Internal") else "certification "}audits.', 'Consultants who support organizations through certification.',
+                       'Managers responsible for an ISO management system.', 'Professionals in the Gulf region preparing for a PECB Lead Auditor exam.']
+LA_FAQ = ('What does the Lead Auditor exam focus on?', 'More than half of the questions are about audit concepts and the audit cycle, based on ISO 19011 and ISO/IEC 17021-1 practice. The rest cover the standard\'s principles and requirements.')
+
+ISO9001LA = pecb_page(
+    'iso9001la', 'ISO 9001 Lead Auditor', 'pecb-iso-9001-lead-auditor-exam-simulator', 'ISO9001-LA-SIM', 'PECB ISO 9001 Lead Auditor Exam Simulator',
+    'PECB ISO 9001 Lead Auditor Exam Simulator | Team Academy',
+    'Practise for the PECB ISO 9001 Lead Auditor exam: 80 original three-option questions in 3 hours, weighted by domain, with a scenario. 90-day access.',
+    80, 3, 30, 'PECB Certified ISO 9001 Lead Auditor',
+    'Questions cover quality management principles, ISO 9001 requirements and the full audit cycle, from audit concepts and preparation to conducting, closing and managing an audit programme. Every question has an explanation. Access lasts <b>90 days</b>.',
+    'Seven domains: QMS principles 10 · QMS requirements 11 · audit concepts 10 · preparing 10 · conducting 18 · closing 11 · audit programme 10',
+    'The PECB Certified ISO 9001 Lead Auditor credential shows that you can plan, lead and report on quality management system audits using recognized audit principles.',
+    'ISO 9001:2026 was published in September 2026. Questions focus on concepts and requirements common to the 2015 and 2026 editions; check which edition your PECB course and exam use.',
+    LA_ROWS('a quality management system', '9001', [('12.5%', '10', 'Quality management principles, process approach, PDCA, risk-based thinking and key ISO 9000 terms'),
+                                                 ('13.75%', '11', 'Context, leadership, planning, support, operation, performance evaluation and improvement requirements'),
+                                                 ('12.5%', '10'), ('12.5%', '10'), ('22.5%', '18'), ('13.75%', '11'), ('12.5%', '10')]),
+    LA_WHO('Quality professionals'), 'conducting an audit, the largest domain', 'https://pecb.com/en/education-and-certification-for-individuals/iso-9001/iso-9001-lead-auditor',
+    'https://pecb.com/pdf/candidate-handbooks/pecb-candidate-handbook-iso-9001-lead-auditor-mc.pdf', [f'More simulators: {R_14001} · {R_45001} · {R_27001}'], LA_FAQ)
+
+ISO45001LA = pecb_page(
+    'iso45001la', 'ISO 45001 Lead Auditor', 'pecb-iso-45001-lead-auditor-exam-simulator', 'ISO45001-LA-SIM', 'PECB ISO 45001 Lead Auditor Exam Simulator',
+    'PECB ISO 45001 Lead Auditor Exam Simulator | Team Academy',
+    'Practise for the PECB ISO 45001 Lead Auditor exam: 80 original three-option questions in 3 hours, weighted by domain, with a scenario. 90-day access.',
+    80, 3, 30, 'PECB Certified ISO 45001 Lead Auditor',
+    'Questions cover OH&S principles, ISO 45001 requirements and the full audit cycle, from audit concepts and preparation to conducting, closing and managing an audit programme. Every question has an explanation. Access lasts <b>90 days</b>.',
+    'Seven domains: OH&S principles 11.25% · requirements 12.5% · audit concepts 18.75% · preparing 12.5% · conducting 20% · closing 12.5% · audit programme 12.5%',
+    'The PECB Certified ISO 45001 Lead Auditor credential shows that you can plan, lead and report on occupational health and safety management system audits.',
+    'ISO 45001:2018 is the current edition. A revised edition is expected in 2027; this simulator follows the 2018 edition.',
+    LA_ROWS('an OH&S management system', '45001', [('11.25%', '9', 'Hazards and risks, hierarchy of controls, incidents, worker participation and performance indicators'),
+                                                  ('12.5%', '10', 'Leadership, policy, change management, contractors, emergencies, incident investigation and compliance'),
+                                                  ('18.75%', '15'), ('12.5%', '10'), ('20%', '16'), ('12.5%', '10'), ('12.5%', '10')]),
+    LA_WHO('Health and safety professionals'), 'audit concepts and conducting an audit, which together make up almost 40% of the exam',
+    'https://pecb.com/en/education-and-certification-for-individuals/iso-45001/iso-45001-lead-auditor',
+    'https://pecb.com/pdf/candidate-handbooks/pecb-candidate-handbook-iso-45001-lead-auditor-mc.pdf', [f'More simulators: {R_9001} · {R_14001} · {R_RM}'], LA_FAQ)
+
+ISO14001LA = pecb_page(
+    'iso14001la', 'ISO 14001 Lead Auditor', 'pecb-iso-14001-lead-auditor-exam-simulator', 'ISO14001-LA-SIM', 'PECB ISO 14001 Lead Auditor Exam Simulator',
+    'PECB ISO 14001 Lead Auditor Exam Simulator | Team Academy',
+    'Practise for the PECB ISO 14001 Lead Auditor exam: 80 original three-option questions in 3 hours, weighted by domain, with a scenario. 90-day access.',
+    80, 3, 30, 'PECB Certified ISO 14001 Lead Auditor',
+    'Questions cover environmental management principles, ISO 14001 requirements and the full audit cycle, from audit concepts and preparation to conducting, closing and managing an audit programme. Every question has an explanation. Access lasts <b>90 days</b>.',
+    'Seven domains: EMS principles 11.25% · requirements 13.75% · audit concepts 15% · preparing 11.25% · conducting 22.5% · closing 13.75% · audit programme 12.5%',
+    'The PECB Certified ISO 14001 Lead Auditor credential shows that you can plan, lead and report on environmental management system audits.',
+    'ISO 14001:2026 was published in April 2026, with a three-year transition. Questions focus on concepts and requirements common to the 2015 and 2026 editions; check which edition your PECB course and exam use.',
+    LA_ROWS('an environmental management system', '14001', [('11.25%', '9', 'Aspects and impacts, life cycle perspective, compliance obligations, prevention of pollution and PDCA'),
+                                                        ('13.75%', '11', 'Context, policy, significant aspects, objectives, operational control, emergencies, compliance evaluation and review'),
+                                                        ('15%', '12'), ('11.25%', '9'), ('22.5%', '18'), ('13.75%', '11'), ('12.5%', '10')]),
+    LA_WHO('Environmental professionals'), 'conducting an audit, the largest domain', 'https://pecb.com/en/education-and-certification-for-individuals/iso-14001/iso-14001-lead-auditor',
+    'https://pecb.com/pdf/candidate-handbooks/pecb-candidate-handbook-iso-14001-lead-auditor-mc.pdf', [f'More simulators: {R_9001} · {R_45001} · {R_42001}'], LA_FAQ)
+
+ISO27001LI = pecb_page(
+    'iso27001li', 'ISO/IEC 27001 Lead Implementer', 'pecb-iso-iec-27001-lead-implementer-exam-simulator', 'ISO27001-LI-SIM', 'PECB ISO/IEC 27001 Lead Implementer Exam Simulator',
+    'ISO/IEC 27001 Lead Implementer Exam Simulator | Team Academy',
+    'Practise for the PECB ISO/IEC 27001 Lead Implementer exam: 80 original three-option questions in 3 hours, weighted by domain, with a scenario.',
+    80, 3, 30, 'PECB Certified ISO/IEC 27001 Lead Implementer',
+    'Questions cover information security concepts, ISO/IEC 27001 requirements and Annex A, planning and implementing an ISMS, monitoring, continual improvement and preparing for certification. Every question has an explanation. Access lasts <b>90 days</b>.',
+    'Seven domains: principles 18.75% · requirements 15% · planning 22.5% · implementation 17.5% · monitoring 12.5% · improvement 7.5% · certification audit 6.25%',
+    'The PECB Certified ISO/IEC 27001 Lead Implementer credential shows that you can plan, implement, manage and improve an information security management system (ISMS).',
+    'The simulator follows ISO/IEC 27001:2022, including Amendment 1:2024 on climate change, and the 93 Annex A controls in four themes.',
+    [['Fundamental principles and concepts of an ISMS', '18.75%', '15', 'Confidentiality, integrity and availability, threats and vulnerabilities, control types and the ISO/IEC 27000 family'],
+     ['ISMS requirements', '15%', '12', 'Clauses 4 to 10, Annex A themes, the Statement of Applicability and the 2024 amendment'],
+     ['Planning an ISMS implementation', '22.5%', '18', 'Business case, gap analysis, scope, risk criteria, risk assessment and treatment, policy and objectives'],
+     ['Implementing an ISMS', '17.5%', '14', 'Documented information, awareness, communication, incidents, continuity, cloud, suppliers and change management'],
+     ['Monitoring and measurement of an ISMS', '12.5%', '10', 'Monitoring, internal audit, management review, metrics and grading nonconformities'],
+     ['Continual improvement of an ISMS', '7.5%', '6', 'Root cause analysis, correction and corrective action, and improving the ISMS'],
+     ['Preparing for the certification audit', '6.25%', '5', 'Stage 1 and Stage 2, surveillance, choosing a certification body and preparing staff']],
+    ['Information security managers and analysts.', 'IT managers responsible for an ISMS project.', 'Consultants who implement ISO/IEC 27001.', 'Professionals in the Gulf region preparing for a PECB Lead Implementer exam.'],
+    'planning an ISMS implementation, the largest domain', 'https://pecb.com/en/certification/iso-iec-27001-lead-implementer',
+    'https://pecb.com/pdf/candidate-handbooks/pecb-candidate-handbook-iso-27001-lead-implementer-mc.pdf', [f'More simulators: {R_42001} · {RELATED[26]} · {RELATED[30]}'],
+    ('Which edition of ISO/IEC 27001 does the simulator use?', 'ISO/IEC 27001:2022, including Amendment 1:2024, with the 93 Annex A controls grouped into organizational, people, physical and technological themes.'))
+
+ISO42001LI = pecb_page(
+    'iso42001li', 'ISO/IEC 42001 Lead Implementer', 'pecb-iso-iec-42001-lead-implementer-exam-simulator', 'ISO42001-LI-SIM', 'PECB ISO/IEC 42001 Lead Implementer Exam Simulator',
+    'ISO/IEC 42001 Lead Implementer Exam Simulator | Team Academy',
+    'Practise for the PECB ISO/IEC 42001 Lead Implementer exam: 80 original three-option questions in 3 hours on AI management systems, with a scenario.',
+    80, 3, 30, 'PECB Certified ISO/IEC 42001 Lead Implementer',
+    'Questions cover AI concepts and the EU AI Act risk levels, ISO/IEC 42001 requirements and annexes, AI impact and risk assessment, implementing AI controls, monitoring, improvement and certification. Every question has an explanation. Access lasts <b>90 days</b>.',
+    'Six domains: AIMS principles 21.25% · AIMS 6.25% · planning 25% · implementation 22.5% · monitoring 12.5% · improvement and certification 12.5%',
+    'The PECB Certified ISO/IEC 42001 Lead Implementer credential shows that you can plan, implement and manage an artificial intelligence management system (AIMS).',
+    'The simulator follows ISO/IEC 42001:2023 and uses the AI terminology of ISO/IEC 22989.',
+    [['Fundamental principles and concepts of an AIMS', '21.25%', '17', 'AI history, machine learning and deep learning, EU AI Act risk levels, ISO/IEC 22989 roles, bias, drift and explainability'],
+     ['Artificial intelligence management system', '6.25%', '5', 'Harmonized structure, clauses 4 to 10, and Annexes A to D'],
+     ['Planning an AIMS implementation', '25%', '20', 'Roles, scope, AI policy and objectives, impact assessment, risk criteria, risk treatment and the Statement of Applicability'],
+     ['Implementing an AIMS', '22.5%', '18', 'Life cycle controls, data quality and provenance, human oversight, third parties, change control, logging and communication'],
+     ['Monitoring and measurement of an AIMS', '12.5%', '10', 'AI metrics, internal audit, management review and grading nonconformities'],
+     ['Continual improvement and certification preparation', '12.5%', '10', 'Root cause analysis, corrective action, Stage 1 and Stage 2, and choosing a certification body']],
+    ['AI governance and risk professionals.', 'Data science and IT managers building responsible AI programmes.', 'Compliance and information security managers.', 'Professionals in the Gulf region preparing for a PECB Lead Implementer exam.'],
+    'planning and implementing an AIMS, which together make up almost half of the exam', 'https://pecb.com/en/education-and-certification-for-individuals/iso-iec-42001/iso-iec-42001-lead-implementer',
+    'https://pecb.com/pdf/candidate-handbooks/pecb-candidate-handbook-iso-iec-42001-lead-implementer.pdf', [f'More simulators: {R_27001} · {RELATED[15]} · {RELATED[20]}'],
+    ('Does the exam cover the EU AI Act?', 'The fundamentals domain includes the EU\'s risk classification of AI systems, so the simulator includes questions on prohibited, high-risk and transparency obligations.'))
+
+ISO31000RM = pecb_page(
+    'iso31000rm', 'ISO 31000 Risk Manager', 'pecb-iso-31000-risk-manager-exam-simulator', 'ISO31000-RM-SIM', 'PECB ISO 31000 Risk Manager Exam Simulator',
+    'PECB ISO 31000 Risk Manager Exam Simulator | Team Academy',
+    'Practise for the PECB ISO 31000 Risk Manager exam: 60 original three-option questions in 2 hours, weighted by domain, with a scenario. 90-day access.',
+    60, 2, 20, 'PECB Certified ISO 31000 Risk Manager',
+    'Questions cover ISO 31000 principles and terms, the risk management framework, and the full process: context and criteria, risk assessment techniques, treatment, monitoring, recording and reporting. Every question has an explanation. Access lasts <b>90 days</b>.',
+    'Three domains: principles and concepts 20% · establishing the framework 23.33% · implementing the process 56.67%',
+    'The PECB Certified ISO 31000 Risk Manager credential shows that you understand risk management principles and can apply the ISO 31000 framework and process.',
+    'ISO 31000:2018 is the current edition, and a revision is in progress. This simulator follows the 2018 edition.',
+    [['Risk management principles and concepts', '20%', '12', 'Purpose, definition of risk, the eight principles, risk sources, events and likelihood'],
+     ['Establishing the risk management framework', '23.33%', '14', 'Leadership and commitment, integration, design, context, roles, resources, implementation, evaluation and improvement'],
+     ['Implementing the risk management process', '56.67%', '34', 'Scope, context and criteria, identification, analysis, evaluation, treatment options, techniques, monitoring and reporting']],
+    ['Risk officers and analysts.', 'Managers who need to apply risk management in their area.', 'Project, quality and compliance professionals.', 'Participants in Team Academy\'s ISO 31000 course.'],
+    'the risk management process, which makes up more than half of the exam', 'https://pecb.com/en/education-and-certification-for-individuals/iso-31000/iso-31000-risk-manager',
+    'https://pecb.com/pdf/candidate-handbooks/pecb-candidate-handbook-iso-31000-risk-manager.pdf', [f'Team Academy: {TA_ERM}', f'More simulators: {R_LRM} · {RELATED[5]} · {R_27001}'],
+    ('How is the Risk Manager exam different from the Lead Risk Manager exam?', 'The Risk Manager exam has 60 questions in 2 hours across three domains. The Lead Risk Manager exam has 80 questions in 3 hours across five domains and goes deeper into assessment, treatment and reporting.'))
+
+ISO31000LRM = pecb_page(
+    'iso31000lrm', 'ISO 31000 Lead Risk Manager', 'pecb-iso-31000-lead-risk-manager-exam-simulator', 'ISO31000-LRM-SIM', 'PECB ISO 31000 Lead Risk Manager Exam Simulator',
+    'ISO 31000 Lead Risk Manager Exam Simulator | Team Academy',
+    'Practise for the PECB ISO 31000 Lead Risk Manager exam: 80 original three-option questions in 3 hours, weighted by domain, with a scenario. 90-day access.',
+    80, 3, 30, 'PECB Certified ISO 31000 Lead Risk Manager',
+    'Questions cover ISO 31000 principles, the framework, risk assessment techniques from IEC 31010, treatment, recording and reporting, and monitoring, communication and consultation. Every question has an explanation. Access lasts <b>90 days</b>.',
+    'Five domains: principles 15% · framework 17.5% · process initiation and assessment 31.25% · treatment, recording and reporting 20% · monitoring and communication 16.25%',
+    'The PECB Certified ISO 31000 Lead Risk Manager credential shows that you can lead the design and implementation of risk management based on ISO 31000.',
+    'ISO 31000:2018 is the current edition, and a revision is in progress. This simulator follows the 2018 edition. Its questions are separate from the Risk Manager simulator.',
+    [['Fundamental principles and concepts', '15%', '12', 'Scope of ISO 31000, principles, uncertainty, controls, objectives and related standards'],
+     ['Risk management framework', '17.5%', '14', 'Oversight bodies, policy, integration, governance, accountability, evaluation and adapting the framework'],
+     ['Process initiation and risk assessment', '31.25%', '25', 'Scope, context and criteria, SWIFT, HAZOP, fault and event trees, matrices, analysis and evaluation'],
+     ['Risk treatment, recording and reporting', '20%', '16', 'Treatment options and plans, residual risk, records and reporting to different audiences'],
+     ['Monitoring, review, communication and consultation', '16.25%', '13', 'Key risk indicators, review, lessons learned, emerging risks, communication and consultation']],
+    ['Risk managers and heads of risk.', 'Enterprise risk management and internal control leads.', 'Consultants who design risk management frameworks.', 'Participants in Team Academy\'s ISO 31000 course.'],
+    'process initiation and risk assessment, the largest domain', 'https://pecb.com/en/education-and-certification-for-individuals/iso-31000/iso-31000-lead-risk-manager',
+    'https://pecb.com/pdf/candidate-handbooks/pecb-candidate-handbook-iso-31000-lead-risk-manager.pdf', [f'Team Academy: {TA_ERM}', f'More simulators: {R_RM} · {RELATED[5]} · {R_42001}'],
+    ('Does it repeat questions from the Risk Manager simulator?', 'No. The two simulators use separate question banks, so you can use both.'))
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP, CPHQ, CPPS, CFM, ISO9001LA, ISO45001LA, ISO14001LA, ISO27001LI, ISO42001LI, ISO31000RM, ISO31000LRM]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
