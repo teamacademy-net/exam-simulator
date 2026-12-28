@@ -1921,7 +1921,75 @@ PMLE = dict(
 )
 
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE]
+# ---------------- Data Analytics & BI (vendor-neutral): CompTIA Data+ (DA0-002)
+RELATED += [a(f'{STORE}/products/comptia-data-plus-exam-simulator', 'CompTIA Data+ Exam Simulator')]
+R_DATAPLUS = RELATED[23]
+DATAPLUS_PAGE = 'https://www.comptia.org/en-us/certifications/data/'
+COMPTIA_CE = 'https://www.comptia.org/en-us/resources/test-policies/continuing-education-policies/certification-renewal-policy/'
+NOTICE_COMPTIA = ('CompTIA® and CompTIA Data+ are trademarks or registered trademarks of CompTIA, Inc. All questions in Team Academy exam simulators are original practice questions '
+                  'written by Team Academy from the published exam objectives; none are taken from a CompTIA exam. Team Academy simulators are independent practice products, not official CompTIA exams or CertMaster products.')
+DATAPLUS = dict(
+    key='comptia-data-plus', short='CompTIA Data+', handle='comptia-data-plus-exam-simulator', sku='DA0-002-SIM', title='CompTIA Data+ Exam Simulator',
+    seo_title='CompTIA Data+ (DA0-002) Exam Simulator | Team Academy',
+    seo_desc='Practise for the CompTIA Data+ (DA0-002) exam: 90 original questions in 90 minutes on all five domains, with SQL and drag-and-drop tasks. 90-day access.',
+    alt='CompTIA Data+ Exam Simulator by Team Academy: 90 questions, 90 minutes',
+    intro=[
+        'The <b>CompTIA Data+ Exam Simulator</b> by Team Academy is a full-length, timed practice exam for <b>CompTIA Data+ (V2), exam DA0-002</b>, the vendor-neutral, early-career data analytics certification. '
+        'You answer <b>90 original questions in 90 minutes</b>, the most the real exam can include, weighted by its five domains.',
+        'Questions cover data concepts and environments, acquisition and preparation, statistical analysis, visualization and reporting, and data governance. '
+        'They include drag-and-drop, matching, ordering and drop-down tasks like performance-based questions, and short SQL queries. Every question has an explanation. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='CompTIA Data+ Exam Simulator at a glance: how it compares with the real DA0-002 exam',
+    glance=[
+        ['Questions', 'Up to 90 multiple-choice and performance-based questions', '90 original questions'],
+        ['Time', '90 minutes', '90 minutes, with a countdown clock'],
+        ['Domains', 'Data concepts and environments 20% · Data acquisition and preparation 22% · Data analysis 24% · Visualization and reporting 20% · Data governance 14%', 'Same weighting: 18 · 20 · 21 · 18 · 13 questions'],
+        ['Question types', 'Multiple choice (single and multiple response) and performance-based', 'Multiple choice, multiple response, drag and drop, matching, ordering and drop-down'],
+        ['Where', 'Pearson VUE', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the CompTIA Data+ certification',
+         '<p>CompTIA Data+ shows that you can turn raw data into insight: find and prepare data, apply basic statistics, build clear visuals and reports, and follow data governance rules. '
+         'It is vendor-neutral, so the skills apply to any database, BI tool or analytics platform. Version 2 (DA0-002) launched on 14 October 2025, and CompTIA recommends 18–24 months of experience in a data analyst or similar role.</p>'
+         f'<p>CompTIA reports a scaled score from 100 to 900, and 675 or more passes. You can retake straight after a first failed attempt, then wait 14 days before any later attempt. '
+         f'The certification is valid for three years and is renewed through CompTIA\'s {a(COMPTIA_CE, "Continuing Education program")}. See the {a(DATAPLUS_PAGE, "official CompTIA Data+ page")}.</p>'),
+        ('CompTIA Data+ (DA0-002) domains covered',
+         skills_table([
+             ['Data concepts and environments', '20%', '18', 'Database types, data structures, file formats and data types, data sources such as APIs and logs, cloud and on-premises infrastructure, containers, tools and AI concepts'],
+             ['Data acquisition and preparation', '22%', '20', 'ETL and ELT, SQL joins, grouping and filters, APIs, exploring missing values, duplicates, redundancy and outliers, and cleansing, merging, parsing and formatting'],
+             ['Data analysis', '24%', '21', 'Descriptive statistics, correlation, hypothesis tests, regression, confidence intervals, communicating results to different audiences and troubleshooting analysis errors'],
+             ['Visualization and reporting', '20%', '18', 'Choosing charts and maps, design and accessibility, dashboards and summaries, filters and drill-down, and validating report accuracy'],
+             ['Data governance', '14%', '13', 'Documentation, versioning and lineage, retention, audits and regulations, access control, encryption and masking, and data quality profiling and monitoring'],
+         ], 'Domain')
+         + f'<p>See the {a(DATAPLUS_PAGE, "official CompTIA Data+ page")} for the exam objectives.</p>'),
+        ('Simulator features', sim_features(90, 90, 'multiple choice, multiple response (choose two), drag and drop, matching, ordering and drop-down', 'Short SQL queries to read and interpret, as data analysts do every day.')),
+        ('Who this CompTIA Data+ simulator is for',
+         ul(['Junior and aspiring data analysts.', 'Business, finance and operations staff who work with reports and spreadsheets.', 'Power BI and Excel users who want a vendor-neutral credential.', 'IT professionals moving into data and analytics roles.'])),
+        ('How the simulator helps you prepare', prep(90, 90, 'data analysis and data preparation, which together make up nearly half of the exam')),
+        ('How to get access after purchase', ACCESS_STEPS('CompTIA Data+')),
+        ('Official CompTIA resources and related Team Academy programmes',
+         ul([f'CompTIA: {a(DATAPLUS_PAGE, "CompTIA Data+ certification page")} · {a(COMPTIA_CE, "certification renewal policy")}',
+             f'Team Academy: {a(f"{STORE}/products/power-bi-training-course", "Microsoft Power BI – Data & Business Analytics training")} · {TA_AI}',
+             f'More simulators: {R_PL300} · {R_DP900} · {R_DP600}'])),
+    ],
+    notice=NOTICE_COMPTIA,
+    faqs=[
+        ('How many questions are on the CompTIA Data+ exam, and how long is it?',
+         'The DA0-002 exam has a maximum of 90 multiple-choice and performance-based questions in 90 minutes. The simulator has 90 questions in 90 minutes.'),
+        ('What is the passing score for CompTIA Data+?', 'CompTIA uses a scaled score from 100 to 900; 675 or more passes.'),
+        ('What are the CompTIA Data+ (DA0-002) domains?',
+         'Data concepts and environments (20%), Data acquisition and preparation (22%), Data analysis (24%), Visualization and reporting (20%) and Data governance (14%).'),
+        ('Is CompTIA Data+ tied to one tool, such as Power BI or Tableau?',
+         'No. Data+ is vendor-neutral. It tests data skills that apply to any database, BI tool or analytics platform.'),
+        ('How long is the certification valid?', 'Three years. You can renew it through the CompTIA Continuing Education program.'),
+        ('Are these real CompTIA exam questions?', 'No. All questions are original practice questions written by Team Academy from the published DA0-002 objectives.'),
+        ('How do I access the simulator after I buy it?',
+         'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The CompTIA Data+ Exam Simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
