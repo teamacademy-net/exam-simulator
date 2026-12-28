@@ -52,7 +52,8 @@ window.APP_CONFIG = {
     { examId: 'google-generative-ai-leader-exam-simulator', title: 'Google Generative AI Leader Exam Simulator', url: 'https://teamacademy.qa/products/google-generative-ai-leader-exam-simulator' },
     { examId: 'google-pmle-exam-simulator', title: 'Google Professional ML Engineer Exam Simulator', url: 'https://teamacademy.qa/products/google-pmle-exam-simulator' },
     { examId: 'comptia-data-plus-exam-simulator', title: 'CompTIA Data+ Exam Simulator', url: 'https://teamacademy.qa/products/comptia-data-plus-exam-simulator' },
-    { examId: 'aws-clf-c02-exam-simulator', title: 'AWS Cloud Practitioner (CLF-C02) Exam Simulator', url: 'https://teamacademy.qa/products/aws-cloud-practitioner-clf-c02-exam-simulator' }
+    { examId: 'aws-clf-c02-exam-simulator', title: 'AWS Cloud Practitioner (CLF-C02) Exam Simulator', url: 'https://teamacademy.qa/products/aws-cloud-practitioner-clf-c02-exam-simulator' },
+    { examId: 'itil-4-foundation-exam-simulator', title: 'ITIL 4 Foundation Exam Simulator', url: 'https://teamacademy.qa/products/itil-4-foundation-exam-simulator' }
   ],
   trademarkNote: 'PMP®, CAPM®, PMI-ACP®, PgMP®, PMI-RMP®, PMI-PBA® and PMI® are registered marks of the Project Management Institute, Inc.; PMI-CPMAI™ is a mark of the Project Management Institute, Inc. ITIL® is a registered trademark of the PeopleCert group. CBAP®, BABOK® and IIBA® are registered trademarks, and ECBA™ is a trademark, of the International Institute of Business Analysis. Microsoft, Power BI, Microsoft Fabric, Azure, Power Platform, Microsoft Foundry, Copilot and Excel are trademarks of the Microsoft group of companies. AWS and Amazon Bedrock are trademarks of Amazon.com, Inc. or its affiliates. Google Cloud and Gemini are trademarks of Google LLC. CompTIA and CompTIA Data+ are trademarks or registered trademarks of CompTIA, Inc.',
 

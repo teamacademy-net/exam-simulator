@@ -2053,7 +2053,68 @@ CLF = dict(
 )
 
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF]
+# ---------------- Generic page builder for the remaining domains
+def gen_page(key, short, handle, sku, title, seo_title, seo_desc, alt, intro, glance, about_title, about, rows, rows_note, types, extra, who_title, who,
+             focus, n_q, mins, access_name, resources_title, resources, notice, faqs, label='Domain'):
+    return dict(key=key, short=short, handle=handle, sku=sku, title=title, seo_title=seo_title, seo_desc=seo_desc, alt=alt, intro=intro,
+                glance_title=f'{title} at a glance: how it compares with the real {short} exam', glance=glance,
+                sections=[(about_title, about), (f'{short} {"domains" if label == "Domain" else label.lower() + "s"} covered', skills_table(rows, label) + rows_note),
+                          ('Simulator features', sim_features(n_q, mins, types, extra)), (who_title, ul(who)),
+                          ('How the simulator helps you prepare', prep(n_q, mins, focus)), ('How to get access after purchase', ACCESS_STEPS(access_name)),
+                          (resources_title, ul(resources))],
+                notice=notice, faqs=faqs)
+
+
+ACCESS_FAQ2 = lambda s: ('How do I access the simulator after I buy it?', f'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The {s} appears on your dashboard within a minute.')
+WHERE_TA = 'Online in your browser, in English, for 90 days'
+
+# ---------------- IT Service Management: ITIL 4 Foundation
+RELATED += [a(f'{STORE}/products/itil-4-foundation-exam-simulator', 'ITIL 4 Foundation Exam Simulator')]
+R_ITIL4 = RELATED[25]
+PC_ITIL4 = 'https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565'
+ITIL4 = gen_page(
+    'itil-4-foundation', 'ITIL 4 Foundation', 'itil-4-foundation-exam-simulator', 'ITIL4-SIM', 'ITIL 4 Foundation Exam Simulator',
+    'ITIL 4 Foundation Mock Exam – 40 Questions | Team Academy',
+    'Practise for the ITIL 4 Foundation exam: 40 original questions in 60 minutes, weighted like the PeopleCert syllabus, with explanations. 90-day access.',
+    'ITIL 4 Foundation Exam Simulator by Team Academy: 40 questions, 60 minutes',
+    ['The <b>ITIL® 4 Foundation Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>ITIL® 4 Foundation</b> certification from PeopleCert. '
+     'You answer <b>40 original multiple-choice questions in 60 minutes</b>, as in the real exam, weighted like the official syllabus.',
+     'Questions cover the key concepts of service management, the seven guiding principles, the four dimensions, the service value system and value chain, '
+     'the purpose of 15 ITIL practices and seven practices in detail. Every question has an explanation, and the pass mark is the official 65%. Access lasts <b>90 days</b>.'],
+    [['Questions', '40 multiple-choice questions, closed book', '40 original multiple-choice questions'],
+     ['Time', '60 minutes', '60 minutes, with a countdown clock'],
+     ['Pass mark', '65% (26 of 40)', '65%'],
+     ['Syllabus weighting', 'Key concepts 5 · Guiding principles 6 · Four dimensions 2 · Service value system 1 · Value chain 2 · Purpose of 15 practices 7 · Seven practices in detail 17', 'Same weighting'],
+     ['Where', 'Proctored exam booked through PeopleCert or a partner', WHERE_TA]],
+    'About the ITIL® 4 Foundation certification',
+    '<p>ITIL 4 Foundation introduces the ITIL framework for managing IT-enabled services: how organizations co-create value with customers, and the practices they use to do it. '
+    'PeopleCert has launched ITIL Foundation (Version 5) and plans to sunset ITIL 4 modules on 31 December 2027, so ITIL 4 Foundation remains a valid choice for candidates who are already studying it.</p>'
+    f'<p>The exam is closed book, and 65% passes. See the {a(PC_ITIL4, "official PeopleCert ITIL 4 Foundation page")} for booking, languages and retake options.</p>',
+    [['Key concepts of service management', '12.5%', '5', 'Service, utility, warranty, customer, user, sponsor, outputs and outcomes, costs and risks, and service relationships'],
+     ['The ITIL guiding principles', '15%', '6', 'Focus on value, start where you are, progress iteratively, collaborate, think holistically, keep it simple, and optimize and automate'],
+     ['The four dimensions of service management', '5%', '2', 'Organizations and people, information and technology, partners and suppliers, and value streams and processes'],
+     ['The ITIL service value system', '2.5%', '1', 'Opportunity and demand, guiding principles, governance, the value chain, practices and continual improvement'],
+     ['The service value chain', '5%', '2', 'Plan, improve, engage, design and transition, obtain/build, and deliver and support'],
+     ['Purpose and key terms of 15 practices', '17.5%', '7', 'Information security, relationship, supplier, IT asset, monitoring and event, release, configuration and deployment management, and their key terms'],
+     ['Seven practices in detail', '42.5%', '17', 'Continual improvement, change enablement, incident management, problem management, service request management, service desk and service level management']],
+    f'<p>See the {a(PC_ITIL4, "official PeopleCert ITIL 4 Foundation page")} for the syllabus.</p>',
+    'multiple choice, including questions that ask you to choose the correct combination of numbered statements', None,
+    'Who this ITIL 4 Foundation simulator is for',
+    ['IT support, service desk and operations staff.', 'Project managers and business analysts who work with IT services.', 'Managers adopting ITIL in their teams.', 'Candidates already studying ITIL 4 who want to certify before it is replaced by Version 5.'],
+    'the seven practices in detail, which carry 17 of the 40 questions', 40, 60, 'ITIL 4 Foundation',
+    'Official PeopleCert resources and related Team Academy simulators',
+    [f'PeopleCert: {a(PC_ITIL4, "ITIL 4 Foundation certification page")}', f'More simulators: {RELATED[3]} · {R_CLF} · {RELATED[0]}'],
+    ('ITIL® is a registered trademark of the PeopleCert group. All questions in Team Academy exam simulators are original practice questions written by Team Academy from the published syllabus; '
+     'none are taken from a PeopleCert exam. Team Academy simulators are independent practice products, not official PeopleCert exams.'),
+    [('How many questions are on the ITIL 4 Foundation exam, and how long is it?', 'The exam has 40 multiple-choice questions in 60 minutes. The simulator uses the same format.'),
+     ('What is the pass mark?', '65%, which is 26 correct answers out of 40.'),
+     ('Is the exam open book?', 'No. The ITIL 4 Foundation exam is closed book.'),
+     ('Should I take ITIL 4 or ITIL Version 5?', 'PeopleCert launched ITIL Foundation (Version 5) in 2026 and plans to sunset ITIL 4 modules on 31 December 2027. If you have already studied ITIL 4, you can still take ITIL 4 Foundation; new learners may prefer Version 5.'),
+     ('Are these real ITIL exam questions?', 'No. All questions are original practice questions written by Team Academy from the published syllabus.'),
+     ACCESS_FAQ2('ITIL 4 Foundation Exam Simulator')])
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
