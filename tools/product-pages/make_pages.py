@@ -2408,7 +2408,60 @@ CPPS = gen_page(
      ACCESS_FAQ2('CPPS Exam Simulator')])
 
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP, CPHQ, CPPS]
+# ---------------- Facility Management: IFMA CFM
+RELATED += [a(f'{STORE}/products/ifma-cfm-exam-simulator', 'IFMA CFM Exam Simulator')]
+R_CFM = RELATED[33]
+CFM_PAGE = 'https://www.ifma.org/credentials/certified-facility-manager-cfm/'
+CFM_HB = 'https://www.ifma.org/media/etthsgjx/ifma-cfm-candidate-handbook.pdf'
+CFM_PREP = 'https://www.ifma.org/media/cb0lhalg/cfm_exam_preparation_resource.pdf'
+
+CFM = gen_page(
+    'cfm', 'CFM', 'ifma-cfm-exam-simulator', 'CFM-SIM', 'IFMA CFM Exam Simulator',
+    'IFMA CFM Exam Simulator – 120 Questions | Team Academy',
+    'Practise for the IFMA CFM exam: 120 original three-option questions in 3 hours, 12 in each of the ten domains, with explanations. 90-day access.',
+    'IFMA CFM Exam Simulator by Team Academy: 120 questions, 3 hours',
+    ['The <b>IFMA CFM Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>Certified Facility Manager (CFM)®</b> credential from IFMA. '
+     'You answer <b>120 original three-option multiple-choice questions in 3 hours</b>, as in the real exam, with an equal share from each of the ten FM domains.',
+     'Questions cover leadership and strategy, facility operations, risk, finance, sustainability, communication, quality, real estate, facility technology and data, '
+     'and project management. Every question has an explanation. Access lasts <b>90 days</b>.'],
+    [['Questions', '120 three-option multiple-choice questions: 100 scored and 20 unscored', '120 original three-option questions, all scored'],
+     ['Time', '3 hours, no scheduled breaks', '3 hours, with a countdown clock'],
+     ['Domains', 'Ten FM domains, 10 scored items each', 'Ten domains, 12 questions each'],
+     ['Passing score', 'Pass/fail; numeric pass mark not published', 'Explanations and a score report by domain'],
+     ['Where', 'Prometric test centres only (no remote proctoring)', WHERE_TA]],
+    'About the CFM credential',
+    '<p>The Certified Facility Manager (CFM)® is IFMA\'s senior credential for experienced facility managers. The exam tests how you apply FM knowledge across ten domains, '
+    'from strategy and finance to operations, real estate and projects.</p>'
+    f'<p>The exam is in English and taken at Prometric test centres. Bio breaks are allowed, but the clock keeps running. If you do not pass, you may retake within 12 months; '
+    f'IFMA currently offers one free retake. See the {a(CFM_PAGE, "official IFMA CFM page")} and the {a(CFM_HB, "CFM Candidate Handbook (PDF)")}.</p>',
+    [['Leadership & Strategy', '10%', '12', 'Strategic planning, leadership, change, relationships and conflict, team leadership and external factors'],
+     ['Facility Operations', '10%', '12', 'Building systems, maintenance and operations processes, asset management, FF&E, occupant health and safety, work management'],
+     ['Risk Management', '10%', '12', 'Resilience and business continuity, risk planning, and emergency preparedness, response and recovery'],
+     ['Finance & Business', '10%', '12', 'Operating and capital budgets, procurement and contracting, financial analysis and reporting'],
+     ['Sustainability', '10%', '12', 'Energy, water, materials, waste, wellness, site management, and measurement and monitoring'],
+     ['Communication', '10%', '12', 'Communication skills and communication management'],
+     ['Quality', '10%', '12', 'Quality management and quality improvement'],
+     ['Real Estate', '10%', '12', 'Master planning, real estate management, and functional programming and planning'],
+     ['Facility Technology and Data Management', '10%', '12', 'Data strategy, facility technology, and information protection and cybersecurity'],
+     ['Project Management', '10%', '12', 'Planning and design, execution and delivery, and project closeout']],
+    '<p>IFMA scores 10 items in each domain, so every domain carries the same weight.</p>',
+    'three-option multiple choice (A to C)', None, 'Who this CFM simulator is for',
+    ['Facility managers preparing for the CFM credential.', 'Operations, property and maintenance managers moving into strategic FM roles.', 'FM consultants and service-provider managers.', 'Facility professionals in the Gulf region working towards CFM.'],
+    'your weakest domains, because all ten carry the same weight', 120, 180, 'IFMA CFM',
+    'Official IFMA resources and related Team Academy simulators',
+    [f'IFMA: {a(CFM_PAGE, "CFM credential page")} · {a(CFM_HB, "CFM Candidate Handbook (PDF)")} · {a(CFM_PREP, "CFM Exam Preparation Resource (PDF)")}',
+     f'More simulators: {R_CPHQ} · {RELATED[5]} · {R_ITIL4}'],
+    ('CFM® and Certified Facility Manager® are registered marks of the International Facility Management Association (IFMA). All questions in Team Academy exam simulators are original practice questions '
+     'written by Team Academy from the published exam outline; none are taken from an IFMA exam. Team Academy simulators are independent practice products, not official IFMA exams.'),
+    [('How many questions are on the CFM exam, and how long is it?', 'The CFM exam has 120 three-option multiple-choice questions, 100 scored and 20 unscored, in 3 hours. The simulator uses the same number of questions and time.'),
+     ('What is the passing score for CFM?', 'The exam is pass/fail. IFMA sets the passing standard through a criterion-referenced study and does not publish a numeric pass mark.'),
+     ('Can I take the CFM exam online?', 'No. The exam is taken at Prometric test centres; live remote proctoring is no longer offered.'),
+     ('What happens if I do not pass?', 'You may retake within 12 months of an unsuccessful attempt, with no limit on attempts. IFMA currently offers one free retake.'),
+     ('Are these real IFMA exam questions?', 'No. All questions are original practice questions written by Team Academy from the published exam outline.'),
+     ACCESS_FAQ2('IFMA CFM Exam Simulator')])
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF, ITIL4, SEC8, SEC7, CEH, CCNA, CISSP, CPHQ, CPPS, CFM]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
