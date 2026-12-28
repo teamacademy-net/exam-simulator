@@ -1989,7 +1989,71 @@ DATAPLUS = dict(
 )
 
 
-EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS]
+# ---------------- Cloud Computing: AWS Certified Cloud Practitioner (CLF-C02)
+RELATED += [a(f'{STORE}/products/aws-cloud-practitioner-clf-c02-exam-simulator', 'AWS Cloud Practitioner (CLF-C02) Exam Simulator')]
+R_CLF = RELATED[24]
+CLF_PAGE = 'https://aws.amazon.com/certification/certified-cloud-practitioner/'
+NOTICE_AWS_CLF = ('AWS, Amazon EC2, Amazon S3 and related marks are trademarks of Amazon.com, Inc. or its affiliates. All questions in Team Academy exam simulators are original practice '
+                  'questions written by Team Academy from the official exam guide; none are taken from an AWS exam. Team Academy simulators are independent practice products, not official AWS exams.')
+CLF = dict(
+    key='aws-clf-c02', short='CLF-C02', handle='aws-cloud-practitioner-clf-c02-exam-simulator', sku='CLF-C02-SIM', title='AWS Cloud Practitioner (CLF-C02) Exam Simulator',
+    seo_title='AWS Cloud Practitioner (CLF-C02) Simulator | Team Academy',
+    seo_desc='Practise for the AWS Certified Cloud Practitioner (CLF-C02) exam: 65 original questions in 90 minutes across all four domains. 90-day online access.',
+    alt='AWS Cloud Practitioner (CLF-C02) Exam Simulator by Team Academy: 65 questions, 90 minutes',
+    intro=[
+        'The <b>AWS Cloud Practitioner (CLF-C02) Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>AWS Certified Cloud Practitioner</b> certification. '
+        'You answer <b>65 original multiple-choice and multiple-response questions in 90 minutes</b>, as in the real exam, weighted by the four official content domains.',
+        'Questions cover cloud benefits and economics, the Well-Architected Framework, migration, the shared responsibility model, IAM and security services, global infrastructure, '
+        'compute, storage, databases, networking, and pricing, billing and support. Every question has an explanation, and your score report shows each domain. Access lasts <b>90 days</b>.',
+    ],
+    glance_title='AWS Cloud Practitioner Exam Simulator at a glance: how it compares with the real CLF-C02 exam',
+    glance=[
+        ['Questions', '65 questions: 50 scored and 15 unscored', '65 original questions, all scored'],
+        ['Time', '90 minutes', '90 minutes, with a countdown clock'],
+        ['Domains', 'Cloud Concepts 24% · Security and Compliance 30% · Cloud Technology and Services 34% · Billing, Pricing, and Support 12%', 'Same weighting: 16 · 19 · 22 · 8 questions'],
+        ['Question types', 'Multiple choice and multiple response', 'Multiple choice and multiple response'],
+        ['Where', 'Pearson VUE test centre or online proctored', 'Online in your browser, in English, for 90 days'],
+    ],
+    sections=[
+        ('About the AWS Certified Cloud Practitioner certification',
+         '<p>AWS Certified Cloud Practitioner (CLF-C02) validates a foundational, high-level understanding of the AWS Cloud, its services and its terminology. '
+         'It suits people in technical and non-technical roles, with up to six months of AWS exposure, and is a common first step before associate-level AWS certifications.</p>'
+         f'<p>AWS reports a scaled score from 100 to 1,000, and 700 or more passes. The exam is compensatory, so you need to pass overall, not each domain. After a failed attempt you wait 14 days before retaking. '
+         f'The certification is valid for three years. See the {a(CLF_PAGE, "official AWS Cloud Practitioner page")}.</p>'
+         '<p>AWS is replacing its Developer, Business and Enterprise On-Ramp Support plans on 1 January 2027. Questions about Support plans here use only facts that hold before and after the change.</p>'),
+        ('CLF-C02 content domains covered',
+         skills_table([
+             ['Cloud Concepts', '24%', '16', 'Benefits of the AWS Cloud, the Well-Architected Framework, the AWS Cloud Adoption Framework, migration strategies and cloud economics'],
+             ['Security and Compliance', '30%', '19', 'The shared responsibility model, compliance and audit services, IAM and the root user, MFA, IAM Identity Center, security groups, network ACLs, AWS WAF and AWS Shield'],
+             ['Cloud Technology and Services', '34%', '22', 'Access methods and infrastructure as code, Regions, Availability Zones and edge locations, compute, containers and serverless, databases, networking, storage, and analytics'],
+             ['Billing, Pricing, and Support', '12%', '8', 'Pricing models, data transfer charges, AWS Budgets, Cost Explorer, the Pricing Calculator, AWS Organizations, cost allocation tags, Support plans and Trusted Advisor'],
+         ], 'Domain')
+         + f'<p>See the exam guide linked from the {a(CLF_PAGE, "official AWS Cloud Practitioner page")} for every task statement and the in-scope services.</p>'),
+        ('Simulator features', sim_features(65, 90, 'multiple choice and multiple response (choose two or three)')),
+        ('Who this AWS Cloud Practitioner simulator is for',
+         ul(['Sales, marketing, project and finance professionals who work with cloud teams.', 'IT professionals starting with AWS.', 'Students and career changers moving into cloud roles.', 'Anyone preparing for associate-level AWS certifications.'])),
+        ('How the simulator helps you prepare', prep(65, 90, 'Cloud Technology and Services and Security and Compliance, which together make up nearly two-thirds of the exam')),
+        ('How to get access after purchase', ACCESS_STEPS('AWS Cloud Practitioner (CLF-C02)')),
+        ('Official AWS resources and related Team Academy simulators',
+         ul([f'AWS: {a(CLF_PAGE, "AWS Certified Cloud Practitioner page and exam guide")}',
+             f'Team Academy: {a(ALL_SIMS, "all Team Academy exam simulators")}',
+             f'More simulators: {R_AIF} · {R_DP900} · {R_AI901}'])),
+    ],
+    notice=NOTICE_AWS_CLF,
+    faqs=[
+        ('How many questions are on the AWS Cloud Practitioner exam, and how long is it?',
+         'The CLF-C02 exam has 65 questions (50 scored and 15 unscored) in 90 minutes. The simulator uses the same number of questions and time, and every question is scored.'),
+        ('What is the passing score for CLF-C02?', 'AWS uses a scaled score from 100 to 1,000; 700 or more passes.'),
+        ('What question types are on the exam?', 'Multiple choice (one correct answer) and multiple response (two or more correct answers). Unanswered questions count as wrong, and there is no penalty for guessing.'),
+        ('What are the CLF-C02 domains?', 'Cloud Concepts (24%), Security and Compliance (30%), Cloud Technology and Services (34%) and Billing, Pricing, and Support (12%).'),
+        ('Do I need technical experience for this certification?', 'No. It is designed for people with up to six months of AWS exposure, including people from non-IT backgrounds.'),
+        ('Are these real AWS exam questions?', 'No. All questions are original practice questions written by Team Academy from the official exam guide.'),
+        ('How do I access the simulator after I buy it?', 'Complete checkout with the email you will sign in with, then sign in or register at the Team Academy Exam Centre with that email. The simulator appears on your dashboard within a minute.'),
+    ],
+)
+
+
+EXAMS = [PMP, CAPM, ACP, ITIL, PGMP, RMP, PBA, CBAP, ECBA, PL300, DP600, DP700, DP900, PL900, MO210, CPMAI, AI901, AI103, AI300, AB730, AIF, GAIL, PMLE, DATAPLUS, CLF]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     meta = {}
