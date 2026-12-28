@@ -2375,7 +2375,7 @@ CPHQ = gen_page(
 CPPS = gen_page(
     'cpps', 'CPPS', 'cpps-exam-simulator', 'CPPS-SIM', 'CPPS Exam Simulator',
     'CPPS Exam Simulator – 120 Questions | Team Academy',
-    'Practise for the CPPS patient safety exam: 120 original questions in 2.5 hours across the four domains of the current outline, with explanations. 90-day access.',
+    'Practise for the CPPS patient safety exam: 120 original questions in 2.5 hours across the four domains of the current outline. 90-day access.',
     'CPPS Exam Simulator by Team Academy: 120 questions, 150 minutes',
     ['The <b>CPPS Exam Simulator</b> by Team Academy is a full-length, timed practice exam for the <b>Certified Professional in Patient Safety (CPPS)</b> certification from IHI. '
      'You answer <b>120 original multiple-choice questions in 150 minutes</b>, as in the real exam, across the four domains of the current content outline.',
