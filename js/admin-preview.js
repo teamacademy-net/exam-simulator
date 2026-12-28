@@ -37,6 +37,9 @@
   let settingsForm = null;  // the exam being edited { id, title, ... }
   let accessFor = null;     // exam id whose access list is open
   let grantDraft = { emails: '', days: '', ref: '' };   // Access panel: offline-payment form
+  let catFilter = '';       // Exam Simulators tab: category filter ('' = all)
+  let statusFilter = '';    // Exam Simulators tab: '' | 'published' | 'hidden' | 'nosku'
+  let highlightId = '';     // exam just uploaded or replaced (marked in the table)
   const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   const fmtDay = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
   const isActive = (e) => Date.now() >= Date.parse(e.starts_at) && Date.now() < Date.parse(e.expires_at);
@@ -126,34 +129,69 @@
     const q = filter.toLowerCase();
     const counts = {};
     attempts.forEach((a) => { counts[a.exam_id] = (counts[a.exam_id] || 0) + 1; });
-    const rows = examRows.filter((r) => !q || `${r.title} ${r.category} ${r.id} ${r.level}`.toLowerCase().includes(q)).map((r) => {
-      let types = '';
-      try { types = window.ExamFormat.typeSummary(window.ExamFormat.normalize(r.definition)); } catch (e) { types = 'File has errors'; }
-      return `<tr>
-        <td><strong>${h(r.title)}</strong><br><span class="muted small">${h(types)}</span><br><span class="muted small">id: ${h(r.id)}</span></td>
-        <td>${h(r.category)}${r.level ? `<br><span class="muted small">${h(r.level)}</span>` : ''}</td>
-        <td class="num">${r.question_count}</td>
-        ${simMissing ? '' : `<td><span class="pill">Paid</span><br><span class="muted small">${r.access_days || 90} days${r.shopify_sku ? ` · ${h(r.shopify_sku)}` : ' · no SKU yet'}</span><br><span class="small">${activeAccess(r.id)} with access</span></td>`}
-        <td><span class="result-tag ${r.published ? 'is-pass' : 'is-fail'}">${r.published ? 'Published' : 'Hidden'}</span><br><span class="muted small">${h(fmtDate(r.updated_at))}</span></td>
-        <td class="num">${counts[r.id] || 0}</td>
-        <td class="num admin-actions">
-          ${isAdmin ? `<button class="btn btn--small ${r.published ? 'btn--secondary' : 'btn--primary'}" data-action="exam-publish" data-id="${h(r.id)}">${r.published ? 'Hide' : 'Publish'}</button>` : ''}
-          ${isAdmin && !simMissing ? `<button class="btn btn--small btn--secondary" data-action="sim-settings" data-id="${h(r.id)}">Settings</button>
-          <button class="btn btn--small btn--secondary" data-action="sim-access" data-id="${h(r.id)}">Access</button>` : ''}
-          <button class="btn btn--small btn--secondary" data-action="exam-download" data-id="${h(r.id)}">Download</button>
-          ${isAdmin ? `<button class="btn btn--small btn--ghost" data-action="exam-delete" data-id="${h(r.id)}">Delete</button>` : ''}
-        </td></tr>`;
-    }).join('');
+    const cats = [...new Set(examRows.map((r) => r.category).filter(Boolean))].sort();
+    const statusOk = (r) => !statusFilter || (statusFilter === 'published' ? r.published : statusFilter === 'hidden' ? !r.published : !r.shopify_sku);
+    const shown = examRows.filter((r) => (!q || `${r.title} ${r.category} ${r.id} ${r.level} ${r.shopify_sku || ''}`.toLowerCase().includes(q))
+      && (!catFilter || r.category === catFilter) && statusOk(r));
+    const cols = simMissing ? 5 : 6;
+    // Settings and Access open in a row right under the exam they belong to, so there is no scrolling back to the top.
+    const panelFor = settingsForm ? settingsForm.id : accessFor;
+    const panelInTable = !!panelFor && shown.some((r) => r.id === panelFor);
     const box = notice ? `<div class="notice notice--${notice.kind}" role="status"><strong>${h(notice.title)}</strong> ${h(notice.text)}
       <button type="button" class="link-btn" data-action="notice-close">Close</button></div>` : '';
+    const panel = () => (settingsForm ? settingsHtml() : accessFor ? accessHtml() : '');
+    const rows = shown.map((r) => {
+      let types = '';
+      try { types = window.ExamFormat.typeSummary(window.ExamFormat.normalize(r.definition)); } catch (e) { types = 'File has errors'; }
+      const open = panelFor === r.id;
+      const on = (kind) => (open && ((kind === 'settings' && settingsForm) || (kind === 'access' && accessFor)) ? ' is-on' : '');
+      const actions = `<div class="btn-row">
+          ${isAdmin ? `<button class="btn btn--small ${r.published ? 'btn--secondary' : 'btn--primary'}" data-action="exam-publish" data-id="${h(r.id)}">${r.published ? 'Hide' : 'Publish'}</button>` : ''}
+          ${isAdmin && !simMissing ? `<button class="btn btn--small btn--secondary${on('settings')}" data-action="sim-settings" data-id="${h(r.id)}" aria-expanded="${!!on('settings')}">Settings</button>
+          <button class="btn btn--small btn--secondary${on('access')}" data-action="sim-access" data-id="${h(r.id)}" aria-expanded="${!!on('access')}">Access</button>` : ''}
+          <button class="btn btn--small btn--secondary" data-action="exam-download" data-id="${h(r.id)}">Download</button>
+          ${isAdmin ? `<button class="btn btn--small btn--ghost btn--delete" data-action="exam-delete" data-id="${h(r.id)}">Delete</button>` : ''}
+        </div>`;
+      return `<tr id="exam-row-${h(r.id)}" class="exam-row${open ? ' is-open' : ''}${highlightId === r.id ? ' is-new' : ''}">
+        <td class="exam-cell" data-label="Exam"><strong>${h(r.title)}</strong>
+          <span class="exam-cell__meta">${h(r.category)}${r.level ? ` · ${h(r.level)}` : ''}</span>
+          <span class="muted small exam-cell__types" title="${h(types)}">${h(types)}</span>
+          <span class="muted small">id: ${h(r.id)}</span></td>
+        <td class="exam-actions" data-label="Actions">${actions}</td>
+        <td class="num" data-label="Questions">${r.question_count}</td>
+        ${simMissing ? '' : `<td data-label="Access"><span class="pill">Paid</span> <span class="small">${r.access_days || 90} days</span><br>${r.shopify_sku ? `<span class="small sku">${h(r.shopify_sku)}</span>` : '<span class="small sku sku--missing">No SKU yet</span>'}<br><span class="small">${activeAccess(r.id)} with access</span></td>`}
+        <td data-label="Status"><span class="result-tag ${r.published ? 'is-pass' : 'is-fail'}">${r.published ? 'Published' : 'Hidden'}</span><br><span class="muted small" title="${h(fmtDate(r.updated_at))}">${h(fmtDay(r.updated_at))}</span></td>
+        <td class="num" data-label="Attempts">${counts[r.id] || 0}</td></tr>${open ? `
+        <tr class="row-panel"><td colspan="${cols}">${box}${panel()}</td></tr>` : ''}`;
+    }).join('');
+    const opt = (v, label, cur) => `<option value="${h(v)}" ${cur === v ? 'selected' : ''}>${h(label)}</option>`;
+    const filters = examRows.length ? `<div class="exam-filters">
+        <label>Category <select data-action="exam-cat" aria-label="Filter by category">${opt('', 'All categories', catFilter)}${cats.map((c) => opt(c, c, catFilter)).join('')}</select></label>
+        <label>Status <select data-action="exam-status" aria-label="Filter by status">${opt('', 'All', statusFilter)}${opt('published', 'Published', statusFilter)}${opt('hidden', 'Hidden', statusFilter)}${simMissing ? '' : opt('nosku', 'No SKU yet', statusFilter)}</select></label>
+        <span class="muted small">Showing ${shown.length} of ${examRows.length}</span>
+        ${catFilter || statusFilter || filter ? '<button type="button" class="link-btn" data-action="exam-filters-clear">Clear filters</button>' : ''}
+      </div>` : '';
     const setupNote = simMissing ? `<div class="notice notice--error"><strong>Exam simulator settings are not set up yet.</strong>
         Run <code>supabase/setup-exam-simulators.sql</code> in the Supabase SQL Editor, then click Refresh.</div>` : '';
-    return `${box}${setupNote}${settingsForm ? settingsHtml() : ''}${accessFor ? accessHtml() : ''}<div class="table-wrap"><table class="table table--exams">
-      <thead><tr><th>Exam</th><th>Category</th><th class="num">Questions</th>${simMissing ? '' : '<th>Access</th>'}<th>Status</th><th class="num">Attempts</th><th></th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="6" class="muted">${examRows.length ? 'No exams match.' : 'No exams uploaded yet. Click Upload JSON / Excel to add one.'}</td></tr>`}</tbody></table></div>
+    return `${panelInTable ? '' : box}${setupNote}${panelFor && !panelInTable ? panel() : ''}${filters}<div class="table-wrap table-wrap--exams"><table class="table table--exams">
+      <thead><tr><th>Exam</th><th>Actions</th><th class="num">Questions</th>${simMissing ? '' : '<th>Access</th>'}<th>Status</th><th class="num">Attempts</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="${cols}" class="muted">${examRows.length ? 'No exams match.' : 'No exams uploaded yet. Click Upload JSON / Excel to add one.'}</td></tr>`}</tbody></table></div>
       <p class="muted small">Templates: fill in the <a class="link-btn" href="samples/exam-template.xlsx" download="exam-template.xlsx">Excel template</a>, or write JSON from the <button class="link-btn" data-action="template">JSON template</button>.</p>
       <p class="muted small">New uploads start <strong>Hidden</strong>: open the Exams page to try them, then click <strong>Publish</strong>.
       Uploading a file with the same <code>id</code> replaces that exam and keeps its status.</p>`;
+  }
+
+  // After Settings or Access opens, bring that exam's row and panel into view (only scrolls when needed).
+  function revealPanel(id) {
+    requestAnimationFrame(() => {
+      const row = document.getElementById(`exam-row-${id}`);
+      const panel = document.querySelector('.row-panel') || document.querySelector('.form-card');
+      const target = row || panel;
+      if (!target) return;
+      const top = target.getBoundingClientRect().top;
+      const bottom = panel ? panel.getBoundingClientRect().bottom : top;
+      if (top < 60 || bottom > window.innerHeight) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   // ================================================================ EXAM SIMULATORS: settings, access, orders
@@ -245,7 +283,7 @@
       duration_minutes: r.duration_minutes || '', passing_score: r.passing_score || '', 
       access_days: r.access_days || 90, mode: r.mode || '', shopify_sku: r.shopify_sku || '', shop_url: r.shop_url || '' };
     accessFor = null; notice = null; render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    revealPanel(id);
   }
 
   async function saveSettings() {
@@ -329,7 +367,7 @@
   function render() {
     const keepFocus = document.activeElement && document.activeElement.id === 'admin-search';
     $app.innerHTML = `${header()}
-      <main class="page">
+      <main class="page page--admin">
         <section><h1>Admin</h1></section>
         ${stats()}
         <section class="card">
@@ -340,7 +378,7 @@
               <button type="button" role="tab" data-action="tab" data-tab="exams" class="${tab === 'exams' ? 'is-on' : ''}">Exam Simulators (${examRows.length})</button>
               <button type="button" role="tab" data-action="tab" data-tab="orders" class="${tab === 'orders' ? 'is-on' : ''}">Orders (${orders.length})</button>
             </div>
-            <input id="admin-search" class="admin-search" type="search" placeholder="${tab === 'exams' ? 'Search title or category' : tab === 'orders' ? 'Search order, email or SKU' : 'Search name, email or exam'}" value="${h(filter)}" aria-label="Search">
+            <input id="admin-search" class="admin-search" type="search" placeholder="${tab === 'exams' ? 'Search title, category, id or SKU' : tab === 'orders' ? 'Search order, email or SKU' : 'Search name, email or exam'}" value="${h(filter)}" aria-label="Search">
             <button class="btn btn--small btn--secondary" data-action="refresh">Refresh</button>
             ${tab === 'results' ? '<button class="btn btn--small btn--primary" data-action="csv">Export CSV</button>' : ''}
             ${tab === 'exams' ? `<a class="btn btn--small btn--secondary" href="samples/exam-template.xlsx" download="exam-template.xlsx">Excel template</a>
@@ -427,7 +465,8 @@
     if (!existing) row.published = false;
     const { error } = await AUTH.client.from('exams').upsert(row, { onConflict: 'id' });
     if (error) { notice = { kind: 'error', title: 'Upload failed:', text: error.message }; return render(); }
-    notice = { kind: 'ok', title: existing ? 'Exam replaced.' : 'Exam uploaded (hidden).', text: existing ? '' : 'Try it from the Exams page, then click Publish.' };
+    settingsForm = null; accessFor = null; highlightId = ex.id;
+    notice = { kind: 'ok', title: existing ? 'Exam replaced.' : 'Exam uploaded (hidden).', text: `${ex.title} (${ex.questions.length} questions)${existing ? '' : ' · try it from the Exams page, then click Publish.'}` };
     tab = 'exams';
     await refresh();
   }
@@ -466,10 +505,14 @@
     if (a === 'exam-publish') { const r = examRows.find((x) => x.id === el.dataset.id); if (r) setPublished(r.id, !r.published); }
     if (a === 'exam-download') { const r = examRows.find((x) => x.id === el.dataset.id); if (r) saveFile(`${r.id}.json`, JSON.stringify(r.definition, null, 2), 'application/json'); }
     if (a === 'exam-delete') deleteExam(el.dataset.id);
-    if (a === 'sim-settings') openSettings(el.dataset.id);
+    if (a === 'sim-settings') { if (settingsForm && settingsForm.id === el.dataset.id) { settingsForm = null; notice = null; render(); } else openSettings(el.dataset.id); }
     if (a === 'sim-save') saveSettings();
     if (a === 'sim-close') { settingsForm = null; accessFor = null; notice = null; render(); }
-    if (a === 'sim-access') { accessFor = el.dataset.id; settingsForm = null; grantDraft = { emails: '', days: '', ref: '' }; notice = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (a === 'sim-access') {
+      if (accessFor === el.dataset.id) { accessFor = null; notice = null; render(); }
+      else { accessFor = el.dataset.id; settingsForm = null; grantDraft = { emails: '', days: '', ref: '' }; notice = null; render(); revealPanel(accessFor); }
+    }
+    if (a === 'exam-filters-clear') { catFilter = ''; statusFilter = ''; filter = ''; render(); }
     if (a === 'sim-grant') grantAccess(grantDraft.emails, grantDraft.days, grantDraft.ref, false);
     if (a === 'sim-renew') grantAccess(el.dataset.email, '', '', true);
     if (a === 'sim-remove') removeAccess(el.dataset.email);
@@ -485,6 +528,8 @@
   document.addEventListener('change', (e) => {
     const el = e.target;
     if (el.dataset && el.dataset.action === 'role') updateUser(el.dataset.id, { new_role: el.value });
+    if (el.dataset && el.dataset.action === 'exam-cat') { catFilter = el.value; render(); }
+    if (el.dataset && el.dataset.action === 'exam-status') { statusFilter = el.value; render(); }
   });
 
   AUTH.onSignedIn(async () => {

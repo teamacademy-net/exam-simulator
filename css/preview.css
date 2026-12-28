@@ -91,9 +91,59 @@ body { font-family: var(--font); }
 .field textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
 .poster-preview { display: block; width: 320px; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); margin-top: 12px; }
 .form-card { margin-bottom: 16px; }
-@media (max-width: 640px) { .form-grid--2 { grid-template-columns: 1fr; } }
-.table--exams .admin-actions { white-space: normal; min-width: 200px; }
-.table--exams .admin-actions .btn { margin: 2px 0; }
+@media (max-width: 640px) { .form-grid--2 { grid-template-columns: minmax(0, 1fr); } }
+.form-card .field input, .form-card .field select, .form-card .field textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* ---------- admin: Exam Simulators table (actions next to the exam name, no sideways scrolling) */
+.page--admin { max-width: 1320px; }
+.exam-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 12px; font-size: .9rem; }
+.exam-filters label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--muted); }
+.exam-filters select { font: inherit; font-weight: 400; color: var(--text); padding: .35em .6em; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); max-width: 260px; }
+.table-wrap--exams { overflow: visible; }
+.table--exams th, .table--exams td { white-space: normal; vertical-align: middle; }
+.table--exams thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); box-shadow: inset 0 -1px 0 var(--border); }
+.table--exams td:first-child { min-width: 220px; }
+.exam-cell strong { display: block; }
+.exam-cell__meta { display: block; font-size: .88rem; margin: 1px 0 2px; }
+.exam-cell .small { display: block; }
+.exam-cell__types { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.table--exams td[data-label="Status"] { white-space: nowrap; }
+.table--exams td.exam-actions { width: 1%; white-space: nowrap; }
+.btn-row { display: flex; align-items: center; gap: 6px; }
+.btn-row .btn { margin: 0; }
+.btn-row .btn.is-on { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.btn--delete { color: var(--bad); }
+.btn--delete:hover { color: #fff; background: var(--bad); }
+.sku { font-weight: 600; letter-spacing: .01em; }
+.sku--missing { color: var(--warn); }
+.exam-row.is-open > td { background: var(--sel-bg); border-bottom-color: transparent; }
+.exam-row.is-new > td:first-child { box-shadow: inset 4px 0 0 var(--brand); }
+.exam-row { scroll-margin-top: 48px; }
+.row-panel > td { padding: 0 12px 16px; background: var(--sel-bg); border-bottom: 2px solid var(--brand); white-space: normal; }
+.row-panel .form-card, .row-panel .notice { margin: 0 0 12px; }
+.row-panel .form-card:last-child { margin-bottom: 0; }
+@media (min-width: 901px) and (max-width: 1240px) {
+  .table--exams th, .table--exams td { padding: 10px 8px; }
+  .table--exams td:first-child { min-width: 170px; }
+  .exam-cell__types { max-width: 170px; }
+  .btn-row { flex-wrap: wrap; max-width: 250px; }
+  .table--exams td.exam-actions { min-width: 236px; white-space: normal; }
+  .table--exams th.num, .table--exams td.num { padding-left: 4px; padding-right: 4px; }
+}
+@media (max-width: 900px) {
+  .table--exams thead { display: none; }
+  .table--exams, .table--exams tbody, .table--exams tr, .table--exams td { display: block; width: 100%; }
+  .table--exams tr.exam-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .table--exams tr.exam-row.is-open { border-color: var(--brand); border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
+  .table--exams td { border: 0; padding: 4px 0; text-align: left; }
+  .table--exams td.num { text-align: left; }
+  .exam-cell__types { max-width: 100%; white-space: normal; }
+  .table--exams td.exam-actions { width: 100%; white-space: normal; padding: 8px 0; }
+  .btn-row { flex-wrap: wrap; }
+  .table--exams td[data-label]:not(.exam-cell):not(.exam-actions)::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  .row-panel { margin-bottom: 10px; }
+  .row-panel > td { padding: 10px; border: 1px solid var(--brand); border-top: 0; border-radius: 0 0 10px 10px; }
+  .row-panel .form-card { padding: 14px; }
+}
 /* Exam bar: hover colour follows the brand colour instead of the fixed blue in styles.css */
 .btn--bar-primary:hover:not(:disabled) { background: var(--brand-dark, #0a5f58); }
 
