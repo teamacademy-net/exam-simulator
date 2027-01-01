@@ -112,6 +112,8 @@
     },
     signup: {
       title: 'Create your account',
+      // Shopify buyers and students given access by hand (offline payment) both register with the email Team Academy has for them.
+      intro: 'Register with the email you used to buy your simulator, or the email you gave Team Academy. Your simulator then appears on your dashboard. Registered before? Choose Sign in.',
       fields: `
         <label class="field"><span>Full name</span><input name="full_name" type="text" autocomplete="name" maxlength="120" required></label>
         <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
@@ -147,7 +149,7 @@
     shell(`<section class="card auth-card">
       ${tabs}
       <h1 class="card__title">${v.title}</h1>
-      ${view === 'signup' && startEmail ? '<p class="muted">Use the email from your order, so your exam simulator appears on your dashboard. Registered before? Choose Sign in.</p>' : v.intro ? `<p class="muted">${v.intro}</p>` : ''}
+      ${v.intro ? `<p class="muted">${v.intro}</p>` : ''}
       <form id="auth-form" class="auth-form" novalidate>
         ${v.fields}
         <p id="auth-msg" class="auth-msg" role="alert" ${note ? '' : 'hidden'}>${note ? h(note.text) : ''}</p>
