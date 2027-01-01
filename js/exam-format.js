@@ -354,5 +354,17 @@
     };
   }
 
-  window.ExamFormat = { normalize, typeSummary, template, TYPE_LABELS, safeImageSrc, plainText };
+  // SEVERAL EXAMS PER SIMULATOR (1 Jan 2027): one simulator (one Shopify SKU) can hold Exam 1, Exam 2, Exam 3 …
+  // Exam 1 is the file itself. Exam 2 onwards are kept in the same file as "moreExams": [{ "key": 2, "exam": { …an exam file… } }].
+  // "key" never changes, so students' results stay with the right exam even if an exam is removed and the rest move up.
+  function moreExams(def) {
+    const list = def && typeof def === 'object' && Array.isArray(def.moreExams) ? def.moreExams : [];
+    return list.filter((m) => m && m.exam && typeof m.exam === 'object' && !Array.isArray(m.exam) && Number.isInteger(Number(m.key)) && Number(m.key) >= 2)
+      .map((m) => ({ key: Number(m.key), exam: m.exam }));
+  }
+  // The id results are saved under: Exam 1 keeps the simulator's id, later exams add ".exam-<key>".
+  const paperId = (simId, key) => (Number(key) === 1 ? String(simId) : `${simId}.exam-${key}`);
+  const simIdOf = (id) => String(id || '').replace(/\.exam-\d+$/, '');
+
+  window.ExamFormat = { normalize, typeSummary, template, TYPE_LABELS, safeImageSrc, plainText, moreExams, paperId, simIdOf };
 })();

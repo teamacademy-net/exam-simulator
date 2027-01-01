@@ -166,17 +166,33 @@
   const mayOpen = (id) => !courseInfo || !courseInfo.restricted.has(id) || courseInfo.open.has(id) || (accessUntil[id] || 0) > Date.now();
   function loadExams() {
     exams = [];
-    const add = (def, source, row) => {
+    // paper = { simId, no, count, baseTitle } for the exams of one simulator (Exam 1, Exam 2 …)
+    const add = (def, source, row, paper) => {
       try {
         const ex = applySettings(normalizeExam(def), def, row); ex.source = source; ex.published = row ? !!row.published : true;
-        if (source !== 'custom' && !mayOpen(ex.id)) return;   // COURSES: not in this student's courses
+        ex.simId = paper ? paper.simId : ex.id;
+        ex.paperNo = paper ? paper.no : 1; ex.paperCount = paper ? paper.count : 1;
+        ex.baseTitle = paper ? paper.baseTitle : ex.title;
+        if (paper) ex.title = `${paper.baseTitle} · Exam ${paper.no}`;
+        if (source !== 'custom' && !mayOpen(ex.simId)) return;   // COURSES: not in this student's courses
         exams = exams.filter((e) => e.id !== ex.id); exams.push(ex);
       } catch (err) { console.error(`Exam "${def && def.id}" skipped:`, err.message); }
+    };
+    // One simulator row = Exam 1 (the file) + Exam 2, 3 … ("moreExams"). All open with the simulator's access.
+    const addSimulator = (r) => {
+      const def = r.definition;
+      if (!def || !Array.isArray(def.questions) || !def.questions.length) return;   // placeholder with no exam uploaded yet
+      const more = window.ExamFormat.moreExams(def);
+      const count = 1 + more.length;
+      const baseTitle = String(def.title || r.title || r.id).trim();
+      add(Object.assign({}, def, { id: r.id }), 'online', r, { simId: r.id, no: 1, count, baseTitle });
+      more.forEach((m, i) => add(Object.assign({}, m.exam, { id: window.ExamFormat.paperId(r.id, m.key), title: `${baseTitle} · Exam ${i + 2}` }),
+        'online', r, { simId: r.id, no: i + 2, count, baseTitle }));
     };
     // Built-in sample exams: only for staff (and the local file preview), so students see real exam simulators only.
     const staffView = !AUTH || AUTH.adminView || (AUTH.isStaff && AUTH.isStaff());
     if (CFG.showSampleExams !== false && staffView) (window.EXAM_BANK || []).forEach((d) => add(d, 'built-in'));
-    onlineRows.forEach((r) => add(r.definition, 'online', r));
+    onlineRows.forEach(addSimulator);
     store.get(KEYS.custom, []).forEach((d) => add(d, 'custom'));
   }
   const getExam = (id) => exams.find((e) => e.id === id);
@@ -185,6 +201,7 @@
   function applySettings(ex, def, row) {
     const https = (u) => (/^https:\/\/[^\s"'<>`\\]+$/i.test(String(u || '')) ? String(u) : '');
     ex.certification = String((row && row.certification) || (def && def.certification) || '').trim();
+    if (row && row.category) ex.category = String(row.category);
     ex.poster = https(row && row.poster_url) || https(def && def.poster) || window.ExamFormat.safeImageSrc(def && def.poster) || '';
     if (row && row.duration_minutes) ex.durationMinutes = Number(row.duration_minutes);
     if (row && row.passing_score) ex.passingScore = Number(row.passing_score);
@@ -323,93 +340,84 @@
   let showAllResults = false;
   const dayFmt = (ms) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   const firstName = () => (AUTH && (AUTH.user || AUTH.adminView) ? String(AUTH.displayName() || '').trim().split(/\s+/)[0] : '');
-  // Short code for the automatic cover: "PMP Exam Simulator" -> "PMP", "Power BI Data Analyst" -> "PBD"
-  function coverCode(title) {
-    const words = String(title || '').replace(/[()®™:–]/g, ' ').split(/\s+/).filter(Boolean);
-    const first = words[0] || '?';
-    if (/^[A-Z0-9][A-Z0-9.+-]{1,7}$/.test(first)) return first;
-    return words.filter((w) => !/^(exam|simulator|the|and|of|for|in)$/i.test(w)).slice(0, 3).map((w) => w[0].toUpperCase()).join('') || '?';
-  }
-  function poster(e) {
-    return e.poster
-      ? `<div class="xc__poster"><img src="${h(e.poster)}" alt="${h(e.title)} poster" loading="lazy"></div>`
-      : `<div class="xc__poster xc__poster--auto" aria-hidden="true"><span class="xc__code">${h(coverCode(e.title))}</span><span class="xc__cat">${h(e.category || 'Exam simulator')}</span></div>`;
-  }
   // Access pill: { cls, text }
   function accessStatus(e) {
     if (e.source === 'custom') return { cls: 'info', text: 'Preview in this browser' };
     if (e.source === 'online' && !e.published) return { cls: 'muted', text: 'Hidden from students' };
     if (AUTH && (AUTH.adminView || (AUTH.isStaff && AUTH.isStaff()))) return { cls: 'info', text: 'Staff access' };
-    const until = accessUntil[e.id];
+    const until = accessUntil[e.simId || e.id];
     if (until) {
       const days = Math.ceil((until - Date.now()) / 864e5);
       return days <= 7 ? { cls: 'warn', text: `Expires in ${days} day${days === 1 ? '' : 's'}` } : { cls: 'good', text: `Active until ${dayFmt(until)} · ${days} days left` };
     }
     return { cls: 'muted', text: 'Purchase required' };
   }
-  // Domain mix of an exam, from its questions: [{ key, name, n, pct }]
-  function domainMix(e) {
-    const c = {};
-    (e.questions || []).forEach((q) => { if (q.domain) c[q.domain] = (c[q.domain] || 0) + 1; });
-    const total = Object.values(c).reduce((a, b) => a + b, 0);
-    return Object.keys(c).map((k) => ({ key: k, name: domainName(e.domains, k), n: c[k], pct: total ? Math.round((c[k] / total) * 100) : 0 }));
-  }
   // This student's attempts at an exam (results saved on this account in this browser)
   function myAttempts(e) {
     const runs = store.get(KEYS.history, []).filter((r) => r.examId === e.id && !r.practiceOnly);
     return { count: runs.length, best: runs.reduce((m, r) => Math.max(m, r.percent), -1), last: runs[0] || null };
   }
-  function examCard(e, saved) {
-    const st = accessStatus(e);
-    const inProgress = saved && saved.examId === e.id;
+  const fmtShort = (min) => fmtDuration(min * 60).replace(/ h/, 'h').replace(/ min/, 'm');
+  // What every exam of a simulator has in common: "180 questions · 3h 50m · 2 breaks" (each), or one line per exam if they differ.
+  function examFacts(e) {
     const breaks = e.practiceOnly ? 0 : (e.breaks || []).length;
-    const target = e.practiceOnly ? null : (e.passingScore || null);
-    const mix = domainMix(e);
-    const mine = AUTH && AUTH.user ? myAttempts(e) : null;
-    const facts = [
-      [String(e.questions.length), 'Questions'],
-      [e.practiceOnly ? 'No limit' : fmtDuration(e.durationMinutes * 60).replace(/ h/, 'h').replace(/ min/, 'm'), 'Time'],
-      [e.practiceOnly ? '–' : String(breaks), breaks === 1 ? 'Break' : 'Breaks'],
-      [target ? `${target}%` : '–', 'Target']
-    ];
-    const progress = !mine ? ''
-      : mine.count ? `<p class="xc__progress"><span>${mine.count} attempt${mine.count === 1 ? '' : 's'}</span><span>Best <strong>${mine.best}%</strong></span><span>Last ${mine.last.percent}% · ${h(dayFmt(Date.parse(mine.last.date)))}</span></p>`
-      : '<p class="xc__progress xc__progress--new">Not attempted yet: your first attempt is your honest readiness score.</p>';
-    return `<article class="xc">
-      ${poster(e)}
-      <div class="xc__body">
-        <h3 class="xc__title">${h(e.title)}</h3>
-        ${e.certification ? `<p class="xc__cert">${h(e.certification)}</p>` : ''}
-        <dl class="xc__facts-grid">${facts.map(([v, l]) => `<div><dt>${h(l)}</dt><dd>${h(v)}</dd></div>`).join('')}</dl>
-        ${mix.length > 1 ? `<div class="xc__domains" aria-label="Questions by domain">
-          <div class="xc__bar">${mix.map((d, i) => `<span class="xc__seg xc__seg--${i % 5}" style="width:${d.pct}%" title="${h(d.name)}: ${d.n} questions"></span>`).join('')}</div>
-          <ul class="xc__legend">${mix.map((d, i) => `<li title="${h(d.name)}"><i class="xc__dot xc__seg--${i % 5}"></i><span class="xc__lname">${h(d.name)}</span><span class="xc__lpct">${d.pct}%</span></li>`).join('')}</ul>
-        </div>` : ''}
-        ${progress}
+    return [`${e.questions.length} questions`, e.practiceOnly ? 'no time limit' : fmtShort(e.durationMinutes),
+      breaks ? `${breaks} break${breaks === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+  }
+  // One exam of the simulator: name, the student's result so far, one button.
+  function examRow(e, saved, mine, showFacts) {
+    const inProgress = saved && saved.examId === e.id;
+    const result = inProgress ? '<span class="sim__state sim__state--live">In progress</span>'
+      : mine && mine.count ? `<span class="sim__state">Best <strong>${mine.best}%</strong> · ${mine.count} attempt${mine.count === 1 ? '' : 's'}</span>`
+      : mine ? '<span class="sim__state sim__state--new">Not started</span>' : '';
+    const label = inProgress ? 'Resume' : mine && mine.count ? 'Retake' : 'Start';
+    return `<li class="sim__exam">
+        <span class="sim__name">Exam ${e.paperNo || 1}${showFacts ? `<span class="sim__efacts">${h(examFacts(e))}</span>` : ''}</span>
+        ${result}
+        <span class="sim__btns">
+          ${mine && mine.last && !inProgress ? `<button class="link-btn" data-action="view-result" data-id="${h(mine.last.id)}">Report</button>` : ''}
+          ${inProgress ? '<button class="btn btn--primary btn--small" data-action="resume">Resume</button>'
+            : `<button class="btn btn--small ${mine && mine.count ? 'btn--secondary' : 'btn--primary'}" data-action="open-exam" data-id="${h(e.id)}" aria-label="${h(label)} Exam ${e.paperNo || 1}">${label}</button>`}
+        </span>
+      </li>`;
+  }
+  // One card per simulator (one Shopify product): title, description, what each exam has, the exams (Exam 1, Exam 2 …).
+  function simCard(papers, saved) {
+    const e = papers[0];
+    const st = accessStatus(e);
+    const signedIn = !!(AUTH && AUTH.user);
+    const same = papers.every((p) => examFacts(p) === examFacts(e));
+    const n = papers.length;
+    return `<article class="sim">
+      <header class="sim__head">
+        <p class="sim__cat">${h(e.category || 'Exam simulator')}</p>
+        <h3 class="sim__title">${h(e.baseTitle || e.title)}</h3>
+        ${e.certification ? `<p class="sim__cert">${h(e.certification)}</p>` : ''}
+      </header>
+      ${e.description ? `<p class="sim__desc">${h(e.description)}</p>` : ''}
+      <p class="sim__facts"><strong>${n} exam${n === 1 ? '' : 's'}</strong>${same ? ` · ${h(examFacts(e))}${n > 1 ? ' each' : ''}` : ''}</p>
+      <ol class="sim__exams">${papers.map((p) => examRow(p, saved, signedIn ? myAttempts(p) : null, !same)).join('')}</ol>
+      <footer class="sim__foot">
         <span class="pill-status pill-status--${st.cls}">${h(st.text)}</span>
-        <div class="xc__actions">
-          ${e.source === 'custom' ? `<button class="btn btn--ghost btn--small" data-action="remove-custom" data-id="${h(e.id)}">Remove</button>` : ''}
-          ${inProgress ? '<button class="btn btn--primary xc__go" data-action="resume">Resume exam</button>'
-            : `<button class="btn btn--primary xc__go" data-action="open-exam" data-id="${h(e.id)}">${mine && mine.count ? 'Retake exam' : 'Start exam'}</button>`}
-          ${mine && mine.last ? `<button class="btn btn--secondary" data-action="view-result" data-id="${h(mine.last.id)}">Last report</button>` : ''}
-        </div>
-      </div>
+        ${e.source === 'custom' ? `<button class="link-btn" data-action="remove-custom" data-id="${h(e.id)}">Remove</button>` : ''}
+      </footer>
     </article>`;
   }
   function expiredCard(x) {
-    const e = { title: x.title, category: 'Access ended', poster: /^https:\/\//i.test(x.poster_url || '') ? x.poster_url : '' };
     const facts = `${x.question_count || 0} questions${x.duration_minutes ? ` · ${fmtDuration(x.duration_minutes * 60)}` : ''}`;
-    return `<article class="xc xc--ended">
-      ${poster(e)}
-      <div class="xc__body">
-        <h3 class="xc__title">${h(x.title)}</h3>
-        ${x.certification ? `<p class="xc__cert">${h(x.certification)}</p>` : ''}
-        <p class="xc__facts">${h(facts)}</p>
+    return `<article class="sim sim--ended">
+      <header class="sim__head">
+        <p class="sim__cat">Access ended</p>
+        <h3 class="sim__title">${h(x.title)}</h3>
+        ${x.certification ? `<p class="sim__cert">${h(x.certification)}</p>` : ''}
+      </header>
+      <p class="sim__facts">${h(facts)}</p>
+      <footer class="sim__foot">
         <span class="pill-status pill-status--muted">Expired ${h(dayFmt(Date.parse(x.expired_at)))}</span>
-        <div class="xc__actions">${/^https:\/\//i.test(x.shop_url || '')
-          ? `<a class="btn btn--secondary xc__go" href="${h(x.shop_url)}" target="_blank" rel="noopener">Renew access</a>`
-          : '<span class="muted small">Contact Team Academy to renew.</span>'}</div>
-      </div>
+        ${/^https:\/\//i.test(x.shop_url || '')
+          ? `<a class="btn btn--secondary btn--small" href="${h(x.shop_url)}" target="_blank" rel="noopener">Renew access</a>`
+          : '<span class="muted small">Contact Team Academy to renew.</span>'}
+      </footer>
     </article>`;
   }
 
@@ -419,7 +427,7 @@
   const signedInEmail = () => (AUTH && AUTH.user && AUTH.user.email) || '';
   // Store pages of the simulators this student does not have yet
   function shopLinks() {
-    const owned = new Set(exams.filter((e) => e.source === 'online' && accessUntil[e.id]).map((e) => e.id));
+    const owned = new Set(exams.filter((e) => e.source === 'online' && accessUntil[e.simId || e.id]).map((e) => e.simId || e.id));
     return ((CFG && CFG.shopSimulators) || []).filter((x) => x && /^https:\/\//i.test(x.url || '') && !owned.has(x.examId));
   }
   function emptyCatalog() {
@@ -442,8 +450,9 @@
         <div class="help-bar__actions">
           ${wa ? `<a class="btn btn--small btn--secondary" href="${h(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${h(wa)}</a>` : ''}
           ${mail ? `<a class="btn btn--small btn--secondary" href="mailto:${h(mail)}">${h(mail)}</a>` : ''}
-          ${links.length ? links.map((x) => `<a class="btn btn--small btn--ghost" href="${h(x.url)}" target="_blank" rel="noopener">Get ${h(x.title)}</a>`).join('') : ''}
         </div>
+        ${links.length ? `<details class="help-bar__more"><summary>More exam simulators (${links.length})</summary>
+          <ul>${links.map((x) => `<li><a href="${h(x.url)}" target="_blank" rel="noopener">${h(x.title)}</a></li>`).join('')}</ul></details>` : ''}
       </section>`;
   }
   function siteFooter() {
@@ -462,7 +471,7 @@
     const saved = store.get(KEYS.session, null);
     const history = store.get(KEYS.history, []);
     const savedExam = saved && saved.questions ? saved : null;
-    const list = visibleExams();
+    const list = simulators();
     const best = history.filter((r) => !r.practiceOnly).reduce((m, r) => Math.max(m, r.percent), -1);
     const name = firstName();
 
@@ -496,17 +505,15 @@
             <p>${list.length ? 'Your exam simulators are ready. Each one runs like the real computer-based test.' : 'Practise for your certification exam under real exam conditions.'}</p>
             ${signedInEmail() ? `<p class="welcome__email small">Signed in as <strong>${h(signedInEmail())}</strong>. Use this email when you buy a simulator.</p>` : ''}
           </div>
-          <div class="welcome__stats">
-            <div><strong>${list.length}</strong><span>Available</span></div>
-            <div><strong>${savedExam ? 1 : 0}</strong><span>In progress</span></div>
-            <div><strong>${best >= 0 ? best + '%' : '–'}</strong><span>Best score</span></div>
-          </div>
+          <p class="welcome__stats"><span><strong>${list.length}</strong> simulator${list.length === 1 ? '' : 's'}</span>
+            <span><strong>${savedExam ? 1 : 0}</strong> in progress</span>
+            <span>best score <strong>${best >= 0 ? best + '%' : '–'}</strong></span></p>
         </section>
         ${resume}
         <section class="catalog">
           <div class="catalog__head">
             <h2 class="section-title">My exam simulators</h2>
-            ${list.length > 6 ? `<input type="search" id="exam-search" class="catalog__search" placeholder="Search exams" aria-label="Search exams" value="${h(catalogSearch)}">` : ''}
+            ${list.length > 4 ? `<input type="search" id="exam-search" class="catalog__search" placeholder="Search exams" aria-label="Search exams" value="${h(catalogSearch)}">` : ''}
           </div>
           <div id="catalog"></div>
         </section>
@@ -534,21 +541,27 @@
   // ---------------------------------------------------------------- exam cards (with search when there are many)
   let catalogSearch = '';
   const visibleExams = () => exams.filter((e) => e.source !== 'online' || e.published || (AUTH && AUTH.isStaff()));
+  // The exams grouped by simulator, Exam 1 first: [[Exam 1, Exam 2 …], …], sorted by simulator name.
+  function simulators() {
+    const groups = new Map();
+    visibleExams().forEach((e) => { const k = e.simId || e.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+    return [...groups.values()].map((g) => g.sort((a, b) => (a.paperNo || 1) - (b.paperNo || 1)))
+      .sort((a, b) => String(a[0].baseTitle || a[0].title).localeCompare(String(b[0].baseTitle || b[0].title)));
+  }
   function renderCatalog() {
     const box = document.getElementById('catalog');
     if (!box) return;
     const saved = store.get(KEYS.session, null);
     const q = catalogSearch.trim().toLowerCase();
-    const list = visibleExams()
-      .filter((e) => !q || `${e.title} ${e.certification} ${e.category} ${e.level}`.toLowerCase().includes(q))
-      .sort((a, b) => a.title.localeCompare(b.title));
-    const ended = q ? [] : expiredExams.filter((x) => !exams.some((e) => e.id === x.id));
+    const list = simulators()
+      .filter((g) => !q || `${g[0].baseTitle} ${g[0].certification} ${g[0].category} ${g[0].level}`.toLowerCase().includes(q));
+    const ended = q ? [] : expiredExams.filter((x) => !exams.some((e) => e.simId === x.id || e.id === x.id));
     if (!list.length && !ended.length) {
       box.innerHTML = q ? '<p class="muted">No exams match your search.</p>'
         : emptyCatalog();
       return;
     }
-    box.innerHTML = `<div class="xc-grid">${list.map((e) => examCard(e, saved)).join('')}${ended.map(expiredCard).join('')}</div>`;
+    box.innerHTML = `<div class="sim-grid">${list.map((g) => simCard(g, saved)).join('')}${ended.map(expiredCard).join('')}</div>`;
   }
 
   function importFile(e) {

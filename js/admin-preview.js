@@ -36,6 +36,8 @@
   let simMissing = '';      // set when setup-exam-simulators.sql has not been run yet
   let settingsForm = null;  // the exam being edited { id, title, ... }
   let accessFor = null;     // exam id whose access list is open
+  let manageId = null;      // simulator whose Manage panel is open under its row
+  let manageTab = 'exams';  // 'exams' | 'settings' | 'access'
   let grantDraft = { emails: '', days: '', ref: '' };   // Access panel: offline-payment form
   let catFilter = '';       // Exam Simulators tab: category filter ('' = all)
   let statusFilter = '';    // Exam Simulators tab: '' | 'published' | 'hidden' | 'nosku'
@@ -76,7 +78,7 @@
       c.from('exam_access').select('*').order('expires_at', { ascending: false }),
       c.from('shopify_orders').select('*').order('received_at', { ascending: false }).limit(500)
     ]);
-    simMissing = ac.error || od.error ? (ac.error || od.error).message : (examRows.length && !('access_type' in examRows[0]) ? 'exam settings columns missing' : '');
+    simMissing = ac.error || od.error ? (ac.error || od.error).message : (examRows.length && !examRows.some((r) => 'access_type' in r) ? 'exam settings columns missing' : '');
     access = ac.error ? [] : (ac.data || []);
     orders = od.error ? [] : (od.data || []);
   }
@@ -88,12 +90,10 @@
     const exams = attempts.filter((a) => a.mode === 'exam');
     const passRate = exams.length ? Math.round((exams.filter((a) => a.passed).length / exams.length) * 100) : null;
     const activeUsers = new Set(attempts.filter((a) => Date.parse(a.created_at) >= since).map((a) => a.user_id)).size;
-    return `<div class="stats">
-      <div><strong>${profiles.length}</strong><span>Registered users</span></div>
-      <div><strong>${activeUsers}</strong><span>Took an exam in the last 30 days</span></div>
-      <div><strong>${attempts.length}</strong><span>Saved attempts</span></div>
-      <div><strong>${passRate == null ? '–' : passRate + '%'}</strong><span>Pass rate (exam mode)</span></div>
-    </div>`;
+    return `<p class="admin-stats"><span><strong>${profiles.length}</strong> registered users</span>
+      <span><strong>${activeUsers}</strong> took an exam in the last 30 days</span>
+      <span><strong>${attempts.length}</strong> saved attempts</span>
+      <span>pass rate (exam mode) <strong>${passRate == null ? '–' : passRate + '%'}</strong></span></p>`;
   }
 
   function usersTable() {
@@ -120,6 +120,20 @@
       <p class="muted small">To delete an account completely, or to send someone a password-reset email, use the Supabase dashboard: Authentication → Users.</p>`;
   }
 
+  // SEVERAL EXAMS PER SIMULATOR: Exam 1 is the file itself, Exam 2, 3 … are in "moreExams" (see js/exam-format.js).
+  const qCount = (d) => (d && Array.isArray(d.questions) ? d.questions.length : 0);
+  const stripMore = (def) => { const d = Object.assign({}, def); delete d.moreExams; return d; };
+  // [{ no, key, def }] for one simulator row, in the order students see them
+  function papersOf(r) {
+    const def = r && r.definition && typeof r.definition === 'object' && !Array.isArray(r.definition) ? r.definition : null;
+    const out = [];
+    if (qCount(def)) out.push({ no: 1, key: 1, def: stripMore(def) });
+    window.ExamFormat.moreExams(def).forEach((m) => out.push({ no: out.length + 1, key: m.key, def: m.exam }));
+    return out;
+  }
+  const UPLOAD_ACCEPT = '.json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const uploadBtn = (id, primary) => `<label class="btn btn--small ${primary ? 'btn--primary' : 'btn--secondary'} file-btn">Upload exams<input type="file" accept="${UPLOAD_ACCEPT}" multiple hidden data-upload-for="${h(id)}"></label>`;
+
   function examsTable() {
     const isAdmin = AUTH.isAdmin();
     if (examsMissing) {
@@ -128,41 +142,33 @@
     }
     const q = filter.toLowerCase();
     const counts = {};
-    attempts.forEach((a) => { counts[a.exam_id] = (counts[a.exam_id] || 0) + 1; });
+    attempts.forEach((a) => { const k = window.ExamFormat.simIdOf(a.exam_id); counts[k] = (counts[k] || 0) + 1; });
     const cats = [...new Set(examRows.map((r) => r.category).filter(Boolean))].sort();
     const statusOk = (r) => !statusFilter || (statusFilter === 'published' ? r.published : statusFilter === 'hidden' ? !r.published : !r.shopify_sku);
     const shown = examRows.filter((r) => (!q || `${r.title} ${r.category} ${r.id} ${r.level} ${r.shopify_sku || ''}`.toLowerCase().includes(q))
       && (!catFilter || r.category === catFilter) && statusOk(r));
-    const cols = simMissing ? 5 : 6;
-    // Settings and Access open in a row right under the exam they belong to, so there is no scrolling back to the top.
-    const panelFor = settingsForm ? settingsForm.id : accessFor;
-    const panelInTable = !!panelFor && shown.some((r) => r.id === panelFor);
+    const cols = 5;
+    const panelInTable = !!manageId && shown.some((r) => r.id === manageId);
     const box = notice ? `<div class="notice notice--${notice.kind}" role="status"><strong>${h(notice.title)}</strong> ${h(notice.text)}
       <button type="button" class="link-btn" data-action="notice-close">Close</button></div>` : '';
-    const panel = () => (settingsForm ? settingsHtml() : accessFor ? accessHtml() : '');
     const rows = shown.map((r) => {
-      let types = '';
-      try { types = window.ExamFormat.typeSummary(window.ExamFormat.normalize(r.definition)); } catch (e) { types = 'File has errors'; }
-      const open = panelFor === r.id;
-      const on = (kind) => (open && ((kind === 'settings' && settingsForm) || (kind === 'access' && accessFor)) ? ' is-on' : '');
+      const papers = papersOf(r);
+      const total = papers.reduce((n, x) => n + qCount(x.def), 0);
+      const open = manageId === r.id;
       const actions = `<div class="btn-row">
+          ${isAdmin ? uploadBtn(r.id, !papers.length) : ''}
           ${isAdmin ? `<button class="btn btn--small ${r.published ? 'btn--secondary' : 'btn--primary'}" data-action="exam-publish" data-id="${h(r.id)}">${r.published ? 'Hide' : 'Publish'}</button>` : ''}
-          ${isAdmin && !simMissing ? `<button class="btn btn--small btn--secondary${on('settings')}" data-action="sim-settings" data-id="${h(r.id)}" aria-expanded="${!!on('settings')}">Settings</button>
-          <button class="btn btn--small btn--secondary${on('access')}" data-action="sim-access" data-id="${h(r.id)}" aria-expanded="${!!on('access')}">Access</button>` : ''}
-          <button class="btn btn--small btn--secondary" data-action="exam-download" data-id="${h(r.id)}">Download</button>
-          ${isAdmin ? `<button class="btn btn--small btn--ghost btn--delete" data-action="exam-delete" data-id="${h(r.id)}">Delete</button>` : ''}
+          <button class="btn btn--small btn--secondary${open ? ' is-on' : ''}" data-action="manage" data-id="${h(r.id)}" aria-expanded="${open}">Manage</button>
         </div>`;
       return `<tr id="exam-row-${h(r.id)}" class="exam-row${open ? ' is-open' : ''}${highlightId === r.id ? ' is-new' : ''}">
-        <td class="exam-cell" data-label="Exam"><strong>${h(r.title)}</strong>
-          <span class="exam-cell__meta">${h(r.category)}${r.level ? ` · ${h(r.level)}` : ''}</span>
-          <span class="muted small exam-cell__types" title="${h(types)}">${h(types)}</span>
+        <td class="exam-cell" data-label="Simulator"><strong>${h(r.title)}</strong>
+          <span class="exam-cell__meta">${h(r.category)}${simMissing ? '' : ` · ${r.shopify_sku ? `<span class="sku">${h(r.shopify_sku)}</span>` : '<span class="sku sku--missing">No SKU yet</span>'}`}</span>
           <span class="muted small">id: ${h(r.id)}</span></td>
-        <td class="exam-actions" data-label="Actions">${actions}</td>
-        <td class="num" data-label="Questions">${r.question_count}</td>
-        ${simMissing ? '' : `<td data-label="Access"><span class="pill">Paid</span> <span class="small">${r.access_days || 90} days</span><br>${r.shopify_sku ? `<span class="small sku">${h(r.shopify_sku)}</span>` : '<span class="small sku sku--missing">No SKU yet</span>'}<br><span class="small">${activeAccess(r.id)} with access</span></td>`}
+        <td data-label="Exams">${papers.length ? `<strong>${papers.length} exam${papers.length === 1 ? '' : 's'}</strong><br><span class="muted small">${total} questions</span>` : '<span class="sku--missing small">No exams yet</span>'}</td>
+        <td data-label="Students">${simMissing ? '' : `${activeAccess(r.id)} with access<br>`}<span class="muted small">${counts[r.id] || 0} attempts</span></td>
         <td data-label="Status"><span class="result-tag ${r.published ? 'is-pass' : 'is-fail'}">${r.published ? 'Published' : 'Hidden'}</span><br><span class="muted small" title="${h(fmtDate(r.updated_at))}">${h(fmtDay(r.updated_at))}</span></td>
-        <td class="num" data-label="Attempts">${counts[r.id] || 0}</td></tr>${open ? `
-        <tr class="row-panel"><td colspan="${cols}">${box}${panel()}</td></tr>` : ''}`;
+        <td class="exam-actions" data-label="Actions">${actions}</td></tr>${open ? `
+        <tr class="row-panel"><td colspan="${cols}">${box}${manageHtml(r)}</td></tr>` : ''}`;
     }).join('');
     const opt = (v, label, cur) => `<option value="${h(v)}" ${cur === v ? 'selected' : ''}>${h(label)}</option>`;
     const filters = examRows.length ? `<div class="exam-filters">
@@ -173,12 +179,52 @@
       </div>` : '';
     const setupNote = simMissing ? `<div class="notice notice--error"><strong>Exam simulator settings are not set up yet.</strong>
         Run <code>supabase/setup-exam-simulators.sql</code> in the Supabase SQL Editor, then click Refresh.</div>` : '';
-    return `${panelInTable ? '' : box}${setupNote}${panelFor && !panelInTable ? panel() : ''}${filters}<div class="table-wrap table-wrap--exams"><table class="table table--exams">
-      <thead><tr><th>Exam</th><th>Actions</th><th class="num">Questions</th>${simMissing ? '' : '<th>Access</th>'}<th>Status</th><th class="num">Attempts</th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="${cols}" class="muted">${examRows.length ? 'No exams match.' : 'No exams uploaded yet. Click Upload JSON / Excel to add one.'}</td></tr>`}</tbody></table></div>
-      <p class="muted small">Templates: fill in the <a class="link-btn" href="samples/exam-template.xlsx" download="exam-template.xlsx">Excel template</a>, or write JSON from the <button class="link-btn" data-action="template">JSON template</button>.</p>
-      <p class="muted small">New uploads start <strong>Hidden</strong>: open the Exams page to try them, then click <strong>Publish</strong>.
-      Uploading a file with the same <code>id</code> replaces that exam and keeps its status.</p>`;
+    return `${panelInTable ? '' : box}${setupNote}${filters}<div class="table-wrap table-wrap--exams"><table class="table table--exams">
+      <thead><tr><th>Simulator</th><th>Exams</th><th>Students</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="${cols}" class="muted">${examRows.length ? 'No simulators match.' : 'No simulators yet.'}</td></tr>`}</tbody></table></div>
+      <p class="muted small admin-note"><strong>Upload exams</strong>: pick one or more exam files (JSON or Excel) for that simulator. They are added after its last exam, in file-name order, as Exam 1, Exam 2 … One SKU opens all of them.
+      ${isAdmin ? `<label class="link-btn file-btn">New simulator from a file<input type="file" accept="${UPLOAD_ACCEPT}" id="exam-file" hidden></label> ·` : ''}
+      <a class="link-btn" href="samples/exam-template.xlsx" download="exam-template.xlsx">Excel template</a> · <button class="link-btn" data-action="template">JSON template</button></p>`;
+  }
+
+  // Manage panel under a simulator row: its exams, settings and buyers' access.
+  function manageHtml(r) {
+    const canEdit = AUTH.isAdmin() && !simMissing;
+    if (manageTab !== 'exams' && !canEdit) manageTab = 'exams';
+    if (manageTab === 'settings' && (!settingsForm || settingsForm.id !== r.id)) settingsForm = formFor(r);
+    if (manageTab === 'access') accessFor = r.id;
+    const tabs = [['exams', 'Exams']].concat(canEdit ? [['settings', 'Settings'], ['access', 'Access']] : []);
+    const seg = `<div class="segmented segmented--small" role="tablist" aria-label="Manage ${h(r.title)}">${tabs.map(([k, l]) =>
+      `<button type="button" role="tab" data-action="manage-tab" data-tab="${k}" class="${manageTab === k ? 'is-on' : ''}" aria-selected="${manageTab === k}">${l}</button>`).join('')}</div>`;
+    const body = manageTab === 'settings' ? settingsHtml() : manageTab === 'access' ? accessHtml() : papersHtml(r);
+    return `<div class="manage"><div class="manage__bar">${seg}<button type="button" class="link-btn" data-action="sim-close">Close</button></div>${body}</div>`;
+  }
+
+  function papersHtml(r) {
+    const isAdmin = AUTH.isAdmin();
+    const papers = papersOf(r);
+    const rows = papers.map((x) => {
+      let info;
+      try {
+        const ex = window.ExamFormat.normalize(Object.assign({}, x.def, { id: r.id, title: x.def.title || r.title }));
+        info = `${ex.questions.length} questions · ${ex.durationMinutes} min · ${window.ExamFormat.typeSummary(ex)}`;
+      } catch (e) { info = `File has errors: ${e.message}`; }
+      return `<tr><td class="paper-no"><strong>Exam ${x.no}</strong></td><td class="muted small paper-info">${h(info)}</td>
+        <td class="num admin-actions"><div class="btn-row btn-row--end">
+          ${isAdmin ? `<label class="btn btn--small btn--secondary file-btn">Replace<input type="file" accept="${UPLOAD_ACCEPT}" hidden data-replace-for="${h(r.id)}" data-key="${x.key}"></label>` : ''}
+          <button class="btn btn--small btn--secondary" data-action="paper-download" data-id="${h(r.id)}" data-key="${x.key}">Download</button>
+          ${isAdmin && x.no > 1 ? `<button class="btn btn--small btn--ghost btn--delete" data-action="paper-remove" data-id="${h(r.id)}" data-key="${x.key}">Remove</button>` : ''}
+        </div></td></tr>`;
+    }).join('');
+    return `<section class="card form-card" aria-label="Exams">
+      <h2 class="card__title">Exams: ${h(r.title)}</h2>
+      <p class="muted small">Buyers of ${r.shopify_sku ? h(r.shopify_sku) : 'this simulator'} get every exam below. Students see them as Exam 1, Exam 2 … in this order.</p>
+      <div class="table-wrap"><table class="table table--papers"><tbody>${rows || '<tr><td class="muted">No exams yet. Click Upload exams and pick the exam files.</td></tr>'}</tbody></table></div>
+      <div class="card__actions card__actions--start">
+        ${isAdmin ? uploadBtn(r.id, true) : ''}
+        ${papers.length ? `<button class="btn btn--small btn--secondary" data-action="exam-download" data-id="${h(r.id)}">Download all (backup)</button>` : ''}
+        ${isAdmin ? `<button class="btn btn--small btn--ghost btn--delete" data-action="exam-delete" data-id="${h(r.id)}">Delete simulator</button>` : ''}
+      </div></section>`;
   }
 
   // After Settings or Access opens, bring that exam's row and panel into view (only scrolls when needed).
@@ -204,10 +250,9 @@
     const opt = (v, label, cur) => `<option value="${v}" ${String(cur) === v ? 'selected' : ''}>${label}</option>`;
     return `<section class="card form-card" aria-label="Exam settings">
       <h2 class="card__title">Settings: ${h(f.title)}</h2>
-      <p class="muted small">Empty duration or pass mark = the value in the uploaded file (${h(jsonVal(f.row, 'durationMinutes') || '–')} min, ${h(jsonVal(f.row, 'passingScore') || '–')}%).</p>
+      <p class="muted small">Empty duration or pass mark = the value in each exam file (Exam 1: ${h(jsonVal(f.row, 'durationMinutes') || '–')} min, ${h(jsonVal(f.row, 'passingScore') || '–')}%). A value here applies to every exam of this simulator.</p>
       <div class="form-grid form-grid--2">
         <label class="field"><span>Certification name (shown on the card)</span><input id="sf-cert" maxlength="160" value="${h(f.certification)}" placeholder="Project Management Professional (PMP)®"></label>
-        <label class="field"><span>Poster image link (https://…, 16:9)</span><input id="sf-poster" value="${h(f.poster_url)}" placeholder="https://cdn.shopify.com/s/files/…/pmp-poster.jpg"></label>
         <label class="field"><span>Duration (minutes)</span><input id="sf-dur" type="number" min="1" max="1440" value="${h(f.duration_minutes)}" placeholder="${h(jsonVal(f.row, 'durationMinutes'))}"></label>
         <label class="field"><span>Passing score (%)</span><input id="sf-pass" type="number" min="1" max="100" value="${h(f.passing_score)}" placeholder="${h(jsonVal(f.row, 'passingScore'))}"></label>
         <label class="field"><span>Access period (days)</span><input id="sf-days" type="number" min="1" max="3650" value="${h(f.access_days)}"></label>
@@ -215,7 +260,6 @@
         <label class="field"><span>Shopify SKU (must end in -SIM)</span><input id="sf-sku" maxlength="64" value="${h(f.shopify_sku)}" placeholder="PMP-SIM"></label>
         <label class="field field--wide"><span>Shopify product link (for Renew access)</span><input id="sf-shop" value="${h(f.shop_url)}" placeholder="https://teamacademy.qa/products/pmp-exam-simulator"></label>
       </div>
-      ${f.poster_url ? `<img class="poster-preview" src="${h(f.poster_url)}" alt="Poster preview">` : ''}
       <div class="card__actions card__actions--start">
         <button class="btn btn--small btn--primary" data-action="sim-save">Save settings</button>
         <button class="btn btn--small btn--secondary" data-action="sim-close">Cancel</button>
@@ -277,25 +321,21 @@
       <p class="muted small">Only orders that contain an Exam Simulator product (SKU ending in -SIM) are recorded. For "Unknown SKU", set the SKU on the exam's Settings, then press Retry.</p>`;
   }
 
-  function openSettings(id) {
-    const r = examRows.find((x) => x.id === id); if (!r) return;
-    settingsForm = { id: r.id, title: r.title, row: r, certification: r.certification || '', poster_url: r.poster_url || '',
-      duration_minutes: r.duration_minutes || '', passing_score: r.passing_score || '', 
+  function formFor(r) {
+    return { id: r.id, title: r.title, row: r, certification: r.certification || '',
+      duration_minutes: r.duration_minutes || '', passing_score: r.passing_score || '',
       access_days: r.access_days || 90, mode: r.mode || '', shopify_sku: r.shopify_sku || '', shop_url: r.shop_url || '' };
-    accessFor = null; notice = null; render();
-    revealPanel(id);
   }
 
   async function saveSettings() {
     const v = (id) => (document.getElementById(id) || { value: '' }).value.trim();
     const num = (id) => (v(id) === '' ? null : Number(v(id)));
     const httpsOk = (u) => !u || /^https:\/\/[^\s"'<>`\\]+$/i.test(u);
-    const f = { certification: v('sf-cert') || null, poster_url: v('sf-poster') || null, duration_minutes: num('sf-dur'), passing_score: num('sf-pass'),
+    const f = { certification: v('sf-cert') || null, duration_minutes: num('sf-dur'), passing_score: num('sf-pass'),
       access_days: num('sf-days') || 90, mode: v('sf-mode') || null,
       shopify_sku: v('sf-sku') ? v('sf-sku').toUpperCase() : null, shop_url: v('sf-shop') || null };
     Object.assign(settingsForm, f);
-    const bad = !httpsOk(f.poster_url) ? 'The poster link must start with https:// (no spaces).'
-      : !httpsOk(f.shop_url) ? 'The Shopify product link must start with https://.'
+    const bad = !httpsOk(f.shop_url) ? 'The Shopify product link must start with https://.'
       : f.shopify_sku && !/^[A-Z0-9._-]{1,60}-SIM$/.test(f.shopify_sku) ? 'The SKU may use letters, numbers, dots, dashes and underscores, and must end in -SIM (for example PMP-SIM).'
       : f.duration_minutes != null && !(f.duration_minutes >= 1 && f.duration_minutes <= 1440) ? 'Duration must be from 1 to 1440 minutes.'
       : f.passing_score != null && !(f.passing_score >= 1 && f.passing_score <= 100) ? 'Passing score must be from 1 to 100.'
@@ -381,8 +421,6 @@
             <input id="admin-search" class="admin-search" type="search" placeholder="${tab === 'exams' ? 'Search title, category, id or SKU' : tab === 'orders' ? 'Search order, email or SKU' : 'Search name, email or exam'}" value="${h(filter)}" aria-label="Search">
             <button class="btn btn--small btn--secondary" data-action="refresh">Refresh</button>
             ${tab === 'results' ? '<button class="btn btn--small btn--primary" data-action="csv">Export CSV</button>' : ''}
-            ${tab === 'exams' ? `<a class="btn btn--small btn--secondary" href="samples/exam-template.xlsx" download="exam-template.xlsx">Excel template</a>
-              ${AUTH.isAdmin() && !examsMissing ? '<label class="btn btn--small btn--primary file-btn">Upload JSON / Excel<input type="file" accept=".json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" id="exam-file" hidden></label>' : ''}` : ''}
           </div>
           ${tab === 'users' ? usersTable() : tab === 'results' ? resultsTable() : tab === 'orders' ? ordersTab() : examsTable()}
         </section>
@@ -433,41 +471,105 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
+  // Read one exam file (JSON or Excel). Throws an Error with a message an admin can act on.
+  async function readExamFile(file) {
+    if (/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) {
+      if (!/\.xlsx$/i.test(file.name)) throw new Error(`"${file.name}" is not an .xlsx workbook. In Excel, use File → Save As → Excel Workbook (.xlsx), then upload that file.`);
+      try { return await window.XlsxImport.fromFile(file); } catch (e) { throw new Error(`Please fix "${file.name}" and upload it again: ${e.message}`); }
+    }
+    try { return JSON.parse(await file.text()); } catch (e) {
+      throw new Error(`"${file.name}" is not valid JSON: ${e.message}. Check for a missing comma, quote or bracket near that position.`);
+    }
+  }
+  const showError = (simId, title, text) => { notice = { kind: 'error', title, text }; if (simId) { manageId = simId; manageTab = 'exams'; } tab = 'exams'; render(); };
+
+  // UPLOAD EXAMS: the files become the simulator's next exams (Exam 1 first if it has none yet), in file-name order.
+  // With replaceKey, one file replaces that exam and keeps its number, so students' results for it stay with it.
+  async function uploadExams(simId, files, replaceKey) {
+    const r = examRows.find((x) => x.id === simId); if (!r) return;
+    if (replaceKey && files.length !== 1) return showError(simId, 'Pick one file', 'to replace an exam.');
+    const sorted = files.slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    const items = [];
+    for (const f of sorted) {
+      let def;
+      try { def = await readExamFile(f); } catch (e) { return showError(simId, 'Nothing was saved.', e.message); }
+      if (!def || typeof def !== 'object' || Array.isArray(def)) return showError(simId, 'Nothing was saved.', `"${f.name}" does not contain an exam object { ... }.`);
+      // A "Download all (backup)" file holds several exams: take each of them.
+      const parts = [stripMore(def)].concat(window.ExamFormat.moreExams(def).map((m) => m.exam));
+      for (let i = 0; i < parts.length; i++) {
+        const d = parts[i];
+        try {
+          const ex = window.ExamFormat.normalize(Object.assign({}, d, { id: d.id || r.id, title: d.title || r.title }));
+          items.push({ name: parts.length > 1 ? `${f.name} (exam ${i + 1} in the file)` : f.name, def: d, n: ex.questions.length });
+        } catch (e) { return showError(simId, 'Nothing was saved.', `Please fix "${f.name}"${parts.length > 1 ? ` (exam ${i + 1} in the file)` : ''}: ${e.message}`); }
+      }
+    }
+    if (replaceKey && items.length !== 1) return showError(simId, 'Pick a file with one exam', 'to replace an exam.');
+    const papers = papersOf(r);
+    let first = papers.length && papers[0].key === 1 ? papers[0].def : null;
+    let more = window.ExamFormat.moreExams(r.definition);
+    let nextKey = Math.max(1, ...more.map((m) => m.key)) + 1;
+    const plan = [];
+    if (replaceKey) {
+      const no = (papers.find((x) => x.key === replaceKey) || { no: '?' }).no;
+      if (replaceKey === 1) first = items[0].def;
+      else more = more.map((m) => (m.key === replaceKey ? { key: m.key, exam: items[0].def } : m));
+      plan.push(`${items[0].name} → replaces Exam ${no} (${items[0].n} questions). Students keep their results for Exam ${no}.`);
+    } else {
+      items.forEach((it) => {
+        if (!first) { first = it.def; plan.push(`${it.name} → Exam 1 (${it.n} questions)`); return; }
+        more.push({ key: nextKey++, exam: it.def });
+        plan.push(`${it.name} → Exam ${1 + more.length} (${it.n} questions)`);
+      });
+    }
+    const count = 1 + more.length;
+    const ok = confirm(`${r.title}${r.shopify_sku ? ` (${r.shopify_sku})` : ''}\n\n${plan.join('\n')}\n\nAfter this it has ${count} exam${count === 1 ? '' : 's'}. Everyone who buys it gets all of them.${r.published ? '' : '\nIt stays hidden until you click Publish.'}`);
+    if (!ok) return;
+    const def = Object.assign({}, first, { id: r.id });
+    if (more.length) def.moreExams = more.map((m) => ({ key: m.key, exam: m.exam })); else delete def.moreExams;
+    const total = qCount(first) + more.reduce((n, m) => n + qCount(m.exam), 0);
+    const changes = { definition: def, question_count: total, updated_at: new Date().toISOString(), updated_by: AUTH.user.id };
+    if (!papers.length || replaceKey === 1) {   // a new Exam 1: its title (and category/level if the simulator has none)
+      const ex1 = window.ExamFormat.normalize(def);
+      changes.title = ex1.title;
+      if (!r.category) changes.category = ex1.category;
+      if (!r.level && ex1.level) changes.level = ex1.level;
+    }
+    const { error } = await AUTH.client.from('exams').update(changes).eq('id', r.id);
+    if (error) return showError(simId, 'Upload failed:', error.message);
+    settingsForm = null; accessFor = null; manageId = r.id; manageTab = 'exams'; highlightId = r.id; tab = 'exams';
+    notice = { kind: 'ok', title: 'Saved.', text: `${changes.title || r.title} now has ${count} exam${count === 1 ? '' : 's'} (${total} questions).${r.published ? '' : ' Try it on the student site, then click Publish.'}` };
+    await refresh();
+  }
+
+  async function removePaper(simId, key) {
+    const r = examRows.find((x) => x.id === simId); if (!r || key === 1) return;
+    const x = papersOf(r).find((p) => p.key === key); if (!x) return;
+    if (!confirm(`Remove Exam ${x.no} from ${r.title}?\n\nStudents' past results stay. The exams after it move up one number. Download it first if you may need it again.`)) return;
+    const more = window.ExamFormat.moreExams(r.definition).filter((m) => m.key !== key);
+    const def = Object.assign({}, r.definition);
+    if (more.length) def.moreExams = more; else delete def.moreExams;
+    const total = qCount(def) + more.reduce((n, m) => n + qCount(m.exam), 0);
+    const { error } = await AUTH.client.from('exams').update({ definition: def, question_count: total, updated_at: new Date().toISOString(), updated_by: AUTH.user.id }).eq('id', r.id);
+    if (error) return showError(simId, 'Not removed:', error.message);
+    notice = { kind: 'ok', title: `Exam ${x.no} removed.`, text: `${r.title} now has ${1 + more.length} exam${more.length ? 's' : ''}.` };
+    await refresh();
+  }
+
+  // NEW SIMULATOR from a file (rare: placeholders are normally made in Supabase with their SKU).
+  // An existing simulator is never replaced from here: use Upload exams on its row.
   async function uploadExam(file) {
     let def; let ex;
-    if (/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) {
-      if (!/\.xlsx$/i.test(file.name)) {
-        notice = { kind: 'error', title: `"${file.name}" is not an .xlsx workbook.`, text: 'In Excel, use File → Save As → Excel Workbook (.xlsx), then upload that file.' };
-        return render();
-      }
-      try { def = await window.XlsxImport.fromFile(file); } catch (e) {
-        notice = { kind: 'error', title: `Please fix "${file.name}" and upload it again:`, text: e.message };
-        return render();
-      }
-    } else {
-      try { def = JSON.parse(await file.text()); } catch (e) {
-        notice = { kind: 'error', title: `"${file.name}" is not valid JSON.`, text: `${e.message}. Check for a missing comma, quote or bracket near that position.` };
-        return render();
-      }
-    }
-    try { ex = window.ExamFormat.normalize(def); } catch (e) {
-      notice = { kind: 'error', title: `Please fix "${file.name}" and upload it again:`, text: e.message };
-      return render();
-    }
+    try { def = await readExamFile(file); ex = window.ExamFormat.normalize(def); } catch (e) { return showError(null, 'Nothing was saved.', e.message); }
     const existing = examRows.find((r) => r.id === ex.id);
-    const summary = `${ex.questions.length} questions: ${window.ExamFormat.typeSummary(ex)}`;
-    const ok = confirm(existing
-      ? `Replace "${existing.title}" with this file (${summary})?\n\nIt stays ${existing.published ? 'published' : 'hidden'}.`
-      : `Upload "${ex.title}" (${summary}) to the "${ex.category}" category?\n\nIt stays hidden from students until you click Publish.`);
-    if (!ok) return;
+    if (existing) return showError(existing.id, `"${existing.title}" already exists (id ${ex.id}).`, 'To add or replace its exams, use Upload exams or Replace on its row. Nothing was saved.');
+    if (!confirm(`Create a new simulator "${ex.title}" (${ex.questions.length} questions) in "${ex.category}"?\n\nIt has no SKU yet and stays hidden until you click Publish.`)) return;
     const row = { id: ex.id, title: ex.title, category: ex.category, level: ex.level || null, question_count: ex.questions.length,
-      definition: def, updated_at: new Date().toISOString(), updated_by: AUTH.user.id };
-    if (!existing) row.published = false;
-    const { error } = await AUTH.client.from('exams').upsert(row, { onConflict: 'id' });
-    if (error) { notice = { kind: 'error', title: 'Upload failed:', text: error.message }; return render(); }
-    settingsForm = null; accessFor = null; highlightId = ex.id;
-    notice = { kind: 'ok', title: existing ? 'Exam replaced.' : 'Exam uploaded (hidden).', text: `${ex.title} (${ex.questions.length} questions)${existing ? '' : ' · try it from the Exams page, then click Publish.'}` };
-    tab = 'exams';
+      definition: def, published: false, updated_at: new Date().toISOString(), updated_by: AUTH.user.id };
+    const { error } = await AUTH.client.from('exams').insert(row);
+    if (error) return showError(null, 'Upload failed:', error.message);
+    settingsForm = null; accessFor = null; manageId = ex.id; manageTab = 'settings'; highlightId = ex.id; tab = 'exams';
+    notice = { kind: 'ok', title: 'Simulator created (hidden).', text: 'Add its Shopify SKU and product link in Settings.' };
     await refresh();
   }
 
@@ -481,10 +583,11 @@
 
   async function deleteExam(id) {
     const r = examRows.find((x) => x.id === id);
-    if (!r || !confirm(`Delete "${r.title}"?\n\nStudents' past results stay. Download the file first if you may need it again.`)) return;
+    if (!r || !confirm(`Delete the whole simulator "${r.title}"${r.shopify_sku ? ` (${r.shopify_sku})` : ''} with all its exams?\n\nBuyers lose access and new Shopify orders for its SKU will not work. Students' past results stay. Download all (backup) first if you may need it again.`)) return;
     const { error } = await AUTH.client.from('exams').delete().eq('id', id);
     if (error) { toast(error.message); return; }
     examRows = examRows.filter((x) => x.id !== id);
+    if (manageId === id) { manageId = null; settingsForm = null; accessFor = null; }
     toast('Deleted.');
     render();
   }
@@ -505,13 +608,19 @@
     if (a === 'exam-publish') { const r = examRows.find((x) => x.id === el.dataset.id); if (r) setPublished(r.id, !r.published); }
     if (a === 'exam-download') { const r = examRows.find((x) => x.id === el.dataset.id); if (r) saveFile(`${r.id}.json`, JSON.stringify(r.definition, null, 2), 'application/json'); }
     if (a === 'exam-delete') deleteExam(el.dataset.id);
-    if (a === 'sim-settings') { if (settingsForm && settingsForm.id === el.dataset.id) { settingsForm = null; notice = null; render(); } else openSettings(el.dataset.id); }
-    if (a === 'sim-save') saveSettings();
-    if (a === 'sim-close') { settingsForm = null; accessFor = null; notice = null; render(); }
-    if (a === 'sim-access') {
-      if (accessFor === el.dataset.id) { accessFor = null; notice = null; render(); }
-      else { accessFor = el.dataset.id; settingsForm = null; grantDraft = { emails: '', days: '', ref: '' }; notice = null; render(); revealPanel(accessFor); }
+    if (a === 'manage') {
+      if (manageId === el.dataset.id) { manageId = null; settingsForm = null; accessFor = null; notice = null; render(); }
+      else { manageId = el.dataset.id; manageTab = 'exams'; settingsForm = null; accessFor = null; grantDraft = { emails: '', days: '', ref: '' }; notice = null; render(); revealPanel(manageId); }
     }
+    if (a === 'manage-tab') { manageTab = el.dataset.tab; settingsForm = null; accessFor = null; notice = null; render(); }
+    if (a === 'paper-download') {
+      const r = examRows.find((x) => x.id === el.dataset.id);
+      const x = r && papersOf(r).find((p) => p.key === Number(el.dataset.key));
+      if (x) saveFile(`${r.id}-exam-${x.no}.json`, JSON.stringify(x.def, null, 2), 'application/json');
+    }
+    if (a === 'paper-remove') removePaper(el.dataset.id, Number(el.dataset.key));
+    if (a === 'sim-save') saveSettings();
+    if (a === 'sim-close') { manageId = null; settingsForm = null; accessFor = null; notice = null; render(); }
     if (a === 'exam-filters-clear') { catFilter = ''; statusFilter = ''; filter = ''; render(); }
     if (a === 'sim-grant') grantAccess(grantDraft.emails, grantDraft.days, grantDraft.ref, false);
     if (a === 'sim-renew') grantAccess(el.dataset.email, '', '', true);
@@ -530,6 +639,8 @@
     if (el.dataset && el.dataset.action === 'role') updateUser(el.dataset.id, { new_role: el.value });
     if (el.dataset && el.dataset.action === 'exam-cat') { catFilter = el.value; render(); }
     if (el.dataset && el.dataset.action === 'exam-status') { statusFilter = el.value; render(); }
+    if (el.dataset && el.dataset.uploadFor) { const files = [...(el.files || [])]; const id = el.dataset.uploadFor; el.value = ''; if (files.length) uploadExams(id, files); }
+    if (el.dataset && el.dataset.replaceFor) { const f = el.files && el.files[0]; const id = el.dataset.replaceFor; const key = Number(el.dataset.key); el.value = ''; if (f) uploadExams(id, [f], key); }
   });
 
   AUTH.onSignedIn(async () => {

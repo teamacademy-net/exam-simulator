@@ -11,6 +11,11 @@
   // Read the link type BEFORE Supabase tidies the address bar.
   const linkType = (location.hash + '&' + location.search).match(/type=([a-z_]+)/);
   const arrivedFromResetLink = !!(linkType && linkType[1] === 'recovery');
+  // REGISTER LINK (1 Jan 2027): the order email links to …/?register=1&email=<order email>, so a first-time buyer
+  // lands on Register with the checkout email already filled in. Someone who already has an account can still pick Sign in.
+  const startParams = new URLSearchParams(location.search);
+  const startView = startParams.has('register') ? 'signup' : 'signin';
+  const startEmail = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/.test(startParams.get('email') || '') ? startParams.get('email').trim().toLowerCase() : '';
 
   const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Folder of the current page, e.g. https://name.github.io/exam-simulator/
@@ -142,7 +147,7 @@
     shell(`<section class="card auth-card">
       ${tabs}
       <h1 class="card__title">${v.title}</h1>
-      ${v.intro ? `<p class="muted">${v.intro}</p>` : ''}
+      ${view === 'signup' && startEmail ? '<p class="muted">Use the email from your order, so your exam simulator appears on your dashboard. Registered before? Choose Sign in.</p>' : v.intro ? `<p class="muted">${v.intro}</p>` : ''}
       <form id="auth-form" class="auth-form" novalidate>
         ${v.fields}
         <p id="auth-msg" class="auth-msg" role="alert" ${note ? '' : 'hidden'}>${note ? h(note.text) : ''}</p>
@@ -152,9 +157,11 @@
     </section>
     <p class="muted small auth-foot">Your name, email and exam scores are stored so your trainer can follow your progress.</p>`);
     if (note) document.getElementById('auth-msg').className = 'auth-msg is-' + note.kind;
+    const emailBox = $app.querySelector('#auth-form input[name="email"]');
+    if (emailBox && startEmail && (view === 'signup' || view === 'signin') && !emailBox.value) emailBox.value = startEmail;
     $app.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => authScreen(b.dataset.view)));
     document.getElementById('auth-form').addEventListener('submit', (e) => { e.preventDefault(); submit(view, e.target); });
-    const first = $app.querySelector('#auth-form input');
+    const first = [...$app.querySelectorAll('#auth-form input')].find((i) => !i.value) || $app.querySelector('#auth-form input');
     if (first) first.focus();
     document.title = `${v.title} – ${APP_NAME}`;
   }
@@ -250,7 +257,7 @@
     if (error) return authScreen('signin', { kind: 'error', text: friendly(error) });
     if (recoveryMode && data.session) return authScreen('reset');
     if (data.session) return enter(data.session.user);
-    authScreen('signin');
+    authScreen(startView);
   }
 
   // ------------------------------------------------------------ start
