@@ -112,8 +112,6 @@
     },
     signup: {
       title: 'Create your account',
-      // Shopify buyers and students given access by hand (offline payment) both register with the email Team Academy has for them.
-      intro: 'Register with the email you used to buy your simulator, or the email you gave Team Academy. Your simulator then appears on your dashboard. Registered before? Choose Sign in.',
       fields: `
         <label class="field"><span>Full name</span><input name="full_name" type="text" autocomplete="name" maxlength="120" required></label>
         <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
